@@ -2,7 +2,7 @@
   "Name": "Connecting Worlds (AliveNpcs)",
   "Author": "ConnectingWorlds",
   "Version": "0.1.0",
-  "Description": "The world outside Pelican Town, built on AliveNpcs.",
+  "Description": "Source preview for an AliveNpcs companion mod. Not compatible with AliveNpcs 1.8.6; requires the pending dialogue-context and targeted-memory host APIs.",
   "UniqueID": "ConnectingWorlds.AliveNpcs",
   "EntryDll": "ConnectingWorlds.AliveNpcs.dll",
   "MinimumApiVersion": "4.0.0",

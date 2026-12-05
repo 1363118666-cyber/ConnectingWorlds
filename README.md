@@ -1,10 +1,20 @@
 # Connecting Worlds
 
-**Connecting Worlds** is a Stardew Valley world-expansion submod for [AliveNpcs](https://github.com/LucasGatica/AliveNpcsRevamp). It brings the world beyond Pelican Town into the player's daily life through four connected systems: **World Channel, World Knowledge, World Commerce, and World Map**.
+**Connecting Worlds** is an in-development Stardew Valley world-expansion project intended as a companion submod for [AliveNpcs](https://github.com/LucasGatica/AliveNpcsRevamp). The current repository contains source code and tests for four connected systems: **World Channel, World Knowledge, World Commerce, and World Map**.
 
-> Connecting Worlds is an independent submod for AliveNpcs. It does not redistribute AliveNpcs or any of its assets.
+> Connecting Worlds is planned as an independent submod for AliveNpcs. It does not redistribute AliveNpcs or any of its assets.
+
+## Compatibility Status
+
+> **Not compatible with AliveNpcs 1.8.6.**
+>
+> AliveNpcs 1.8.6 does not yet provide the targeted NPC memory and conditional dialogue context interfaces required by this project. The required upstream API work is still under review in [AliveNpcsRevamp PR #46](https://github.com/LucasGatica/AliveNpcsRevamp/pull/46) and has **not been merged**.
+>
+> This repository is a source preview, not an installable release. Do not install a locally built copy alongside AliveNpcs 1.8.6 and expect it to work. Compatibility cannot be claimed until the upstream interfaces are merged and released, this project is rebuilt against that host version, and the integrated build passes in-game validation.
 
 ## Four Modules
+
+The capabilities below describe the current source implementation. They are not a promise that every workflow is available in a currently supported runtime build.
 
 ### 1. World Channel
 
@@ -45,7 +55,7 @@ Key capabilities:
 
 ### 4. World Map
 
-World Map is a standalone computer app for documenting the wider world. It provides a 64×48 pixel map canvas with place ownership stored by stable IDs rather than raw colors. Each place can be linked to World Knowledge without copying the knowledge text into the map save.
+World Map is a separate computer app within the mod for documenting the wider world. It provides a 64×48 pixel map canvas with place ownership stored by stable IDs rather than raw colors. Each place can be linked to World Knowledge without copying the knowledge text into the map save.
 
 Key capabilities:
 
@@ -59,7 +69,7 @@ Key capabilities:
 
 World Knowledge is the shared memory layer for world facts. World Commerce writes product knowledge into it, World Map links places to it, and World Channel uses it as background context. Stable IDs keep every subsystem separate while allowing the player to move naturally between the TV, computer apps, NPC dialogue, gifts, and map.
 
-The project follows a simple rule: **code decides facts; AI only decides wording**. Money, products, dates, deliveries, prices, effects, and world state remain deterministic and safe when AI is disabled.
+The project follows a simple design rule: **code decides facts; AI only decides wording**. The source implementation keeps money, products, dates, deliveries, prices, effects, and world state independent of AI output. This architecture has not yet completed an integrated in-game validation pass.
 
 ## Localization
 
@@ -71,13 +81,13 @@ The current source tree includes complete UI and long-content layers for:
 
 A localized product falls back to English if its localized long content is incomplete, rather than displaying blank text. Existing generated text and knowledge snapshots keep the language in which they were created.
 
-## Requirements
+## Build Prerequisites
 
 - Stardew Valley 1.6.15
 - SMAPI 4.5.2
-- AliveNpcs 1.8.6
+- An AliveNpcs host build containing both proposed upstream interfaces from PR #46. Stock AliveNpcs 1.8.6 does **not** meet this requirement.
 
-Some deep integrations use AliveNpcs APIs for targeted NPC memory and conditional dialogue context. When an API is unavailable, the affected feature degrades or disables according to its module rules instead of corrupting game state.
+Building against a local host assembly is a development step, not evidence of runtime compatibility. The required host version and the integrated runtime behavior must still be verified after the upstream API is accepted.
 
 ## Build and Test
 
@@ -86,7 +96,7 @@ dotnet test tests\ConnectingWorlds.AliveNpcs.Tests\ConnectingWorlds.AliveNpcs.Te
 dotnet build src\ConnectingWorlds.AliveNpcs\ConnectingWorlds.AliveNpcs.csproj -c Release
 ```
 
-The production build references the locally installed Stardew Valley and AliveNpcs assemblies. Adjust the `GamePath` and `AliveNpcsAssembly` MSBuild properties for your machine if needed.
+The production build references locally installed Stardew Valley and AliveNpcs assemblies. Adjust the `GamePath` and `AliveNpcsAssembly` MSBuild properties for your machine if needed. A successful build does not establish compatibility with AliveNpcs 1.8.6.
 
 ## Project Structure
 
@@ -103,11 +113,19 @@ tests/              Automated tests for logic, contracts, layouts, and localizat
 
 ## Current Status
 
-Connecting Worlds is under active development. The current automated suite passes **562/562 tests**, and the Release build completes with no errors. In-game validation is still ongoing, so individual workflows should be treated as experimental until verified in a real save. The Brazilian Portuguese localization is included in the source and build output, but has not yet completed a full in-game language pass.
+Connecting Worlds is a source preview under active development.
+
+- Automated tests: **562/562 passed**.
+- Local Release-configuration build: **0 errors**.
+- AliveNpcs 1.8.6: **incompatible** because the required interfaces are absent.
+- Upstream API PR: **open and awaiting review; not merged**.
+- Installable release or supported runtime package: **none**.
+- Integrated in-game validation: **not complete**.
+- Brazilian Portuguese localization: included in source and build output, but not yet fully validated in game.
 
 ## Acknowledgements
 
-Special thanks to **[LucasGatica](https://github.com/LucasGatica)** for creating AliveNpcs, for the technical support, and for the API work that made Connecting Worlds possible. This project is a submod built on top of his work and would not exist without his help.
+Special thanks to **[LucasGatica](https://github.com/LucasGatica)** for creating AliveNpcs, for his technical support, and for reviewing the proposed host APIs needed by this project. Connecting Worlds is being developed as an AliveNpcs companion submod and would not exist without his help.
 
 ## Disclaimer
 

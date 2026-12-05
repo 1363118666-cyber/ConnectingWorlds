@@ -1,0 +1,80 @@
+{
+  "Products": {
+    "camera.morrow-vale-m2": {
+      "Name": "Morrow & Vale M2 Rangefinder",
+      "Description": "A compact brass-trimmed rangefinder with a quiet shutter, a bright viewfinder, and warm color rendering. It feels made for slow, deliberate photographs.",
+      "StyleName": "Black leather, brass trim",
+      "KnowledgeSummary": "A compact brass-trimmed rangefinder known for its quiet shutter and warm color rendering. Its black leather body and compact size make it a popular travel camera beyond the valley.",
+      "KnowledgeTitle": "Morrow & Vale M2 Rangefinder",
+      "Keywords": [
+        "Morrow & Vale",
+        "M2",
+        "rangefinder",
+        "camera",
+        "旁轴相机",
+        "相机"
+      ],
+      "MemoryTemplate": "{player} gave {npc} a {product}, in the {style} finish. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": [
+        "The Morrow & Vale M2 is a compact rangefinder camera known for its quiet shutter and warm color rendering. Its brass trim and black leather body make it a popular travel camera in the world beyond the valley."
+      ]
+    },
+    "film.sunmill-400": {
+      "Name": "Sunmill Color 400 Film",
+      "Description": "A three-roll pack of 35mm color negative film with a warm, gently grainy look. Each roll holds 36 exposures and needs to be developed after shooting.",
+      "StyleName": "35mm, 36 exposures, 3 rolls",
+      "KnowledgeSummary": "A 35mm color negative film with a warm, gently grainy character. It is valued for travel snapshots and must be developed before prints can be made.",
+      "KnowledgeTitle": "Sunmill Color 400",
+      "Keywords": [
+        "Sunmill",
+        "Color 400",
+        "35mm film",
+        "film",
+        "胶卷",
+        "彩色胶卷"
+      ],
+      "MemoryTemplate": "{player} gave {npc} {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": [
+        "Sunmill Color 400 is a 35mm color negative film with a warm, gently grainy character. It is valued for travel snapshots and must be developed before prints can be made."
+      ]
+    },
+    "album.bramble-bay-travel": {
+      "Name": "Bramble Bay Travel Album",
+      "Description": "A cloth-bound album with thick cream pages for holding photographs, ticket stubs, and small travel notes. The cover has a single square photo window.",
+      "StyleName": "Forest-green cloth, cream pages",
+      "KnowledgeSummary": "A cloth-bound keepsake album with thick cream pages. People use it to collect photographs and small mementos from journeys.",
+      "KnowledgeTitle": "Bramble Bay Travel Album",
+      "Keywords": [
+        "Bramble Bay",
+        "travel album",
+        "photo album",
+        "album",
+        "旅行相册",
+        "相册"
+      ],
+      "MemoryTemplate": "{player} gave {npc} a {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": [
+        "The Bramble Bay travel album is a cloth-bound keepsake book with thick cream pages. People use it to collect photographs and small mementos from journeys."
+      ]
+    },
+    "frame.alder-ember-walnut": {
+      "Name": "Alder & Ember Walnut Frame",
+      "Description": "A hand-finished walnut photo frame with a warm brown grain and a cream mat. The simple border keeps the photograph itself in focus.",
+      "StyleName": "Warm walnut, cream mat",
+      "KnowledgeSummary": "A hand-finished walnut frame with a cream mat. The simple border is designed to draw attention to the photograph rather than the frame.",
+      "KnowledgeTitle": "Alder & Ember Walnut Frame",
+      "Keywords": [
+        "Alder & Ember",
+        "walnut frame",
+        "photo frame",
+        "frame",
+        "胡桃木相框",
+        "相框"
+      ],
+      "MemoryTemplate": "{player} gave {npc} a {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": [
+        "Alder & Ember makes hand-finished walnut frames with cream mats. The simple border is designed to draw attention to the photograph rather than the frame."
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "SchemaVersion": 1,
+  "Id": "world-channel-locations",
+  "Version": 1,
+  "Name": "世界频道地点",
+  "Entries": [
+    {
+      "Id": "world-location-zuzu-city",
+      "Title": "祖祖城",
+      "Content": "祖祖城是山谷外最大的城市，也是商业、金融、媒体和交通中心。城里有高楼、电车、百货商店、剧院、报社和广播电台，还有中央车站、老式街区市场等地方。来自各地的人在这里工作、购物和换乘，城市节奏很快，但街角仍保留着咖啡馆和市场。",
+      "Keywords": ["祖祖城"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-calico-desert",
+      "Title": "卡利科沙漠",
+      "Content": "卡利科沙漠位于山谷东边，白天炎热、夜晚寒冷。这里有绿洲商店、骷髅洞穴、椰子林、商队营地和只在特定圈子里被提起的隐藏赌场；矿工、冒险者、商队和绿洲居民都在这里活动。",
+      "Keywords": ["卡利科沙漠"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-ginger-island",
+      "Title": "姜岛",
+      "Content": "姜岛是南方的热带岛屿，有海滩度假村、热带丛林、火山和古代遗迹。渡轮运送游客、工人和物资，岛民靠旅游、打捞、种植热带作物和研究遗迹生活。鹦鹉和海盗的传闻让这里显得神秘。",
+      "Keywords": ["姜岛"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-fern-islands",
+      "Title": "芬群岛",
+      "Content": "芬群岛是北方的多座小岛，岛民以捕鱼、航运和修理灯塔为生。这里有灯塔、渔港、礁石群和渡轮码头；海雾与风浪会影响渡轮和渔船，海鸟会在礁石间迁徙。",
+      "Keywords": ["芬群岛"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-grampleton",
+      "Title": "格兰普尔顿",
+      "Content": "格兰普尔顿是山谷外一座生活节奏缓慢的小镇，镇中心每周有集市。镇上有小学、修车铺和一座不大的铁路车站，附近农户与手工作坊会带来蔬菜、面包和手工艺品。邻里彼此熟悉，消息传得快，但人们不爱夸大。",
+      "Keywords": ["格兰普尔顿"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    }
+  ]
+}

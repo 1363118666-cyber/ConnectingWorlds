@@ -1,0 +1,63 @@
+{
+  "SchemaVersion": 1,
+  "Id": "world-channel-locations",
+  "Version": 1,
+  "Name": "Locais do Canal Mundial",
+  "Entries": [
+    {
+      "Id": "world-location-zuzu-city",
+      "Title": "Cidade de Zuzu",
+      "Content": "A Cidade de Zuzu é a maior cidade além do vale e seu centro de comércio, finanças, mídia e transporte. Arranha-céus, bondes, lojas de departamento, teatros, jornais e estações de rádio enchem as ruas movimentadas. Pessoas de muitos lugares trabalham, fazem compras e trocam de trem aqui, enquanto cafés antigos, mercados de rua e quarteirões residenciais tranquilos sobrevivem entre as avenidas principais.",
+      "Keywords": ["Zuzu"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-calico-desert",
+      "Title": "Deserto de Calico",
+      "Content": "O Deserto de Calico fica a leste do vale e é quente de dia e frio à noite. Tem a loja Oásis, a Caverna da Caveira, bosques de palmeiras, acampamentos de caravanas e um cassino escondido mencionado apenas em certos círculos. Mineradores, aventureiros, comerciantes e moradores do oásis vivem e trabalham nesta terra áspera, mas cheia de oportunidades.",
+      "Keywords": ["Calico"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-ginger-island",
+      "Title": "Ilha Ginger",
+      "Content": "A Ilha Ginger é uma ilha tropical ao sul, com resort de praia, selva, vulcão e ruínas antigas. Balsas levam visitantes, trabalhadores e mantimentos; os ilhéus vivem do turismo, da recuperação de materiais, de cultivos tropicais e da pesquisa das ruínas. Papagaios e boatos de piratas dão à ilha um ar misterioso.",
+      "Keywords": ["Ginger"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-fern-islands",
+      "Title": "Ilhas Fern",
+      "Content": "As Ilhas Fern são um arquipélago ao norte onde as pessoas vivem da pesca, do transporte marítimo e do conserto de faróis. As ilhas têm faróis, portos pesqueiros, recifes e píeres de balsas. A neblina e o tempo ruim afetam barcos e balsas, enquanto aves marinhas migram entre os recifes.",
+      "Keywords": ["Fern"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-grampleton",
+      "Title": "Grampleton",
+      "Content": "Grampleton é uma cidade pequena além do vale, de ritmo lento e com um mercado semanal no centro. Tem uma escola primária, uma oficina de consertos e uma estação ferroviária modesta. Fazendeiros e oficinas da região trazem verduras, pão e produtos feitos à mão. Os vizinhos se conhecem e as notícias correm rápido, mas as pessoas raramente exageram.",
+      "Keywords": ["Grampleton"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    }
+  ]
+}

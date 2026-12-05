@@ -1,0 +1,780 @@
+{
+  "SchemaVersion": 1,
+  "Locations": {
+    "zuzu_city": {
+      "Name": "Zuzu City",
+      "Summary": "The largest city beyond the valley, and its center of commerce, finance, media, and transport.",
+      "Tone": "Busy and practical, with a faint chill, though life still hums around every corner.",
+      "Background": "Zuzu City is one of the busiest cities in the Ferngill Republic. High-rises, trams, department stores, theaters, newspapers, and radio stations shape its daily life. People from everywhere work, shop, and change trains here. The city moves fast, yet old cafes, street markets, and quiet residential blocks survive between the main avenues.",
+      "Landmarks": {
+        "luxury_mall": {
+          "Name": "Luxury Shopping Mall",
+          "Description": "The city's newest department stores and boutiques, where trends often start."
+        },
+        "financial_district": {
+          "Name": "Skyscraper Financial District",
+          "Description": "Offices for banks, trading companies, and large corporations such as Joja."
+        },
+        "central_station": {
+          "Name": "Central Station",
+          "Description": "A hub connecting rail, trams, and long-distance passenger lines."
+        },
+        "theater_exhibition_hall": {
+          "Name": "Theater and Exhibition Hall",
+          "Description": "A center for plays, art exhibitions, and city cultural events."
+        },
+        "old_block_market": {
+          "Name": "Old Block Market",
+          "Description": "A neighborhood market with old-fashioned stalls and cafes."
+        }
+      },
+      "Groups": {
+        "corporate_executives": {
+          "Name": "Corporate Executives",
+          "Interests": [
+            "investment",
+            "expansion",
+            "city policy"
+          ]
+        },
+        "acquisition_buyers": {
+          "Name": "Acquisition Buyers and Traders",
+          "Interests": [
+            "goods demand",
+            "inventory",
+            "price changes"
+          ]
+        },
+        "commuters_workers": {
+          "Name": "Commuters and Workers",
+          "Interests": [
+            "wages",
+            "rent",
+            "transport"
+          ]
+        },
+        "media_reporters": {
+          "Name": "Reporters and Media Workers",
+          "Interests": [
+            "headlines",
+            "city gossip",
+            "people on the move"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "zuzu_retail_trend": {
+          "Description": "A product, style, or way of spending becomes popular in the city.",
+          "Examples": [
+            "A product suddenly draws a queue",
+            "A new shop opens in the mall",
+            "City residents begin chasing a new style"
+          ]
+        },
+        "zuzu_acquisition": {
+          "Description": "Buyers, traders, or companies begin stockpiling or competing for certain goods.",
+          "Examples": [
+            "A buyer quietly stockpiles goods",
+            "Wholesale demand turns unusual",
+            "Prices for a category begin to swing"
+          ]
+        },
+        "zuzu_corporate": {
+          "Description": "A major company, financial institution, or city policy makes an important move.",
+          "Examples": [
+            "A company announces a new investment",
+            "A bank adjusts credit",
+            "The city passes a new commercial policy"
+          ]
+        },
+        "zuzu_rail": {
+          "Description": "Rail, commuting, and logistics change.",
+          "Examples": [
+            "A railway branch makes progress",
+            "A commuter line is adjusted",
+            "A freight station expands"
+          ]
+        },
+        "zuzu_culture": {
+          "Description": "Theater, exhibitions, media, or city culture.",
+          "Examples": [
+            "A theater stages a new play",
+            "A street art show opens",
+            "A performer visits the city"
+          ]
+        },
+        "zuzu_variety_lottery": {
+          "Description": "A live audience is chosen at the Zuzu City variety studio and spins a prize wheel.",
+          "Examples": [
+            "Da Fei Yu witnesses a lucky-audience draw",
+            "The winner lands on a fixed-prize wheel",
+            "The winner lands on a percentage-of-wealth wheel"
+          ]
+        },
+        "zuzu_labor": {
+          "Description": "Hiring, wages, commuting, and ordinary workers' lives.",
+          "Examples": [
+            "A factory starts hiring",
+            "Commuters complain about fares",
+            "Wages shift in an industry"
+          ]
+        },
+        "zuzu_weather": {
+          "Description": "City weather, transport, and public services.",
+          "Examples": [
+            "Heavy rain disrupts traffic",
+            "Heat slows the streets",
+            "Fog delays trains"
+          ]
+        }
+      },
+      "Constraints": [
+        "Do not introduce modern electronic devices such as smartphones or the internet.",
+        "Do not invent major new cities, countries, or world-spanning organizations.",
+        "Do not invent wars, deaths, major disasters, or enormous sums of money."
+      ]
+    },
+    "calico_desert": {
+      "Name": "Calico Desert",
+      "Summary": "The desert east of the valley, with an oasis, mines, caravans, and a casino.",
+      "Tone": "Hot, rough-edged, and full of both opportunity and danger.",
+      "Background": "Calico Desert is hot by day and cold at night. Sandy runs the Oasis shop and supplies travelers; deep in the desert are the Skull Caverns, where miners and adventurers search for ore; desert traders carry goods from distant places, and the hidden casino is spoken of only in certain circles. Opportunity is plentiful here, and so is danger. People learn to check their water and food before setting out.",
+      "Landmarks": {
+        "oasis_shop": {
+          "Name": "Oasis Shop",
+          "Description": "Supplies water, food, tools, and provisions for travelers."
+        },
+        "skull_cavern": {
+          "Name": "Skull Cavern",
+          "Description": "A place where miners and adventurers seek ore and ruins."
+        },
+        "palm_grove": {
+          "Name": "Palm Grove",
+          "Description": "A patch of shade and a resting place at the desert's edge."
+        },
+        "desert_caravan_camp": {
+          "Name": "Desert Caravan Camp",
+          "Description": "Where distant caravans rest, trade goods, and exchange news."
+        },
+        "casino_entrance": {
+          "Name": "Casino Entrance",
+          "Description": "A hidden casino mentioned only in certain circles."
+        }
+      },
+      "Groups": {
+        "traveling_merchants": {
+          "Name": "Traveling Merchants",
+          "Interests": [
+            "rare goods",
+            "profit",
+            "distant news"
+          ]
+        },
+        "adventurer_party": {
+          "Name": "Adventurer Party",
+          "Interests": [
+            "treasure",
+            "monsters",
+            "ruins"
+          ]
+        },
+        "miners": {
+          "Name": "Miners",
+          "Interests": [
+            "ore veins",
+            "safety",
+            "ore prices"
+          ]
+        },
+        "oasis_residents": {
+          "Name": "Oasis Residents",
+          "Interests": [
+            "water",
+            "supplies",
+            "weather"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "desert_caravan_goods": {
+          "Description": "A caravan brings strange goods or news from far away.",
+          "Examples": [
+            "A caravan arrives with unfamiliar goods",
+            "A trader talks about distant lands",
+            "A type of goods suddenly becomes scarce"
+          ]
+        },
+        "desert_adventurer_find": {
+          "Description": "Adventurers discover something in a cave or ruin.",
+          "Examples": [
+            "A new ore vein is found",
+            "Someone encounters an unfamiliar creature",
+            "An ancient object is recovered"
+          ]
+        },
+        "desert_oasis_supply": {
+          "Description": "Supplies, travelers, and daily business at the Oasis.",
+          "Examples": [
+            "A supply cart is late",
+            "More travelers arrive",
+            "New stock reaches the shop"
+          ]
+        },
+        "desert_casino_rumor": {
+          "Description": "The casino, night business, and insider rumors.",
+          "Examples": [
+            "A stranger appears at the casino",
+            "Rumors spread of someone getting rich overnight",
+            "Night business grows busy"
+          ]
+        },
+        "desert_weather": {
+          "Description": "Sandstorms, heat, and road conditions.",
+          "Examples": [
+            "Dust makes the roads difficult",
+            "Heat affects the caravans",
+            "Night turns suddenly cold"
+          ]
+        },
+        "desert_mine_safety": {
+          "Description": "Mine safety, miners, and cave management.",
+          "Examples": [
+            "Miners reinforce a passage",
+            "Something unusual appears deep in the cave",
+            "Miners adjust their work hours"
+          ]
+        }
+      },
+      "Constraints": [
+        "Do not introduce modern electronic devices.",
+        "Do not portray the caves as certain death; danger may exist, but do not describe death in detail.",
+        "Do not invent major new cities or world-spanning powers."
+      ]
+    },
+    "ginger_island": {
+      "Name": "Ginger Island",
+      "Summary": "A tropical island to the south, with a resort, a volcano, and ancient ruins.",
+      "Tone": "Bright, humid, and touched by mystery and tourism.",
+      "Background": "Ginger Island has a beach resort, tropical jungle, a volcanic dungeon, and ancient ruins. Ferries bring visitors, workers, and supplies, while parrots and pirate rumors give the island an air of mystery. People here live by tourism, salvage, tropical crops, and research into the ruins. Volcanic activity, sea conditions, and ferry schedules shape daily life.",
+      "Landmarks": {
+        "beach_resort": {
+          "Name": "Beach Resort",
+          "Description": "Lodging, dining, and relaxation for visitors."
+        },
+        "volcano": {
+          "Name": "Volcano",
+          "Description": "An active volcano surrounded by hot springs and mines."
+        },
+        "ancient_ruins": {
+          "Name": "Ancient Ruins",
+          "Description": "Buildings and carvings left by the island's old civilization."
+        },
+        "tropical_jungle": {
+          "Name": "Tropical Jungle",
+          "Description": "Rainforest full of tropical crops and rare plants."
+        },
+        "salvage_dock": {
+          "Name": "Salvage Dock",
+          "Description": "Where fishers and salvagers bring their catches and finds ashore."
+        }
+      },
+      "Groups": {
+        "resort_staff": {
+          "Name": "Resort Staff",
+          "Interests": [
+            "visitors",
+            "service",
+            "seasons"
+          ]
+        },
+        "archaeologists": {
+          "Name": "Archaeologists",
+          "Interests": [
+            "ruins",
+            "artifacts",
+            "ancient civilizations"
+          ]
+        },
+        "salvagers_crew": {
+          "Name": "Salvagers and Crew",
+          "Interests": [
+            "sea conditions",
+            "shipwrecks",
+            "catches"
+          ]
+        },
+        "pirates_adventurers": {
+          "Name": "Pirates and Adventurers",
+          "Interests": [
+            "treasure",
+            "rumors",
+            "routes"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "island_tourism": {
+          "Description": "The resort, visitors, and the island's service work.",
+          "Examples": [
+            "Visitor numbers change",
+            "The resort holds an event",
+            "A new tour route opens"
+          ]
+        },
+        "island_volcano": {
+          "Description": "Volcanic activity, hot springs, and geological observation.",
+          "Examples": [
+            "New smoke rises from the crater",
+            "Hot spring temperatures change",
+            "Geologists arrive to study the site"
+          ]
+        },
+        "island_archaeology": {
+          "Description": "Ruins, archaeological finds, and ancient civilization.",
+          "Examples": [
+            "A new stone carving is found",
+            "A sealed chamber opens",
+            "Scholars offer a new interpretation"
+          ]
+        },
+        "island_harvest": {
+          "Description": "Tropical crops, salvage, and island life.",
+          "Examples": [
+            "Tropical fruit ripens in abundance",
+            "Salvage brings up something strange",
+            "Islanders prepare a market"
+          ]
+        },
+        "island_pirates": {
+          "Description": "Pirate rumors, routes, and movement at sea.",
+          "Examples": [
+            "Someone sees an unfamiliar ship",
+            "Rumors of buried pirate treasure spread",
+            "Crew members discuss a new route"
+          ]
+        },
+        "island_ferry": {
+          "Description": "Ferries, sea conditions, and visitors coming and going.",
+          "Examples": [
+            "The ferry is late",
+            "Sea conditions worsen",
+            "An extra sailing is added"
+          ]
+        }
+      },
+      "Constraints": [
+        "Do not introduce modern electronic devices.",
+        "The volcano may be active, but do not write it as a disaster that destroys the island.",
+        "Do not describe death or violence in detail."
+      ]
+    },
+    "fern_islands": {
+      "Name": "Fern Islands",
+      "Summary": "A northern archipelago built on fishing, lighthouses, and shipping.",
+      "Tone": "Cold, damp, and quiet, with sea wind and salt in the air.",
+      "Background": "The Fern Islands are made up of several small islands whose people live by fishing, shipping, and lighthouse repair. Sea fog and rough weather affect ferries and fishing boats, while seabirds migrate among the reefs. The islanders know the sea routes and are used to weather that changes without warning. News travels quickly through the harbor, but people usually speak only of what they have seen themselves.",
+      "Landmarks": {
+        "lighthouse": {
+          "Name": "Lighthouse",
+          "Description": "An old lighthouse that guides ships at night."
+        },
+        "fishing_harbor": {
+          "Name": "Fishing Harbor",
+          "Description": "Where boats unload, nets are repaired, and news is exchanged."
+        },
+        "reefs": {
+          "Name": "Reefs",
+          "Description": "Rocks where seabirds nest and ships must take care."
+        },
+        "ferry_pier": {
+          "Name": "Ferry Pier",
+          "Description": "The landing point for ferries between the islands and the mainland."
+        }
+      },
+      "Groups": {
+        "fishers": {
+          "Name": "Fishers",
+          "Interests": [
+            "catches",
+            "sea conditions",
+            "fish prices"
+          ]
+        },
+        "lighthouse_keepers": {
+          "Name": "Lighthouse Keepers",
+          "Interests": [
+            "lighthouse",
+            "routes",
+            "weather"
+          ]
+        },
+        "sailors": {
+          "Name": "Sailors",
+          "Interests": [
+            "shipping",
+            "cargo",
+            "harbor"
+          ]
+        },
+        "seabird_researchers": {
+          "Name": "Seabird Researchers",
+          "Interests": [
+            "migration",
+            "seabirds",
+            "ecology"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "fern_fishing": {
+          "Description": "Catches, the fish market, and fishers' lives.",
+          "Examples": [
+            "One kind of fish suddenly yields a large catch",
+            "Fish market prices change",
+            "A fisher tries new nets"
+          ]
+        },
+        "fern_lighthouse": {
+          "Description": "Lighthouses, routes, and night navigation.",
+          "Examples": [
+            "The lighthouse needs repairs",
+            "A night route changes",
+            "The keeper sees an unusual light"
+          ]
+        },
+        "fern_storm_fog": {
+          "Description": "Sea fog, rough waves, and weather.",
+          "Examples": [
+            "Fog delays the ferry",
+            "Rough waves affect fishing boats",
+            "The weather clears"
+          ]
+        },
+        "fern_shipping": {
+          "Description": "Harbor shipping, cargo, and visiting ships.",
+          "Examples": [
+            "A foreign cargo ship docks",
+            "A shipping route changes",
+            "More cargo moves through the harbor"
+          ]
+        },
+        "fern_birds": {
+          "Description": "Seabird migration and islanders' observations.",
+          "Examples": [
+            "Seabirds migrate early",
+            "A new flock appears on the reefs",
+            "Researchers record a rare seabird"
+          ]
+        }
+      },
+      "Constraints": [
+        "Do not introduce modern electronic devices.",
+        "Do not invent storms or tsunamis that destroy the islands.",
+        "Do not add major new islands or countries."
+      ]
+    },
+    "grampleton": {
+      "Name": "Grampleton",
+      "Summary": "A quiet town beyond the valley, with a weekly market and a small railway stop.",
+      "Tone": "Gentle, slow, and familiar at the neighborhood level.",
+      "Background": "Grampleton is a small town with a slow rhythm. A weekly market fills the center, where nearby farmers bring vegetables, bread, and handmade goods. The town has a primary school, a repair shop, and a modest railway station. Neighbors know one another, news travels quickly, but people rarely exaggerate. The seasons, weather, and train schedule are the most common topics.",
+      "Landmarks": {
+        "weekly_market": {
+          "Name": "Weekly Market",
+          "Description": "An open-air market where farmers, artisans, and townspeople gather."
+        },
+        "primary_school": {
+          "Name": "Primary School",
+          "Description": "The town's only school and a regular venue for community events."
+        },
+        "railway_station": {
+          "Name": "Small Railway Station",
+          "Description": "A stop connecting Zuzu City and nearby towns."
+        },
+        "repair_shop": {
+          "Name": "Repair Shop",
+          "Description": "A small shop that repairs farm tools, vehicles, and railway equipment."
+        },
+        "surrounding_farms": {
+          "Name": "Surrounding Farms and Workshops",
+          "Description": "Farms and family workshops that supply the market and outside orders."
+        }
+      },
+      "Groups": {
+        "farmers": {
+          "Name": "Farmers",
+          "Interests": [
+            "harvests",
+            "weather",
+            "market prices"
+          ]
+        },
+        "artisans": {
+          "Name": "Artisans",
+          "Interests": [
+            "orders",
+            "materials",
+            "market"
+          ]
+        },
+        "teachers_students": {
+          "Name": "Teachers and Students",
+          "Interests": [
+            "lessons",
+            "events",
+            "changes in town"
+          ]
+        },
+        "railway_workers": {
+          "Name": "Railway Workers",
+          "Interests": [
+            "schedules",
+            "maintenance",
+            "freight"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "gram_market": {
+          "Description": "The weekly market, produce, and handmade goods.",
+          "Examples": [
+            "A new stall appears at the market",
+            "A farm product sells well",
+            "An artisan receives a large order"
+          ]
+        },
+        "gram_school": {
+          "Description": "The primary school, lessons, and community events.",
+          "Examples": [
+            "The school prepares an event",
+            "A teacher organizes a contest",
+            "Children display their work"
+          ]
+        },
+        "gram_railway": {
+          "Description": "The railway stop, schedules, and freight.",
+          "Examples": [
+            "More trains are added",
+            "The freight station expands",
+            "Rail repairs affect commuters"
+          ]
+        },
+        "gram_harvest": {
+          "Description": "Harvests, weather, and farmers' lives.",
+          "Examples": [
+            "A good harvest makes the market lively",
+            "Weather affects the harvest",
+            "Farmers try a new crop"
+          ]
+        },
+        "gram_community": {
+          "Description": "Neighbors helping one another and small-town life.",
+          "Examples": [
+            "Neighbors help repair a roof",
+            "The town prepares a small event",
+            "Someone moves in or leaves"
+          ]
+        }
+      },
+      "Constraints": [
+        "Do not introduce modern electronic devices.",
+        "Do not invent wars, deaths, or major disasters.",
+        "Do not add major new cities or world-spanning organizations."
+      ]
+    }
+  },
+  "Effects": {
+    "sell_crops": {
+      "DisplayName": "Crop Sale Price Increase",
+      "MemoryFact": "Demand for crops pushed their sale prices up",
+      "Description": "Crop sale prices rise for a time.",
+      "TriggerScenarios": [
+        "Buyers appear after a harvest surplus",
+        "Food demand rises before a festival",
+        "A foreign caravan buys crops at high prices"
+      ]
+    },
+    "sell_fish": {
+      "DisplayName": "Fish Sale Price Increase",
+      "MemoryFact": "Buyers paid more for fish",
+      "Description": "Fish sale prices rise for a time.",
+      "TriggerScenarios": [
+        "Coastal catches decline",
+        "Festival dining demand increases",
+        "Port buyers compete for stock"
+      ]
+    },
+    "sell_artisan": {
+      "DisplayName": "Artisan Goods Sale Price Increase",
+      "MemoryFact": "Demand for artisan goods rose",
+      "Description": "Artisan goods sale prices rise for a time.",
+      "TriggerScenarios": [
+        "Artisan demand rises before a festival",
+        "A foreign caravan pays well for local crafts",
+        "A backlog of port cargo suddenly finds buyers"
+      ]
+    },
+    "sell_minerals": {
+      "DisplayName": "Mineral Sale Price Increase",
+      "MemoryFact": "Buyers competed for mineral supplies",
+      "Description": "Mineral sale prices rise for a time.",
+      "TriggerScenarios": [
+        "A railway or caravan urgently needs ore",
+        "A new vein is found but supply is not yet stable",
+        "Collectors pay high prices for rare minerals"
+      ]
+    },
+    "shop_animal": {
+      "DisplayName": "Animal Product Shop Price Decrease",
+      "MemoryFact": "Animal products became cheaper in shops",
+      "Description": "Animal products become cheaper in shops for a time.",
+      "TriggerScenarios": [
+        "Farm supply rises briefly",
+        "Feed costs fall",
+        "A trade route brings in a large amount of animal products"
+      ]
+    },
+    "shop_cooking": {
+      "DisplayName": "Cooking Goods Shop Price Decrease",
+      "MemoryFact": "Cooking goods became cheaper in shops",
+      "Description": "Cooking goods become cheaper in shops for a time.",
+      "TriggerScenarios": [
+        "Market ingredients are oversupplied",
+        "Restaurants run promotions and process more food",
+        "Businesses stock up before tourist season"
+      ]
+    },
+    "shop_fish": {
+      "DisplayName": "Fish Shop Price Decrease",
+      "MemoryFact": "Fish became cheaper in shops",
+      "Description": "Fish becomes cheaper in shops for a time.",
+      "TriggerScenarios": [
+        "Catches suddenly surge",
+        "Cold storage is full and needs clearing",
+        "A port auction pushes prices down"
+      ]
+    },
+    "lottery_lucky_audience": {
+      "DisplayName": "Lucky Audience Lottery",
+      "MemoryFact": "A lucky audience member won a prize at the Zuzu City variety studio",
+      "Description": "The Zuzu City variety studio selects a lucky audience member and settles a code-decided wheel, prize tier, and award.",
+      "TriggerScenarios": [
+        "The variety studio draws a live audience member",
+        "A broadcast lottery sponsored by the Ferngill Republic government and Zuzu City Financial Company"
+      ]
+    }
+  },
+  "Bindings": {
+    "zuzu_artisan_demand": {
+      "CauseHint": "A city spending trend, exhibition order, or outside buyer snapping up handmade goods"
+    },
+    "zuzu_cooking_supply": {
+      "CauseHint": "Food suppliers releasing stock, new shop promotions, or ample ingredients"
+    },
+    "zuzu_animal_supply": {
+      "CauseHint": "Ranch suppliers sending a concentrated shipment, or city shops lowering purchasing costs"
+    },
+    "zuzu_mineral_trade": {
+      "CauseHint": "Traders stockpiling, rail transport changes, or companies buying minerals"
+    },
+    "zuzu_crops_market": {
+      "CauseHint": "More city buyers, rising market demand, or transport affecting supply"
+    },
+    "desert_crops_demand": {
+      "CauseHint": "Tight oasis supplies, a caravan paying high prices, or dust disrupting transport"
+    },
+    "desert_minerals_find": {
+      "CauseHint": "A new vein, adventurers buying in bulk, or caravans purchasing minerals"
+    },
+    "desert_cooking_supply": {
+      "CauseHint": "Caravans bringing spices and ingredients, and the oasis promoting meals"
+    },
+    "desert_animal_supply": {
+      "CauseHint": "A caravan shipment arrives in force, and the Oasis shop lowers animal-product prices"
+    },
+    "desert_artisan_exotic": {
+      "CauseHint": "Exotic materials, collectors, and adventurer demand push handmade goods higher"
+    },
+    "island_crops_harvest": {
+      "CauseHint": "Tropical crops ripen, tourists buy more, or the ferry resumes and brings orders"
+    },
+    "island_fish_demand": {
+      "CauseHint": "Salvage declines, outside buyers increase, or the ferry resumes and raises seafood demand"
+    },
+    "island_artisan_tourism": {
+      "CauseHint": "Tourists snap up island crafts, souvenirs, or ruins-themed goods"
+    },
+    "island_cooking_supply": {
+      "CauseHint": "The resort has ample ingredients, lowering food and processed-goods prices"
+    },
+    "fern_fish_demand": {
+      "CauseHint": "Catches decline, outside buyers increase, or shipping demand rises"
+    },
+    "fern_fish_surplus": {
+      "CauseHint": "A good catch, concentrated harbor unloading, or a short-term supply surplus"
+    },
+    "fern_artisan_shipping": {
+      "CauseHint": "A foreign cargo ship brings orders or port trade recovers"
+    },
+    "fern_cooking_supply": {
+      "CauseHint": "Catches and supplies are plentiful, lowering restaurant and processed-food prices"
+    },
+    "fern_fish_storm": {
+      "CauseHint": "Wind, fog, and rough seas reduce catches and transport, tightening supply"
+    },
+    "gram_crops_harvest": {
+      "CauseHint": "Warm wind ripens crops early, market buyers increase, or cold air affects the next harvest"
+    },
+    "gram_animal_supply": {
+      "CauseHint": "Ranches ship in bulk, feed supplies recover, or the market runs a promotion"
+    },
+    "gram_cooking_market": {
+      "CauseHint": "Market ingredients are plentiful, and community or school events bring food promotions"
+    },
+    "gram_artisan_market": {
+      "CauseHint": "Craft orders rise at the market, and the railway brings outside buyers"
+    },
+    "gram_mineral_rail": {
+      "CauseHint": "Rail transport changes bring mineral purchases and outside orders"
+    },
+    "zuzu_lucky_audience_lottery": {
+      "CauseHint": "The Zuzu City variety studio holds a lucky-audience draw; the code has already decided the winner, wheel, prize tier, and award"
+    }
+  },
+  "GlobalBindings": {},
+  "CategoryLabels": {
+    "crops": "Crops",
+    "artisan": "Artisan goods",
+    "fish": "Fish",
+    "minerals": "Minerals",
+    "animal": "Animal products",
+    "cooking": "Cooking"
+  },
+  "TargetedNews": {
+    "Templates": {
+      "fact": "{{location}}: {{effect}}.",
+      "anchor": "{{fact}} I care about this because I like {{interest}}.",
+      "member": "{{fact}} I heard {{anchor}} cares about this because {{anchor}} likes {{interest}}.",
+      "solo": "{{fact}} I care about this because I like {{interest}}."
+    },
+    "InterestLabels": {
+      "fashion": "fashion",
+      "art": "art",
+      "sewing": "sewing",
+      "spirituality": "spirituality",
+      "photography": "photography",
+      "social": "socializing",
+      "adventure": "adventure",
+      "mining": "mining",
+      "mystery": "mysteries",
+      "games": "games",
+      "books": "books",
+      "community": "community",
+      "nature": "nature",
+      "tea": "tea",
+      "cooking": "cooking",
+      "food": "food",
+      "family": "family"
+    }
+  }
+}

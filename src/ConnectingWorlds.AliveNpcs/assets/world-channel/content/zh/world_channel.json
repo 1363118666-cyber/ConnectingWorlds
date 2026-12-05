@@ -1,0 +1,780 @@
+{
+  "SchemaVersion": 1,
+  "Locations": {
+    "zuzu_city": {
+      "Name": "祖祖城",
+      "Summary": "山谷外最大的城市，商业、金融、媒体和交通中心。",
+      "Tone": "繁忙、务实、带着一点冷漠，但街角仍有生活气。",
+      "Background": "祖祖城是费尔吉尔共和国最繁忙的城市之一。高楼、电车、百货商店、剧院、报社和广播电台构成了它的日常。来自各地的人在这里工作、购物和换乘，城市节奏快，但街区之间仍保留着老式咖啡馆、市场和安静的住宅街。",
+      "Landmarks": {
+        "luxury_mall": {
+          "Name": "豪华购物中心",
+          "Description": "城中最新的百货与精品店聚集地，流行趋势常从这里开始。"
+        },
+        "financial_district": {
+          "Name": "摩天大楼金融区",
+          "Description": "银行、贸易公司和 Joja 等大公司的办公区。"
+        },
+        "central_station": {
+          "Name": "中央车站",
+          "Description": "连接铁路、电车和长途客运的枢纽。"
+        },
+        "theater_exhibition_hall": {
+          "Name": "剧院与展览馆",
+          "Description": "戏剧、艺术展和城市文化活动的中心。"
+        },
+        "old_block_market": {
+          "Name": "老式街区市场",
+          "Description": "保留着旧式摊位和咖啡馆的街区市场。"
+        }
+      },
+      "Groups": {
+        "corporate_executives": {
+          "Name": "大公司老板与高管",
+          "Interests": [
+            "投资",
+            "扩张",
+            "城市政策"
+          ]
+        },
+        "acquisition_buyers": {
+          "Name": "收购商与贸易商",
+          "Interests": [
+            "商品需求",
+            "库存",
+            "价格变化"
+          ]
+        },
+        "commuters_workers": {
+          "Name": "底层打工人与通勤者",
+          "Interests": [
+            "工资",
+            "房租",
+            "交通"
+          ]
+        },
+        "media_reporters": {
+          "Name": "记者与媒体人",
+          "Interests": [
+            "头条",
+            "城市八卦",
+            "人物动向"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "zuzu_retail_trend": {
+          "Description": "某种商品、风格或消费方式在城里流行起来",
+          "Examples": [
+            "某类商品突然排队",
+            "购物中心开了新店",
+            "城里人开始追求一种新风格"
+          ]
+        },
+        "zuzu_acquisition": {
+          "Description": "收购商、贸易商或公司开始囤积、抢购某类商品",
+          "Examples": [
+            "收购商悄悄囤积某种货物",
+            "批发市场出现异常需求",
+            "某类商品价格开始波动"
+          ]
+        },
+        "zuzu_corporate": {
+          "Description": "大公司、金融机构或城市政策出现重要动向",
+          "Examples": [
+            "公司宣布新投资",
+            "银行调整信贷",
+            "城市通过新的商业政策"
+          ]
+        },
+        "zuzu_rail": {
+          "Description": "铁路、通勤和物流发生变化",
+          "Examples": [
+            "铁路支线有了新进展",
+            "通勤线路调整",
+            "货运站扩建"
+          ]
+        },
+        "zuzu_culture": {
+          "Description": "剧院、展览、媒体或城市文化活动",
+          "Examples": [
+            "剧院排了新戏",
+            "街头艺术展",
+            "某位艺人到访"
+          ]
+        },
+        "zuzu_variety_lottery": {
+          "Description": "祖祖城综艺直播间现场抽取幸运观众并转动奖金轮盘",
+          "Examples": [
+            "大肥鱼在综艺直播间见证幸运观众抽奖",
+            "本期幸运观众转中了定额奖金轮盘",
+            "本期幸运观众转中了财产百分比轮盘"
+          ]
+        },
+        "zuzu_labor": {
+          "Description": "招聘、工资、通勤和普通工人的生活",
+          "Examples": [
+            "工厂开始招人",
+            "通勤者抱怨票价",
+            "某行业工资变化"
+          ]
+        },
+        "zuzu_weather": {
+          "Description": "城市天气、交通和公共服务",
+          "Examples": [
+            "暴雨影响交通",
+            "高温让街区变慢",
+            "大雾影响车站"
+          ]
+        }
+      },
+      "Constraints": [
+        "不要出现手机、互联网等现代电子设备。",
+        "不要凭空新增主要城市、国家或世界级组织。",
+        "不要编造战争、死亡、重大灾害或巨额金钱事件。"
+      ]
+    },
+    "calico_desert": {
+      "Name": "卡利科沙漠",
+      "Summary": "山谷东边的沙漠，绿洲、矿洞、商队和赌场。",
+      "Tone": "炎热、粗粝、机会与危险并存。",
+      "Background": "卡利科沙漠白天炎热、夜晚寒冷。桑迪经营着绿洲商店，为旅人提供补给；沙漠深处有骷髅洞穴，矿工和冒险者在那里寻找矿石；沙漠商人带着各地货物来往，隐藏的赌场只在特定圈子里被提起。这里机会很多，危险也不少，人们习惯在出发前仔细检查水和食物。",
+      "Landmarks": {
+        "oasis_shop": {
+          "Name": "绿洲商店",
+          "Description": "为旅人提供水、食物、工具和补给。"
+        },
+        "skull_cavern": {
+          "Name": "骷髅洞穴",
+          "Description": "矿工和冒险者寻找矿石与遗迹的地方。"
+        },
+        "palm_grove": {
+          "Name": "椰子林",
+          "Description": "沙漠边缘的一片绿荫和休息点。"
+        },
+        "desert_caravan_camp": {
+          "Name": "沙漠商队营地",
+          "Description": "远方商队歇脚、交换货物和消息的地方。"
+        },
+        "casino_entrance": {
+          "Name": "赌场入口",
+          "Description": "只在特定圈子里被提起的隐藏赌场。"
+        }
+      },
+      "Groups": {
+        "traveling_merchants": {
+          "Name": "旅途商人",
+          "Interests": [
+            "稀奇货物",
+            "利润",
+            "远方消息"
+          ]
+        },
+        "adventurer_party": {
+          "Name": "冒险者小队",
+          "Interests": [
+            "宝藏",
+            "怪物",
+            "遗迹"
+          ]
+        },
+        "miners": {
+          "Name": "矿工",
+          "Interests": [
+            "矿脉",
+            "安全",
+            "矿石价格"
+          ]
+        },
+        "oasis_residents": {
+          "Name": "绿洲居民",
+          "Interests": [
+            "水源",
+            "补给",
+            "天气"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "desert_caravan_goods": {
+          "Description": "商队带来了稀奇货物或远方消息",
+          "Examples": [
+            "商队带来没见过的货物",
+            "商人谈起远方的见闻",
+            "某类货物突然紧俏"
+          ]
+        },
+        "desert_adventurer_find": {
+          "Description": "冒险者在洞穴或遗迹里有所发现",
+          "Examples": [
+            "发现新的矿脉",
+            "遇到没见过的生物",
+            "找到一件古老物件"
+          ]
+        },
+        "desert_oasis_supply": {
+          "Description": "绿洲商店的补给、旅人和日常生意",
+          "Examples": [
+            "补给车迟到",
+            "旅人增多",
+            "店里进了新货"
+          ]
+        },
+        "desert_casino_rumor": {
+          "Description": "赌场、夜间生意和圈内传闻",
+          "Examples": [
+            "赌场出现陌生客人",
+            "有人一夜暴富的传闻",
+            "夜间生意变忙"
+          ]
+        },
+        "desert_weather": {
+          "Description": "沙尘、酷热和道路状况",
+          "Examples": [
+            "沙尘让道路难走",
+            "酷热影响商队",
+            "夜晚突然变冷"
+          ]
+        },
+        "desert_mine_safety": {
+          "Description": "矿洞安全、矿工和洞穴管理",
+          "Examples": [
+            "矿工加固通道",
+            "洞穴深处出现异常",
+            "矿工调整作业时间"
+          ]
+        }
+      },
+      "Constraints": [
+        "不要出现现代电子设备。",
+        "不要把洞穴写成必死的绝境；危险可以存在，但不要详细描写死亡。",
+        "不要凭空新增主要城市或世界级势力。"
+      ]
+    },
+    "ginger_island": {
+      "Name": "姜岛",
+      "Summary": "南方热带岛屿，度假村、火山和古老遗迹。",
+      "Tone": "明亮、潮湿、带一点神秘和旅游气息。",
+      "Background": "姜岛有海滩度假村、热带丛林、火山地牢和古代遗迹。渡轮把游客、工人和物资运到岛上，鹦鹉和海盗的传闻让这里显得神秘。岛上的人靠旅游、打捞、种植热带作物和研究遗迹生活。火山活动、海况和渡轮时刻会影响岛上的日常。",
+      "Landmarks": {
+        "beach_resort": {
+          "Name": "海滩度假村",
+          "Description": "游客住宿、餐饮和休闲的地方。"
+        },
+        "volcano": {
+          "Name": "火山",
+          "Description": "岛上的活火山，周围有温泉和矿洞。"
+        },
+        "ancient_ruins": {
+          "Name": "古代遗迹",
+          "Description": "岛上古老文明留下的建筑与雕刻。"
+        },
+        "tropical_jungle": {
+          "Name": "热带丛林",
+          "Description": "岛内的雨林，盛产热带作物与稀有植物。"
+        },
+        "salvage_dock": {
+          "Name": "打捞码头",
+          "Description": "渔民和打捞者出海归来的地方。"
+        }
+      },
+      "Groups": {
+        "resort_staff": {
+          "Name": "度假村员工",
+          "Interests": [
+            "游客",
+            "服务",
+            "季节"
+          ]
+        },
+        "archaeologists": {
+          "Name": "考古学家",
+          "Interests": [
+            "遗迹",
+            "文物",
+            "古代文明"
+          ]
+        },
+        "salvagers_crew": {
+          "Name": "打捞者与船员",
+          "Interests": [
+            "海况",
+            "沉船",
+            "渔获"
+          ]
+        },
+        "pirates_adventurers": {
+          "Name": "海盗与冒险者",
+          "Interests": [
+            "宝藏",
+            "传闻",
+            "航线"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "island_tourism": {
+          "Description": "度假村、游客和岛上服务业",
+          "Examples": [
+            "游客数量变化",
+            "度假村举办活动",
+            "新的导游路线"
+          ]
+        },
+        "island_volcano": {
+          "Description": "火山活动、温泉和地质观察",
+          "Examples": [
+            "火山口冒出新的烟",
+            "温泉温度变化",
+            "地质学家来考察"
+          ]
+        },
+        "island_archaeology": {
+          "Description": "遗迹、考古发现和古代文明",
+          "Examples": [
+            "发现新的石刻",
+            "遗迹打开一间密室",
+            "学者提出新解释"
+          ]
+        },
+        "island_harvest": {
+          "Description": "热带作物、打捞和岛民生活",
+          "Examples": [
+            "热带水果丰收",
+            "打捞到奇怪东西",
+            "岛民准备集市"
+          ]
+        },
+        "island_pirates": {
+          "Description": "海盗传闻、航线和海上动静",
+          "Examples": [
+            "有人看见陌生船只",
+            "海盗藏宝的传闻",
+            "船员谈起一条新航线"
+          ]
+        },
+        "island_ferry": {
+          "Description": "渡轮、海况和游客往返",
+          "Examples": [
+            "渡轮晚点",
+            "海况变差",
+            "新增一班船"
+          ]
+        }
+      },
+      "Constraints": [
+        "不要出现现代电子设备。",
+        "火山可以活跃，但不要写成毁灭岛屿的大灾难。",
+        "不要详细描写死亡或暴力。"
+      ]
+    },
+    "fern_islands": {
+      "Name": "芬群岛",
+      "Summary": "北方群岛，渔业、灯塔和航运。",
+      "Tone": "清冷、潮湿、安静，带着海风和盐味。",
+      "Background": "芬群岛由多座小岛组成，岛民以捕鱼、航运和修理灯塔为生。海雾和风浪会影响渡轮与渔船，海鸟在礁石间迁徙。这里的人熟悉海路，也习惯了天气说变就变。港口的消息传得快，但人们通常只说自己亲眼见到的事。",
+      "Landmarks": {
+        "lighthouse": {
+          "Name": "灯塔",
+          "Description": "为夜间船只指路的老灯塔。"
+        },
+        "fishing_harbor": {
+          "Name": "渔港",
+          "Description": "渔船卸货、修网和交换消息的地方。"
+        },
+        "reefs": {
+          "Name": "礁石群",
+          "Description": "海鸟栖息、船只避让的礁石。"
+        },
+        "ferry_pier": {
+          "Name": "渡轮码头",
+          "Description": "连接群岛与大陆的渡轮停靠点。"
+        }
+      },
+      "Groups": {
+        "fishers": {
+          "Name": "渔民",
+          "Interests": [
+            "渔获",
+            "海况",
+            "鱼价"
+          ]
+        },
+        "lighthouse_keepers": {
+          "Name": "灯塔看守人",
+          "Interests": [
+            "灯塔",
+            "航线",
+            "天气"
+          ]
+        },
+        "sailors": {
+          "Name": "船员",
+          "Interests": [
+            "航运",
+            "货物",
+            "港口"
+          ]
+        },
+        "seabird_researchers": {
+          "Name": "海鸟研究者",
+          "Interests": [
+            "迁徙",
+            "海鸟",
+            "生态"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "fern_fishing": {
+          "Description": "渔获、鱼市和渔民生活",
+          "Examples": [
+            "某种鱼突然丰收",
+            "鱼市价格变化",
+            "渔民换了新网"
+          ]
+        },
+        "fern_lighthouse": {
+          "Description": "灯塔、航线和夜间航行",
+          "Examples": [
+            "灯塔需要修理",
+            "夜间航线调整",
+            "看守人发现异常灯光"
+          ]
+        },
+        "fern_storm_fog": {
+          "Description": "海雾、风浪和天气影响",
+          "Examples": [
+            "海雾让渡轮延误",
+            "风浪影响渔船",
+            "天气转晴"
+          ]
+        },
+        "fern_shipping": {
+          "Description": "港口航运、货物和外来船只",
+          "Examples": [
+            "外来货船靠港",
+            "航运路线变化",
+            "港口货物增多"
+          ]
+        },
+        "fern_birds": {
+          "Description": "海鸟迁徙和岛民观察",
+          "Examples": [
+            "海鸟提前迁徙",
+            "礁石上出现新鸟群",
+            "研究者记录到稀有海鸟"
+          ]
+        }
+      },
+      "Constraints": [
+        "不要出现现代电子设备。",
+        "不要编造毁灭群岛的风暴或海啸。",
+        "不要新增主要岛屿或国家。"
+      ]
+    },
+    "grampleton": {
+      "Name": "格兰普尔顿",
+      "Summary": "山谷外的安静小镇，每周集市和铁路小站。",
+      "Tone": "温和、缓慢、邻里相熟。",
+      "Background": "格兰普尔顿是一座生活节奏缓慢的小镇，镇中心每周有一次集市，附近农户会带来蔬菜、面包和手工艺品。镇上有小学、修车铺和一座不大的铁路车站。邻里彼此熟悉，消息传得快，但人们不爱夸大。季节变化、天气和铁路班次是镇上最常被谈论的事。",
+      "Landmarks": {
+        "weekly_market": {
+          "Name": "每周集市",
+          "Description": "农户、手工艺人和镇民聚集的露天集市。"
+        },
+        "primary_school": {
+          "Name": "小学",
+          "Description": "镇上唯一的小学，常有社区活动。"
+        },
+        "railway_station": {
+          "Name": "铁路小站",
+          "Description": "连接祖祖城和周边乡镇的小车站。"
+        },
+        "repair_shop": {
+          "Name": "修车铺",
+          "Description": "修理农具、车辆和铁路设备的小铺子。"
+        },
+        "surrounding_farms": {
+          "Name": "周边农田与作坊",
+          "Description": "供应集市和外地订单的农田与家庭作坊。"
+        }
+      },
+      "Groups": {
+        "farmers": {
+          "Name": "农户",
+          "Interests": [
+            "收成",
+            "天气",
+            "集市价格"
+          ]
+        },
+        "artisans": {
+          "Name": "手工艺人",
+          "Interests": [
+            "订单",
+            "材料",
+            "集市"
+          ]
+        },
+        "teachers_students": {
+          "Name": "教师与学生",
+          "Interests": [
+            "课程",
+            "活动",
+            "镇上的变化"
+          ]
+        },
+        "railway_workers": {
+          "Name": "铁路工人",
+          "Interests": [
+            "班次",
+            "维修",
+            "货运"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "gram_market": {
+          "Description": "每周集市、农产品和手工艺品",
+          "Examples": [
+            "集市上出现新摊位",
+            "某种农产品卖得好",
+            "手工艺人接到大订单"
+          ]
+        },
+        "gram_school": {
+          "Description": "小学、课程和社区活动",
+          "Examples": [
+            "学校准备活动",
+            "教师组织比赛",
+            "孩子们展示作品"
+          ]
+        },
+        "gram_railway": {
+          "Description": "铁路小站、班次和货运",
+          "Examples": [
+            "车站增加班次",
+            "货运站扩建",
+            "铁路维修影响通勤"
+          ]
+        },
+        "gram_harvest": {
+          "Description": "收成、天气和农户生活",
+          "Examples": [
+            "丰收让集市热闹",
+            "天气影响收成",
+            "农户尝试新作物"
+          ]
+        },
+        "gram_community": {
+          "Description": "邻里互助和小镇日常",
+          "Examples": [
+            "邻居帮忙修屋顶",
+            "镇上准备小活动",
+            "有人搬来或离开"
+          ]
+        }
+      },
+      "Constraints": [
+        "不要出现现代电子设备。",
+        "不要编造战争、死亡或重大灾害。",
+        "不要新增主要城市或世界级组织。"
+      ]
+    }
+  },
+  "Effects": {
+    "sell_crops": {
+      "DisplayName": "农作物出售价上涨",
+      "MemoryFact": "农作物需求上升，出售价随之上涨",
+      "Description": "农作物出售价格在一段时间内提高。",
+      "TriggerScenarios": [
+        "收成积压后突然出现买家",
+        "节日前食品需求上升",
+        "外来商队高价收购农产品"
+      ]
+    },
+    "sell_fish": {
+      "DisplayName": "鱼类出售价上涨",
+      "MemoryFact": "买家愿意为鱼类支付更高的价格",
+      "Description": "鱼类出售价格在一段时间内提高。",
+      "TriggerScenarios": [
+        "近海渔获减少",
+        "节庆餐饮需求增加",
+        "港口采购商抢货"
+      ]
+    },
+    "sell_artisan": {
+      "DisplayName": "工匠制品出售价上涨",
+      "MemoryFact": "手工艺品需求上升",
+      "Description": "工匠制品出售价格在一段时间内提高。",
+      "TriggerScenarios": [
+        "节日前工匠制品需求上升",
+        "外来商队高价收购本地工艺品",
+        "港口积压货物突然找到买家"
+      ]
+    },
+    "sell_minerals": {
+      "DisplayName": "矿物出售价上涨",
+      "MemoryFact": "买家开始争购矿物",
+      "Description": "矿物出售价格在一段时间内提高。",
+      "TriggerScenarios": [
+        "铁路或商队急需矿石",
+        "发现新矿脉但供应尚未稳定",
+        "收藏者高价收购稀有矿物"
+      ]
+    },
+    "shop_animal": {
+      "DisplayName": "动物产品商店价下降",
+      "MemoryFact": "商店里的动物产品变得更便宜",
+      "Description": "动物产品在商店中的购买价格在一段时间内下降。",
+      "TriggerScenarios": [
+        "农场供应短期增加",
+        "饲料成本下降",
+        "贸易路线带来大量动物产品"
+      ]
+    },
+    "shop_cooking": {
+      "DisplayName": "烹饪品商店价下降",
+      "MemoryFact": "商店里的烹饪品变得更便宜",
+      "Description": "烹饪品在商店中的购买价格在一段时间内下降。",
+      "TriggerScenarios": [
+        "集市食材供应过剩",
+        "餐馆促销带动加工量",
+        "旅游旺季前集中备货"
+      ]
+    },
+    "shop_fish": {
+      "DisplayName": "鱼类商店价下降",
+      "MemoryFact": "商店里的鱼变得更便宜",
+      "Description": "鱼类在商店中的购买价格在一段时间内下降。",
+      "TriggerScenarios": [
+        "渔获突然过剩",
+        "冷库满载需要清货",
+        "港口拍卖压低价格"
+      ]
+    },
+    "lottery_lucky_audience": {
+      "DisplayName": "幸运观众抽奖",
+      "MemoryFact": "祖祖城综艺直播间有幸运观众中奖",
+      "Description": "祖祖城综艺直播间抽取幸运观众，并按代码预先确定的轮盘、奖项和奖金完成结算。",
+      "TriggerScenarios": [
+        "祖祖城综艺直播间现场抽取幸运观众",
+        "芬吉尔共和国政府和祖祖城金融公司赞助的直播抽奖"
+      ]
+    }
+  },
+  "Bindings": {
+    "zuzu_artisan_demand": {
+      "CauseHint": "城市消费潮流、展览订单或外地买家抢购手工艺品"
+    },
+    "zuzu_cooking_supply": {
+      "CauseHint": "餐饮供应商集中出货、新店促销或食材供应充足"
+    },
+    "zuzu_animal_supply": {
+      "CauseHint": "牧区集中供货或城市商店压低进货成本"
+    },
+    "zuzu_mineral_trade": {
+      "CauseHint": "贸易商囤货、铁路运输变化或公司采购矿物"
+    },
+    "zuzu_crops_market": {
+      "CauseHint": "城市买家增加、集市需求上升或运输影响供应"
+    },
+    "desert_crops_demand": {
+      "CauseHint": "绿洲补给吃紧、商队高价收购或沙尘影响运输"
+    },
+    "desert_minerals_find": {
+      "CauseHint": "矿脉发现、冒险者集中采购或商队收购矿物"
+    },
+    "desert_cooking_supply": {
+      "CauseHint": "商队带来大量香料和食材，绿洲餐食促销"
+    },
+    "desert_animal_supply": {
+      "CauseHint": "商队补给集中抵达，绿洲商店降低动物产品售价"
+    },
+    "desert_artisan_exotic": {
+      "CauseHint": "异域材料、收藏品和冒险者需求抬高手工制品价格"
+    },
+    "island_crops_harvest": {
+      "CauseHint": "热带作物成熟、游客采购增加或渡轮恢复带来订单"
+    },
+    "island_fish_demand": {
+      "CauseHint": "打捞减少、外地采购增加或渡轮恢复带来海鲜需求"
+    },
+    "island_artisan_tourism": {
+      "CauseHint": "游客抢购岛上手工艺品、纪念品或遗迹主题制品"
+    },
+    "island_cooking_supply": {
+      "CauseHint": "度假村食材供应充足，餐饮和加工食品降价"
+    },
+    "fern_fish_demand": {
+      "CauseHint": "渔获减少、外地采购增加或航运需求上升"
+    },
+    "fern_fish_surplus": {
+      "CauseHint": "渔获丰收、港口集中卸货或短期供应过剩"
+    },
+    "fern_artisan_shipping": {
+      "CauseHint": "外来货船带来订单或港口贸易恢复"
+    },
+    "fern_cooking_supply": {
+      "CauseHint": "渔获和补给充足，餐馆与加工食品降价"
+    },
+    "fern_fish_storm": {
+      "CauseHint": "风浪海雾压低渔获和运输量，市场供应减少"
+    },
+    "gram_crops_harvest": {
+      "CauseHint": "暖风提前催熟、集市买家增加或冷空气影响后续收成"
+    },
+    "gram_animal_supply": {
+      "CauseHint": "牧场集中出货、饲料供应恢复或集市促销"
+    },
+    "gram_cooking_market": {
+      "CauseHint": "集市食材充足，社区活动或学校活动带来餐饮促销"
+    },
+    "gram_artisan_market": {
+      "CauseHint": "集市手工艺品订单增加，铁路带来外地买家"
+    },
+    "gram_mineral_rail": {
+      "CauseHint": "铁路运输变化带来矿物采购和外地订单"
+    },
+    "zuzu_lucky_audience_lottery": {
+      "CauseHint": "祖祖城综艺直播间进行幸运观众抽奖，代码已先确定中奖者、轮盘、奖项与奖金"
+    }
+  },
+  "GlobalBindings": {},
+  "CategoryLabels": {
+    "crops": "农作物",
+    "artisan": "工匠制品",
+    "fish": "鱼类",
+    "minerals": "矿物",
+    "animal": "动物产品",
+    "cooking": "烹饪品"
+  },
+  "TargetedNews": {
+    "Templates": {
+      "fact": "{{location}}：{{effect}}。",
+      "anchor": "{{fact}}我很在意，因为我喜欢{{interest}}。",
+      "member": "{{fact}}我听说{{anchor}}很在意，因为{{anchor}}喜欢{{interest}}。",
+      "solo": "{{fact}}我很在意，因为我喜欢{{interest}}。"
+    },
+    "InterestLabels": {
+      "fashion": "时尚",
+      "art": "艺术",
+      "sewing": "缝纫",
+      "spirituality": "灵性",
+      "photography": "摄影",
+      "social": "社交",
+      "adventure": "冒险",
+      "mining": "采矿",
+      "mystery": "神秘事物",
+      "games": "游戏",
+      "books": "书籍",
+      "community": "社区",
+      "nature": "自然",
+      "tea": "茶",
+      "cooking": "烹饪",
+      "food": "美食",
+      "family": "家庭"
+    }
+  }
+}

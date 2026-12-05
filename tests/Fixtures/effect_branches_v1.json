@@ -1,0 +1,899 @@
+{
+  "SchemaVersion": 1,
+  "Branches": [
+    {
+      "Id": "zuzu_artisan_demand",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "artisan",
+      "CauseHint": "城市消费潮流、展览订单或外地买家抢购手工艺品",
+      "LocationIds": [
+        "zuzu_city"
+      ],
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_culture",
+        "zuzu_acquisition"
+      ],
+      "CauseTags": [
+        "retail",
+        "culture",
+        "demand_up",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "culture",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "photography",
+        "fashion",
+        "sewing"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 14,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "zuzu_cooking_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "cooking",
+      "CauseHint": "餐饮供应商集中出货、新店促销或食材供应充足",
+      "LocationIds": [
+        "zuzu_city"
+      ],
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_labor",
+        "zuzu_culture"
+      ],
+      "CauseTags": [
+        "restaurant",
+        "supply_up",
+        "promotion",
+        "food"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 10,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "zuzu_animal_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "animal",
+      "CauseHint": "牧区集中供货或城市商店压低进货成本",
+      "LocationIds": [
+        "zuzu_city"
+      ],
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_acquisition",
+        "zuzu_labor"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "retail",
+        "animal"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "animal"
+      ],
+      "InterestTags": [
+        "animals",
+        "food"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "zuzu_mineral_trade",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "minerals",
+      "CauseHint": "贸易商囤货、铁路运输变化或公司采购矿物",
+      "LocationIds": [
+        "zuzu_city"
+      ],
+      "AngleIds": [
+        "zuzu_acquisition",
+        "zuzu_rail",
+        "zuzu_corporate"
+      ],
+      "CauseTags": [
+        "trade",
+        "rail",
+        "demand_up",
+        "minerals"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "rail",
+        "mining",
+        "corporate"
+      ],
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "science"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "zuzu_crops_market",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "crops",
+      "CauseHint": "城市买家增加、集市需求上升或运输影响供应",
+      "LocationIds": [
+        "zuzu_city"
+      ],
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_labor",
+        "zuzu_weather"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "supply_down",
+        "retail",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "crops",
+        "weather"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "nature"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 9,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "desert_crops_demand",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "crops",
+      "CauseHint": "绿洲补给吃紧、商队高价收购或沙尘影响运输",
+      "LocationIds": [
+        "calico_desert"
+      ],
+      "AngleIds": [
+        "desert_oasis_supply",
+        "desert_caravan_goods",
+        "desert_weather"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "demand_up",
+        "trade",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "supplies",
+        "weather",
+        "trade",
+        "crops"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "trade",
+        "nature"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 12,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "desert_minerals_find",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "minerals",
+      "CauseHint": "矿脉发现、冒险者集中采购或商队收购矿物",
+      "LocationIds": [
+        "calico_desert"
+      ],
+      "AngleIds": [
+        "desert_adventurer_find",
+        "desert_mine_safety",
+        "desert_caravan_goods"
+      ],
+      "CauseTags": [
+        "discovery",
+        "demand_up",
+        "mining",
+        "minerals"
+      ],
+      "FollowUpTags": [
+        "adventure",
+        "mining",
+        "trade",
+        "rail"
+      ],
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "science"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 14,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "desert_cooking_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "cooking",
+      "CauseHint": "商队带来大量香料和食材，绿洲餐食促销",
+      "LocationIds": [
+        "calico_desert"
+      ],
+      "AngleIds": [
+        "desert_caravan_goods",
+        "desert_oasis_supply",
+        "desert_casino_rumor"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "trade",
+        "food"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "supplies",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "trade"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "desert_animal_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "animal",
+      "CauseHint": "商队补给集中抵达，绿洲商店降低动物产品售价",
+      "LocationIds": [
+        "calico_desert"
+      ],
+      "AngleIds": [
+        "desert_oasis_supply",
+        "desert_caravan_goods"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "trade",
+        "animal"
+      ],
+      "FollowUpTags": [
+        "supplies",
+        "trade",
+        "animal"
+      ],
+      "InterestTags": [
+        "animals",
+        "food"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 5,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "desert_artisan_exotic",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "artisan",
+      "CauseHint": "异域材料、收藏品和冒险者需求抬高手工制品价格",
+      "LocationIds": [
+        "calico_desert"
+      ],
+      "AngleIds": [
+        "desert_caravan_goods",
+        "desert_casino_rumor",
+        "desert_adventurer_find"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "exotic",
+        "trade",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "artisan",
+        "adventure"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "fashion",
+        "adventure"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "island_crops_harvest",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "crops",
+      "CauseHint": "热带作物成熟、游客采购增加或渡轮恢复带来订单",
+      "LocationIds": [
+        "ginger_island"
+      ],
+      "AngleIds": [
+        "island_harvest",
+        "island_tourism",
+        "island_ferry"
+      ],
+      "CauseTags": [
+        "harvest",
+        "demand_up",
+        "trade",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "harvest",
+        "tourism",
+        "trade",
+        "crops"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "nature"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 12,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "island_fish_demand",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "fish",
+      "CauseHint": "打捞减少、外地采购增加或渡轮恢复带来海鲜需求",
+      "LocationIds": [
+        "ginger_island"
+      ],
+      "AngleIds": [
+        "island_harvest",
+        "island_ferry",
+        "island_tourism"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "demand_up",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "harvest",
+        "ferry",
+        "tourism",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food",
+        "trade"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 9,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "island_artisan_tourism",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "artisan",
+      "CauseHint": "游客抢购岛上手工艺品、纪念品或遗迹主题制品",
+      "LocationIds": [
+        "ginger_island"
+      ],
+      "AngleIds": [
+        "island_tourism",
+        "island_archaeology",
+        "island_harvest"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "tourism",
+        "artisan",
+        "culture"
+      ],
+      "FollowUpTags": [
+        "tourism",
+        "archaeology",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "photography",
+        "fashion"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 10,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "island_cooking_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "cooking",
+      "CauseHint": "度假村食材供应充足，餐饮和加工食品降价",
+      "LocationIds": [
+        "ginger_island"
+      ],
+      "AngleIds": [
+        "island_tourism",
+        "island_harvest",
+        "island_ferry"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "tourism",
+        "food"
+      ],
+      "FollowUpTags": [
+        "tourism",
+        "harvest",
+        "ferry",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "fern_fish_demand",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "fish",
+      "CauseHint": "渔获减少、外地采购增加或航运需求上升",
+      "LocationIds": [
+        "fern_islands"
+      ],
+      "AngleIds": [
+        "fern_fishing",
+        "fern_shipping",
+        "fern_lighthouse"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "demand_up",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "fishing",
+        "shipping",
+        "trade",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food",
+        "trade"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 15,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "fern_fish_surplus",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "fish",
+      "CauseHint": "渔获丰收、港口集中卸货或短期供应过剩",
+      "LocationIds": [
+        "fern_islands"
+      ],
+      "AngleIds": [
+        "fern_fishing",
+        "fern_shipping",
+        "fern_birds"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "fishing",
+        "shipping",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 10,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "fern_artisan_shipping",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "artisan",
+      "CauseHint": "外来货船带来订单或港口贸易恢复",
+      "LocationIds": [
+        "fern_islands"
+      ],
+      "AngleIds": [
+        "fern_shipping",
+        "fern_fishing",
+        "fern_birds"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "shipping",
+        "trade",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "shipping",
+        "trade",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "trade",
+        "sea"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "fern_cooking_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "cooking",
+      "CauseHint": "渔获和补给充足，餐馆与加工食品降价",
+      "LocationIds": [
+        "fern_islands"
+      ],
+      "AngleIds": [
+        "fern_fishing",
+        "fern_shipping",
+        "fern_birds"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "food",
+        "fishing"
+      ],
+      "FollowUpTags": [
+        "fishing",
+        "shipping",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 6,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "fern_fish_storm",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "fish",
+      "CauseHint": "风浪海雾压低渔获和运输量，市场供应减少",
+      "LocationIds": [
+        "fern_islands"
+      ],
+      "AngleIds": [
+        "fern_storm_fog",
+        "fern_lighthouse",
+        "fern_fishing"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "weather",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "weather",
+        "fishing",
+        "sea",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food",
+        "trade"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "gram_crops_harvest",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "crops",
+      "CauseHint": "暖风提前催熟、集市买家增加或冷空气影响后续收成",
+      "LocationIds": [
+        "grampleton"
+      ],
+      "AngleIds": [
+        "gram_harvest",
+        "gram_market",
+        "gram_weather"
+      ],
+      "CauseTags": [
+        "harvest",
+        "demand_up",
+        "weather",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "harvest",
+        "market",
+        "weather",
+        "crops"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "nature"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 13,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "gram_animal_supply",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "animal",
+      "CauseHint": "牧场集中出货、饲料供应恢复或集市促销",
+      "LocationIds": [
+        "grampleton"
+      ],
+      "AngleIds": [
+        "gram_market",
+        "gram_harvest",
+        "gram_community"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "animal",
+        "market"
+      ],
+      "FollowUpTags": [
+        "market",
+        "harvest",
+        "animal"
+      ],
+      "InterestTags": [
+        "animals",
+        "food"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 9,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "gram_cooking_market",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "cooking",
+      "CauseHint": "集市食材充足，社区活动或学校活动带来餐饮促销",
+      "LocationIds": [
+        "grampleton"
+      ],
+      "AngleIds": [
+        "gram_market",
+        "gram_community",
+        "gram_school"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "food",
+        "community"
+      ],
+      "FollowUpTags": [
+        "market",
+        "community",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community",
+        "books"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "gram_artisan_market",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "artisan",
+      "CauseHint": "集市手工艺品订单增加，铁路带来外地买家",
+      "LocationIds": [
+        "grampleton"
+      ],
+      "AngleIds": [
+        "gram_market",
+        "gram_community",
+        "gram_railway"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "market",
+        "trade",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "market",
+        "rail",
+        "community",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "fashion",
+        "music"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "gram_mineral_rail",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "minerals",
+      "CauseHint": "铁路运输变化带来矿物采购和外地订单",
+      "LocationIds": [
+        "grampleton"
+      ],
+      "AngleIds": [
+        "gram_railway",
+        "gram_market",
+        "gram_community"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "rail",
+        "trade",
+        "minerals"
+      ],
+      "FollowUpTags": [
+        "rail",
+        "market",
+        "mining"
+      ],
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "science"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 5,
+      "SupportsFollowUp": true,
+      "IsFallback": false
+    },
+    {
+      "Id": "attention_rumor",
+      "HandlerId": "attention",
+      "Kind": "Attention",
+      "CategoryGroupId": "",
+      "CauseHint": "这条消息本身成为镇上可谈论的公共消息",
+      "LocationIds": [],
+      "AngleIds": [],
+      "CauseTags": [
+        "public_attention",
+        "rumor"
+      ],
+      "FollowUpTags": [],
+      "InterestTags": [
+        "community",
+        "human_interest",
+        "social",
+        "friendship"
+      ],
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "Weight": 1,
+      "SupportsFollowUp": true,
+      "IsFallback": true
+    }
+  ]
+}

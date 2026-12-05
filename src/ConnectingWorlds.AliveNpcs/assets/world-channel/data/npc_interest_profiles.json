@@ -1,0 +1,113 @@
+{
+  "SchemaVersion": 1,
+  "Profiles": [
+    {
+      "NpcName": "Abigail",
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "mystery",
+        "games"
+      ]
+    },
+    {
+      "NpcName": "Alex",
+      "InterestTags": [
+        "sports",
+        "fitness",
+        "food",
+        "animals"
+      ]
+    },
+    {
+      "NpcName": "Elliott",
+      "InterestTags": [
+        "writing",
+        "literature",
+        "art",
+        "sea"
+      ]
+    },
+    {
+      "NpcName": "Emily",
+      "InterestTags": [
+        "fashion",
+        "art",
+        "sewing",
+        "spirituality"
+      ]
+    },
+    {
+      "NpcName": "Haley",
+      "InterestTags": [
+        "photography",
+        "art",
+        "fashion",
+        "social"
+      ]
+    },
+    {
+      "NpcName": "Harvey",
+      "InterestTags": [
+        "medicine",
+        "science",
+        "health",
+        "aviation"
+      ]
+    },
+    {
+      "NpcName": "Leah",
+      "InterestTags": [
+        "art",
+        "sculpture",
+        "nature",
+        "food"
+      ]
+    },
+    {
+      "NpcName": "Maru",
+      "InterestTags": [
+        "science",
+        "engineering",
+        "astronomy",
+        "medicine"
+      ]
+    },
+    {
+      "NpcName": "Penny",
+      "InterestTags": [
+        "books",
+        "teaching",
+        "children",
+        "community"
+      ]
+    },
+    {
+      "NpcName": "Sam",
+      "InterestTags": [
+        "music",
+        "games",
+        "skateboarding",
+        "friendship"
+      ]
+    },
+    {
+      "NpcName": "Sebastian",
+      "InterestTags": [
+        "technology",
+        "games",
+        "music",
+        "solitude"
+      ]
+    },
+    {
+      "NpcName": "Shane",
+      "InterestTags": [
+        "animals",
+        "chickens",
+        "sports",
+        "food"
+      ]
+    }
+  ]
+}

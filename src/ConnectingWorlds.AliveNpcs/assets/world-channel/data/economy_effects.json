@@ -1,0 +1,102 @@
+{
+  "SchemaVersion": 1,
+  "EconomicChanceByImportance": {
+    "3": 0.2,
+    "4": 0.45,
+    "5": 0.65
+  },
+  "GlobalCooldownDays": 4,
+  "SameCategoryCooldownDays": 14,
+  "MaxActiveEffects": 2,
+  "RecentCategoryCount": 2,
+  "RecentCategoryWeightMultiplier": 0.5,
+  "EffectKindWeights": {
+    "SellBonus": 70,
+    "ShopDiscount": 30
+  },
+  "SellCategoryWeights": {
+    "crops": 40,
+    "artisan": 33,
+    "fish": 23,
+    "minerals": 4
+  },
+  "ShopCategoryWeights": {
+    "animal": 55,
+    "cooking": 40,
+    "fish": 5
+  },
+  "SellRanges": [
+    {
+      "Importance": 1,
+      "MinMultiplier": 1.05,
+      "MaxMultiplier": 1.1,
+      "MinDurationDays": 1,
+      "MaxDurationDays": 1
+    },
+    {
+      "Importance": 2,
+      "MinMultiplier": 1.1,
+      "MaxMultiplier": 1.2,
+      "MinDurationDays": 1,
+      "MaxDurationDays": 2
+    },
+    {
+      "Importance": 3,
+      "MinMultiplier": 1.5,
+      "MaxMultiplier": 1.8,
+      "MinDurationDays": 2,
+      "MaxDurationDays": 3
+    },
+    {
+      "Importance": 4,
+      "MinMultiplier": 1.8,
+      "MaxMultiplier": 2.2,
+      "MinDurationDays": 3,
+      "MaxDurationDays": 4
+    },
+    {
+      "Importance": 5,
+      "MinMultiplier": 2.2,
+      "MaxMultiplier": 2.6,
+      "MinDurationDays": 4,
+      "MaxDurationDays": 5
+    }
+  ],
+  "ShopRanges": [
+    {
+      "Importance": 1,
+      "MinMultiplier": 0.9,
+      "MaxMultiplier": 0.95,
+      "MinDurationDays": 1,
+      "MaxDurationDays": 1
+    },
+    {
+      "Importance": 2,
+      "MinMultiplier": 0.85,
+      "MaxMultiplier": 0.9,
+      "MinDurationDays": 1,
+      "MaxDurationDays": 2
+    },
+    {
+      "Importance": 3,
+      "MinMultiplier": 0.7,
+      "MaxMultiplier": 0.8,
+      "MinDurationDays": 2,
+      "MaxDurationDays": 3
+    },
+    {
+      "Importance": 4,
+      "MinMultiplier": 0.55,
+      "MaxMultiplier": 0.7,
+      "MinDurationDays": 3,
+      "MaxDurationDays": 4
+    },
+    {
+      "Importance": 5,
+      "MinMultiplier": 0.4,
+      "MaxMultiplier": 0.55,
+      "MinDurationDays": 4,
+      "MaxDurationDays": 5
+    }
+  ]
+}

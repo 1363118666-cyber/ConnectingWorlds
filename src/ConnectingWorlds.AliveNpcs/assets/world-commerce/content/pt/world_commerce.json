@@ -1,0 +1,84 @@
+{
+  "Products": {
+    "camera.morrow-vale-m2": {
+      "Name": "Câmera Telemetro Morrow & Vale M2",
+      "Description": "Uma câmera telemetro compacta com acabamento em latão, obturador silencioso, visor brilhante e cores quentes. Parece feita para fotografias lentas e deliberadas.",
+      "StyleName": "Couro preto e detalhes em latão",
+      "KnowledgeSummary": "Uma câmera telemetro compacta com acabamento em latão, conhecida pelo obturador silencioso e pelas cores quentes. O corpo de couro preto e o tamanho compacto a tornam uma câmera de viagem popular além do vale.",
+      "KnowledgeTitle": "Câmera Telemetro Morrow & Vale M2",
+      "Keywords": [
+        "Morrow & Vale",
+        "M2",
+        "rangefinder",
+        "camera",
+        "câmera telemetro",
+        "câmera",
+        "telemetro"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} uma {product}, no acabamento {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": [
+        "A Morrow & Vale M2 é uma câmera telemetro compacta conhecida pelo obturador silencioso e pelas cores quentes. Os detalhes em latão e o corpo de couro preto a tornam uma câmera de viagem popular no mundo além do vale."
+      ]
+    },
+    "film.sunmill-400": {
+      "Name": "Filme Sunmill Color 400",
+      "Description": "Um pacote com três rolos de filme negativo colorido 35 mm, com aspecto quente e granulação suave. Cada rolo tem 36 exposições e precisa ser revelado depois das fotos.",
+      "StyleName": "35 mm, 36 exposições, 3 rolos",
+      "KnowledgeSummary": "Um filme negativo colorido 35 mm com caráter quente e granulação suave. É valorizado para fotos de viagem e precisa ser revelado antes de produzir cópias.",
+      "KnowledgeTitle": "Sunmill Color 400",
+      "Keywords": [
+        "Sunmill",
+        "Color 400",
+        "35mm film",
+        "film",
+        "filme 35 mm",
+        "filme colorido",
+        "filme"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": [
+        "O Sunmill Color 400 é um filme negativo colorido 35 mm com caráter quente e granulação suave. É valorizado para fotos de viagem e precisa ser revelado antes de produzir cópias."
+      ]
+    },
+    "album.bramble-bay-travel": {
+      "Name": "Álbum de Viagem Bramble Bay",
+      "Description": "Um álbum encadernado em tecido, com páginas grossas de cor creme para guardar fotografias, canhotos de ingressos e pequenas anotações de viagem. A capa tem uma única janela quadrada para foto.",
+      "StyleName": "Tecido verde-floresta e páginas creme",
+      "KnowledgeSummary": "Um álbum de recordações encadernado em tecido, com páginas grossas de cor creme. As pessoas o usam para reunir fotografias e pequenas lembranças de viagens.",
+      "KnowledgeTitle": "Álbum de Viagem Bramble Bay",
+      "Keywords": [
+        "Bramble Bay",
+        "travel album",
+        "photo album",
+        "album",
+        "álbum de viagem",
+        "álbum de fotos",
+        "álbum"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": [
+        "O álbum de viagem Bramble Bay é um livro de recordações encadernado em tecido, com páginas grossas de cor creme. As pessoas o usam para reunir fotografias e pequenas lembranças de viagens."
+      ]
+    },
+    "frame.alder-ember-walnut": {
+      "Name": "Porta-retrato de Nogueira Alder & Ember",
+      "Description": "Um porta-retrato de nogueira com acabamento feito à mão, veios castanhos quentes e passe-partout creme. A moldura simples mantém o foco na própria fotografia.",
+      "StyleName": "Nogueira quente e passe-partout creme",
+      "KnowledgeSummary": "Um porta-retrato de nogueira com acabamento feito à mão e passe-partout creme. A moldura simples foi projetada para destacar a fotografia, e não a moldura.",
+      "KnowledgeTitle": "Porta-retrato de Nogueira Alder & Ember",
+      "Keywords": [
+        "Alder & Ember",
+        "walnut frame",
+        "photo frame",
+        "frame",
+        "porta-retrato de nogueira",
+        "porta-retrato",
+        "moldura"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": [
+        "A Alder & Ember faz porta-retratos de nogueira com acabamento feito à mão e passe-partout creme. A moldura simples foi projetada para destacar a fotografia, e não a moldura."
+      ]
+    }
+  }
+}

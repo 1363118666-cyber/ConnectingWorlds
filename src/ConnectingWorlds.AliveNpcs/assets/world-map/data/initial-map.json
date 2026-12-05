@@ -1,0 +1,110 @@
+{
+  "SchemaVersion": 1,
+  "Width": 64,
+  "Height": 48,
+  "Places": [
+    {
+      "PlaceId": "zuzu_city",
+      "ColorId": "bead-08",
+      "KnowledgeId": "world-location-zuzu-city",
+      "DisplayNameKey": "world-map.preset.zuzu-city"
+    },
+    {
+      "PlaceId": "calico_desert",
+      "ColorId": "bead-02",
+      "KnowledgeId": "world-location-calico-desert",
+      "DisplayNameKey": "world-map.preset.calico-desert"
+    },
+    {
+      "PlaceId": "ginger_island",
+      "ColorId": "bead-03",
+      "KnowledgeId": "world-location-ginger-island",
+      "DisplayNameKey": "world-map.preset.ginger-island"
+    },
+    {
+      "PlaceId": "fern_islands",
+      "ColorId": "bead-05",
+      "KnowledgeId": "world-location-fern-islands",
+      "DisplayNameKey": "world-map.preset.fern-islands"
+    },
+    {
+      "PlaceId": "grampleton",
+      "ColorId": "bead-22",
+      "KnowledgeId": "world-location-grampleton",
+      "DisplayNameKey": "world-map.preset.grampleton"
+    }
+  ],
+  "Cells": [
+    { "X": 17, "Y": 10, "PlaceId": "calico_desert" },
+    { "X": 18, "Y": 9, "PlaceId": "calico_desert" },
+    { "X": 18, "Y": 10, "PlaceId": "calico_desert" },
+    { "X": 18, "Y": 11, "PlaceId": "calico_desert" },
+    { "X": 19, "Y": 10, "PlaceId": "calico_desert" },
+    { "X": 19, "Y": 11, "PlaceId": "calico_desert" },
+    { "X": 19, "Y": 12, "PlaceId": "calico_desert" },
+    { "X": 20, "Y": 9, "PlaceId": "calico_desert" },
+    { "X": 20, "Y": 10, "PlaceId": "calico_desert" },
+    { "X": 20, "Y": 11, "PlaceId": "calico_desert" },
+    { "X": 20, "Y": 12, "PlaceId": "calico_desert" },
+    { "X": 21, "Y": 10, "PlaceId": "calico_desert" },
+    { "X": 21, "Y": 11, "PlaceId": "calico_desert" },
+
+    { "X": 35, "Y": 12, "PlaceId": "zuzu_city" },
+    { "X": 36, "Y": 11, "PlaceId": "zuzu_city" },
+    { "X": 36, "Y": 12, "PlaceId": "zuzu_city" },
+    { "X": 36, "Y": 13, "PlaceId": "zuzu_city" },
+    { "X": 37, "Y": 11, "PlaceId": "zuzu_city" },
+    { "X": 37, "Y": 12, "PlaceId": "zuzu_city" },
+    { "X": 37, "Y": 13, "PlaceId": "zuzu_city" },
+    { "X": 37, "Y": 14, "PlaceId": "zuzu_city" },
+    { "X": 37, "Y": 15, "PlaceId": "zuzu_city" },
+    { "X": 38, "Y": 10, "PlaceId": "zuzu_city" },
+    { "X": 38, "Y": 11, "PlaceId": "zuzu_city" },
+    { "X": 38, "Y": 12, "PlaceId": "zuzu_city" },
+    { "X": 38, "Y": 13, "PlaceId": "zuzu_city" },
+    { "X": 38, "Y": 14, "PlaceId": "zuzu_city" },
+    { "X": 38, "Y": 15, "PlaceId": "zuzu_city" },
+    { "X": 39, "Y": 12, "PlaceId": "zuzu_city" },
+    { "X": 39, "Y": 14, "PlaceId": "zuzu_city" },
+
+    { "X": 26, "Y": 30, "PlaceId": "ginger_island" },
+    { "X": 27, "Y": 29, "PlaceId": "ginger_island" },
+    { "X": 27, "Y": 30, "PlaceId": "ginger_island" },
+    { "X": 27, "Y": 31, "PlaceId": "ginger_island" },
+    { "X": 28, "Y": 29, "PlaceId": "ginger_island" },
+    { "X": 28, "Y": 30, "PlaceId": "ginger_island" },
+    { "X": 28, "Y": 31, "PlaceId": "ginger_island" },
+    { "X": 29, "Y": 29, "PlaceId": "ginger_island" },
+    { "X": 29, "Y": 30, "PlaceId": "ginger_island" },
+    { "X": 29, "Y": 31, "PlaceId": "ginger_island" },
+    { "X": 30, "Y": 30, "PlaceId": "ginger_island" },
+    { "X": 30, "Y": 31, "PlaceId": "ginger_island" },
+    { "X": 31, "Y": 31, "PlaceId": "ginger_island" },
+
+    { "X": 40, "Y": 24, "PlaceId": "fern_islands" },
+    { "X": 41, "Y": 21, "PlaceId": "fern_islands" },
+    { "X": 41, "Y": 22, "PlaceId": "fern_islands" },
+    { "X": 41, "Y": 24, "PlaceId": "fern_islands" },
+    { "X": 41, "Y": 25, "PlaceId": "fern_islands" },
+    { "X": 43, "Y": 22, "PlaceId": "fern_islands" },
+    { "X": 43, "Y": 23, "PlaceId": "fern_islands" },
+    { "X": 43, "Y": 25, "PlaceId": "fern_islands" },
+    { "X": 44, "Y": 21, "PlaceId": "fern_islands" },
+    { "X": 44, "Y": 25, "PlaceId": "fern_islands" },
+    { "X": 45, "Y": 23, "PlaceId": "fern_islands" },
+
+    { "X": 8, "Y": 21, "PlaceId": "grampleton" },
+    { "X": 9, "Y": 20, "PlaceId": "grampleton" },
+    { "X": 9, "Y": 21, "PlaceId": "grampleton" },
+    { "X": 10, "Y": 19, "PlaceId": "grampleton" },
+    { "X": 10, "Y": 20, "PlaceId": "grampleton" },
+    { "X": 10, "Y": 21, "PlaceId": "grampleton" },
+    { "X": 10, "Y": 22, "PlaceId": "grampleton" },
+    { "X": 11, "Y": 19, "PlaceId": "grampleton" },
+    { "X": 11, "Y": 20, "PlaceId": "grampleton" },
+    { "X": 11, "Y": 21, "PlaceId": "grampleton" },
+    { "X": 12, "Y": 18, "PlaceId": "grampleton" },
+    { "X": 12, "Y": 19, "PlaceId": "grampleton" },
+    { "X": 12, "Y": 20, "PlaceId": "grampleton" }
+  ]
+}

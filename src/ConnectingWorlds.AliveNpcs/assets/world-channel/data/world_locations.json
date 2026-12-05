@@ -1,0 +1,764 @@
+[
+  {
+    "Id": "zuzu_city",
+    "Type": "city",
+    "Landmarks": [
+      {
+        "Id": "luxury_mall",
+        "Tags": [
+          "retail",
+          "luxury",
+          "trend"
+        ]
+      },
+      {
+        "Id": "financial_district",
+        "Tags": [
+          "finance",
+          "corporate"
+        ]
+      },
+      {
+        "Id": "central_station",
+        "Tags": [
+          "transport",
+          "commute"
+        ]
+      },
+      {
+        "Id": "theater_exhibition_hall",
+        "Tags": [
+          "culture",
+          "media"
+        ]
+      },
+      {
+        "Id": "old_block_market",
+        "Tags": [
+          "daily",
+          "trade"
+        ]
+      }
+    ],
+    "Groups": [
+      {
+        "Id": "corporate_executives",
+        "Tags": [
+          "corporate",
+          "wealth"
+        ]
+      },
+      {
+        "Id": "acquisition_buyers",
+        "Tags": [
+          "trade",
+          "goods"
+        ]
+      },
+      {
+        "Id": "commuters_workers",
+        "Tags": [
+          "labor",
+          "commute"
+        ]
+      },
+      {
+        "Id": "media_reporters",
+        "Tags": [
+          "media",
+          "rumor"
+        ]
+      }
+    ],
+    "NewsAngles": [
+      {
+        "Id": "zuzu_retail_trend",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "retail",
+          "trend"
+        ]
+      },
+      {
+        "Id": "zuzu_acquisition",
+        "ImportanceMin": 2,
+        "ImportanceMax": 4,
+        "Tags": [
+          "trade",
+          "stockpile",
+          "price"
+        ]
+      },
+      {
+        "Id": "zuzu_corporate",
+        "ImportanceMin": 3,
+        "ImportanceMax": 5,
+        "Tags": [
+          "corporate",
+          "policy",
+          "finance"
+        ]
+      },
+      {
+        "Id": "zuzu_rail",
+        "ImportanceMin": 2,
+        "ImportanceMax": 5,
+        "Tags": [
+          "transport",
+          "rail",
+          "trade"
+        ]
+      },
+      {
+        "Id": "zuzu_culture",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "culture",
+          "media"
+        ]
+      },
+      {
+        "Id": "zuzu_variety_lottery",
+        "ImportanceMin": 1,
+        "ImportanceMax": 5,
+        "Tags": [
+          "entertainment",
+          "lottery",
+          "finance",
+          "media"
+        ]
+      },
+      {
+        "Id": "zuzu_labor",
+        "ImportanceMin": 2,
+        "ImportanceMax": 4,
+        "Tags": [
+          "labor",
+          "daily"
+        ]
+      },
+      {
+        "Id": "zuzu_weather",
+        "ImportanceMin": 1,
+        "ImportanceMax": 2,
+        "Tags": [
+          "weather",
+          "daily"
+        ]
+      }
+    ],
+    "Connections": [
+      {
+        "LocationId": "grampleton",
+        "Type": "rail",
+        "Tags": [
+          "transport",
+          "trade"
+        ]
+      },
+      {
+        "LocationId": "calico_desert",
+        "Type": "trade",
+        "Tags": [
+          "goods",
+          "caravan"
+        ]
+      },
+      {
+        "LocationId": "fern_islands",
+        "Type": "shipping",
+        "Tags": [
+          "sea",
+          "trade"
+        ]
+      },
+      {
+        "LocationId": "ginger_island",
+        "Type": "tourism",
+        "Tags": [
+          "travel",
+          "resort"
+        ]
+      }
+    ]
+  },
+  {
+    "Id": "calico_desert",
+    "Type": "desert",
+    "Landmarks": [
+      {
+        "Id": "oasis_shop",
+        "Tags": [
+          "trade",
+          "supplies"
+        ]
+      },
+      {
+        "Id": "skull_cavern",
+        "Tags": [
+          "mining",
+          "adventure",
+          "danger"
+        ]
+      },
+      {
+        "Id": "palm_grove",
+        "Tags": [
+          "forage",
+          "nature"
+        ]
+      },
+      {
+        "Id": "desert_caravan_camp",
+        "Tags": [
+          "trade",
+          "travel",
+          "rumor"
+        ]
+      },
+      {
+        "Id": "casino_entrance",
+        "Tags": [
+          "casino",
+          "rumor"
+        ]
+      }
+    ],
+    "Groups": [
+      {
+        "Id": "traveling_merchants",
+        "Tags": [
+          "trade",
+          "rumor"
+        ]
+      },
+      {
+        "Id": "adventurer_party",
+        "Tags": [
+          "adventure",
+          "mining"
+        ]
+      },
+      {
+        "Id": "miners",
+        "Tags": [
+          "mining",
+          "labor"
+        ]
+      },
+      {
+        "Id": "oasis_residents",
+        "Tags": [
+          "daily",
+          "supplies"
+        ]
+      }
+    ],
+    "NewsAngles": [
+      {
+        "Id": "desert_caravan_goods",
+        "ImportanceMin": 2,
+        "ImportanceMax": 4,
+        "Tags": [
+          "trade",
+          "exotic",
+          "rumor"
+        ]
+      },
+      {
+        "Id": "desert_adventurer_find",
+        "ImportanceMin": 2,
+        "ImportanceMax": 5,
+        "Tags": [
+          "adventure",
+          "mining",
+          "discovery"
+        ]
+      },
+      {
+        "Id": "desert_oasis_supply",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "supplies",
+          "daily",
+          "trade"
+        ]
+      },
+      {
+        "Id": "desert_casino_rumor",
+        "ImportanceMin": 2,
+        "ImportanceMax": 4,
+        "Tags": [
+          "casino",
+          "rumor"
+        ]
+      },
+      {
+        "Id": "desert_weather",
+        "ImportanceMin": 1,
+        "ImportanceMax": 2,
+        "Tags": [
+          "weather",
+          "daily"
+        ]
+      },
+      {
+        "Id": "desert_mine_safety",
+        "ImportanceMin": 2,
+        "ImportanceMax": 4,
+        "Tags": [
+          "mining",
+          "safety"
+        ]
+      }
+    ],
+    "Connections": [
+      {
+        "LocationId": "zuzu_city",
+        "Type": "trade",
+        "Tags": [
+          "goods",
+          "caravan"
+        ]
+      },
+      {
+        "LocationId": "grampleton",
+        "Type": "road",
+        "Tags": [
+          "trade",
+          "travel"
+        ]
+      },
+      {
+        "LocationId": "ginger_island",
+        "Type": "sea_route",
+        "Tags": [
+          "travel",
+          "exotic"
+        ]
+      }
+    ]
+  },
+  {
+    "Id": "ginger_island",
+    "Type": "island",
+    "Landmarks": [
+      {
+        "Id": "beach_resort",
+        "Tags": [
+          "tourism",
+          "resort"
+        ]
+      },
+      {
+        "Id": "volcano",
+        "Tags": [
+          "volcano",
+          "nature",
+          "danger"
+        ]
+      },
+      {
+        "Id": "ancient_ruins",
+        "Tags": [
+          "archaeology",
+          "history"
+        ]
+      },
+      {
+        "Id": "tropical_jungle",
+        "Tags": [
+          "nature",
+          "forage"
+        ]
+      },
+      {
+        "Id": "salvage_dock",
+        "Tags": [
+          "sea",
+          "labor"
+        ]
+      }
+    ],
+    "Groups": [
+      {
+        "Id": "resort_staff",
+        "Tags": [
+          "tourism",
+          "labor"
+        ]
+      },
+      {
+        "Id": "archaeologists",
+        "Tags": [
+          "archaeology",
+          "research"
+        ]
+      },
+      {
+        "Id": "salvagers_crew",
+        "Tags": [
+          "sea",
+          "labor"
+        ]
+      },
+      {
+        "Id": "pirates_adventurers",
+        "Tags": [
+          "pirate",
+          "adventure"
+        ]
+      }
+    ],
+    "NewsAngles": [
+      {
+        "Id": "island_tourism",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "tourism",
+          "daily"
+        ]
+      },
+      {
+        "Id": "island_volcano",
+        "ImportanceMin": 2,
+        "ImportanceMax": 5,
+        "Tags": [
+          "volcano",
+          "nature"
+        ]
+      },
+      {
+        "Id": "island_archaeology",
+        "ImportanceMin": 2,
+        "ImportanceMax": 5,
+        "Tags": [
+          "archaeology",
+          "history"
+        ]
+      },
+      {
+        "Id": "island_harvest",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "harvest",
+          "daily"
+        ]
+      },
+      {
+        "Id": "island_pirates",
+        "ImportanceMin": 2,
+        "ImportanceMax": 4,
+        "Tags": [
+          "pirate",
+          "rumor"
+        ]
+      },
+      {
+        "Id": "island_ferry",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "transport",
+          "sea"
+        ]
+      }
+    ],
+    "Connections": [
+      {
+        "LocationId": "zuzu_city",
+        "Type": "tourism",
+        "Tags": [
+          "travel",
+          "resort"
+        ]
+      },
+      {
+        "LocationId": "fern_islands",
+        "Type": "sea_route",
+        "Tags": [
+          "sea",
+          "travel"
+        ]
+      },
+      {
+        "LocationId": "calico_desert",
+        "Type": "sea_route",
+        "Tags": [
+          "travel",
+          "exotic"
+        ]
+      }
+    ]
+  },
+  {
+    "Id": "fern_islands",
+    "Type": "islands",
+    "Landmarks": [
+      {
+        "Id": "lighthouse",
+        "Tags": [
+          "lighthouse",
+          "navigation"
+        ]
+      },
+      {
+        "Id": "fishing_harbor",
+        "Tags": [
+          "fishing",
+          "trade"
+        ]
+      },
+      {
+        "Id": "reefs",
+        "Tags": [
+          "sea",
+          "nature"
+        ]
+      },
+      {
+        "Id": "ferry_pier",
+        "Tags": [
+          "transport",
+          "sea"
+        ]
+      }
+    ],
+    "Groups": [
+      {
+        "Id": "fishers",
+        "Tags": [
+          "fishing",
+          "labor"
+        ]
+      },
+      {
+        "Id": "lighthouse_keepers",
+        "Tags": [
+          "lighthouse",
+          "navigation"
+        ]
+      },
+      {
+        "Id": "sailors",
+        "Tags": [
+          "sea",
+          "transport"
+        ]
+      },
+      {
+        "Id": "seabird_researchers",
+        "Tags": [
+          "nature",
+          "research"
+        ]
+      }
+    ],
+    "NewsAngles": [
+      {
+        "Id": "fern_fishing",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "fishing",
+          "daily"
+        ]
+      },
+      {
+        "Id": "fern_lighthouse",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "lighthouse",
+          "navigation"
+        ]
+      },
+      {
+        "Id": "fern_storm_fog",
+        "ImportanceMin": 1,
+        "ImportanceMax": 4,
+        "Tags": [
+          "weather",
+          "sea"
+        ]
+      },
+      {
+        "Id": "fern_shipping",
+        "ImportanceMin": 2,
+        "ImportanceMax": 5,
+        "Tags": [
+          "shipping",
+          "trade"
+        ]
+      },
+      {
+        "Id": "fern_birds",
+        "ImportanceMin": 1,
+        "ImportanceMax": 2,
+        "Tags": [
+          "nature",
+          "daily"
+        ]
+      }
+    ],
+    "Connections": [
+      {
+        "LocationId": "zuzu_city",
+        "Type": "shipping",
+        "Tags": [
+          "sea",
+          "trade"
+        ]
+      },
+      {
+        "LocationId": "ginger_island",
+        "Type": "sea_route",
+        "Tags": [
+          "sea",
+          "travel"
+        ]
+      }
+    ]
+  },
+  {
+    "Id": "grampleton",
+    "Type": "town",
+    "Landmarks": [
+      {
+        "Id": "weekly_market",
+        "Tags": [
+          "market",
+          "trade"
+        ]
+      },
+      {
+        "Id": "primary_school",
+        "Tags": [
+          "school",
+          "community"
+        ]
+      },
+      {
+        "Id": "railway_station",
+        "Tags": [
+          "rail",
+          "transport"
+        ]
+      },
+      {
+        "Id": "repair_shop",
+        "Tags": [
+          "repair",
+          "labor"
+        ]
+      },
+      {
+        "Id": "surrounding_farms",
+        "Tags": [
+          "farm",
+          "craft"
+        ]
+      }
+    ],
+    "Groups": [
+      {
+        "Id": "farmers",
+        "Tags": [
+          "farm",
+          "harvest"
+        ]
+      },
+      {
+        "Id": "artisans",
+        "Tags": [
+          "craft",
+          "market"
+        ]
+      },
+      {
+        "Id": "teachers_students",
+        "Tags": [
+          "school",
+          "community"
+        ]
+      },
+      {
+        "Id": "railway_workers",
+        "Tags": [
+          "rail",
+          "labor"
+        ]
+      }
+    ],
+    "NewsAngles": [
+      {
+        "Id": "gram_market",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "market",
+          "trade"
+        ]
+      },
+      {
+        "Id": "gram_school",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "school",
+          "community"
+        ]
+      },
+      {
+        "Id": "gram_railway",
+        "ImportanceMin": 2,
+        "ImportanceMax": 5,
+        "Tags": [
+          "rail",
+          "transport"
+        ]
+      },
+      {
+        "Id": "gram_harvest",
+        "ImportanceMin": 1,
+        "ImportanceMax": 3,
+        "Tags": [
+          "farm",
+          "weather"
+        ]
+      },
+      {
+        "Id": "gram_community",
+        "ImportanceMin": 1,
+        "ImportanceMax": 2,
+        "Tags": [
+          "community",
+          "daily"
+        ]
+      }
+    ],
+    "Connections": [
+      {
+        "LocationId": "zuzu_city",
+        "Type": "rail",
+        "Tags": [
+          "transport",
+          "trade"
+        ]
+      },
+      {
+        "LocationId": "calico_desert",
+        "Type": "road",
+        "Tags": [
+          "trade",
+          "travel"
+        ]
+      }
+    ]
+  }
+]

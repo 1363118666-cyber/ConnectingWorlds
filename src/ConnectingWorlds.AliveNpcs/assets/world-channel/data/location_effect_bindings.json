@@ -1,0 +1,726 @@
+{
+  "SchemaVersion": 1,
+  "Bindings": [
+    {
+      "Id": "zuzu_artisan_demand",
+      "EffectId": "sell_artisan",
+      "LocationId": "zuzu_city",
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_culture",
+        "zuzu_acquisition"
+      ],
+      "CauseTags": [
+        "retail",
+        "culture",
+        "demand_up",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "culture",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "photography",
+        "fashion",
+        "sewing"
+      ],
+      "Weight": 14,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "zuzu_cooking_supply",
+      "EffectId": "shop_cooking",
+      "LocationId": "zuzu_city",
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_labor",
+        "zuzu_culture"
+      ],
+      "CauseTags": [
+        "restaurant",
+        "supply_up",
+        "promotion",
+        "food"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community"
+      ],
+      "Weight": 10,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "zuzu_animal_supply",
+      "EffectId": "shop_animal",
+      "LocationId": "zuzu_city",
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_acquisition",
+        "zuzu_labor"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "retail",
+        "animal"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "animal"
+      ],
+      "InterestTags": [
+        "animals",
+        "food"
+      ],
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "zuzu_mineral_trade",
+      "EffectId": "sell_minerals",
+      "LocationId": "zuzu_city",
+      "AngleIds": [
+        "zuzu_acquisition",
+        "zuzu_rail",
+        "zuzu_corporate"
+      ],
+      "CauseTags": [
+        "trade",
+        "rail",
+        "demand_up",
+        "minerals"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "rail",
+        "mining",
+        "corporate"
+      ],
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "science"
+      ],
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "zuzu_crops_market",
+      "EffectId": "sell_crops",
+      "LocationId": "zuzu_city",
+      "AngleIds": [
+        "zuzu_retail_trend",
+        "zuzu_labor",
+        "zuzu_weather"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "supply_down",
+        "retail",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "retail",
+        "crops",
+        "weather"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "nature"
+      ],
+      "Weight": 9,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "desert_crops_demand",
+      "EffectId": "sell_crops",
+      "LocationId": "calico_desert",
+      "AngleIds": [
+        "desert_oasis_supply",
+        "desert_caravan_goods",
+        "desert_weather"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "demand_up",
+        "trade",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "supplies",
+        "weather",
+        "trade",
+        "crops"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "trade",
+        "nature"
+      ],
+      "Weight": 12,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "desert_minerals_find",
+      "EffectId": "sell_minerals",
+      "LocationId": "calico_desert",
+      "AngleIds": [
+        "desert_adventurer_find",
+        "desert_mine_safety",
+        "desert_caravan_goods"
+      ],
+      "CauseTags": [
+        "discovery",
+        "demand_up",
+        "mining",
+        "minerals"
+      ],
+      "FollowUpTags": [
+        "adventure",
+        "mining",
+        "trade",
+        "rail"
+      ],
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "science"
+      ],
+      "Weight": 14,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "desert_cooking_supply",
+      "EffectId": "shop_cooking",
+      "LocationId": "calico_desert",
+      "AngleIds": [
+        "desert_caravan_goods",
+        "desert_oasis_supply",
+        "desert_casino_rumor"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "trade",
+        "food"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "supplies",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "trade"
+      ],
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "desert_animal_supply",
+      "EffectId": "shop_animal",
+      "LocationId": "calico_desert",
+      "AngleIds": [
+        "desert_oasis_supply",
+        "desert_caravan_goods"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "trade",
+        "animal"
+      ],
+      "FollowUpTags": [
+        "supplies",
+        "trade",
+        "animal"
+      ],
+      "InterestTags": [
+        "animals",
+        "food"
+      ],
+      "Weight": 5,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "desert_artisan_exotic",
+      "EffectId": "sell_artisan",
+      "LocationId": "calico_desert",
+      "AngleIds": [
+        "desert_caravan_goods",
+        "desert_casino_rumor",
+        "desert_adventurer_find"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "exotic",
+        "trade",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "trade",
+        "artisan",
+        "adventure"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "fashion",
+        "adventure"
+      ],
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "island_crops_harvest",
+      "EffectId": "sell_crops",
+      "LocationId": "ginger_island",
+      "AngleIds": [
+        "island_harvest",
+        "island_tourism",
+        "island_ferry"
+      ],
+      "CauseTags": [
+        "harvest",
+        "demand_up",
+        "trade",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "harvest",
+        "tourism",
+        "trade",
+        "crops"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "nature"
+      ],
+      "Weight": 12,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "island_fish_demand",
+      "EffectId": "sell_fish",
+      "LocationId": "ginger_island",
+      "AngleIds": [
+        "island_harvest",
+        "island_ferry",
+        "island_tourism"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "demand_up",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "harvest",
+        "ferry",
+        "tourism",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food",
+        "trade"
+      ],
+      "Weight": 9,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "island_artisan_tourism",
+      "EffectId": "sell_artisan",
+      "LocationId": "ginger_island",
+      "AngleIds": [
+        "island_tourism",
+        "island_archaeology",
+        "island_harvest"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "tourism",
+        "artisan",
+        "culture"
+      ],
+      "FollowUpTags": [
+        "tourism",
+        "archaeology",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "photography",
+        "fashion"
+      ],
+      "Weight": 10,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "island_cooking_supply",
+      "EffectId": "shop_cooking",
+      "LocationId": "ginger_island",
+      "AngleIds": [
+        "island_tourism",
+        "island_harvest",
+        "island_ferry"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "tourism",
+        "food"
+      ],
+      "FollowUpTags": [
+        "tourism",
+        "harvest",
+        "ferry",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community"
+      ],
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "fern_fish_demand",
+      "EffectId": "sell_fish",
+      "LocationId": "fern_islands",
+      "AngleIds": [
+        "fern_fishing",
+        "fern_shipping",
+        "fern_lighthouse"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "demand_up",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "fishing",
+        "shipping",
+        "trade",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food",
+        "trade"
+      ],
+      "Weight": 15,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "fern_fish_surplus",
+      "EffectId": "shop_fish",
+      "LocationId": "fern_islands",
+      "AngleIds": [
+        "fern_fishing",
+        "fern_shipping",
+        "fern_birds"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "fishing",
+        "shipping",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food"
+      ],
+      "Weight": 10,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "fern_artisan_shipping",
+      "EffectId": "sell_artisan",
+      "LocationId": "fern_islands",
+      "AngleIds": [
+        "fern_shipping",
+        "fern_fishing",
+        "fern_birds"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "shipping",
+        "trade",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "shipping",
+        "trade",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "trade",
+        "sea"
+      ],
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "fern_cooking_supply",
+      "EffectId": "shop_cooking",
+      "LocationId": "fern_islands",
+      "AngleIds": [
+        "fern_fishing",
+        "fern_shipping",
+        "fern_birds"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "food",
+        "fishing"
+      ],
+      "FollowUpTags": [
+        "fishing",
+        "shipping",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community"
+      ],
+      "Weight": 6,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "fern_fish_storm",
+      "EffectId": "sell_fish",
+      "LocationId": "fern_islands",
+      "AngleIds": [
+        "fern_storm_fog",
+        "fern_lighthouse",
+        "fern_fishing"
+      ],
+      "CauseTags": [
+        "supply_down",
+        "weather",
+        "fish",
+        "trade"
+      ],
+      "FollowUpTags": [
+        "weather",
+        "fishing",
+        "sea",
+        "fish"
+      ],
+      "InterestTags": [
+        "fishing",
+        "sea",
+        "food",
+        "trade"
+      ],
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "gram_crops_harvest",
+      "EffectId": "sell_crops",
+      "LocationId": "grampleton",
+      "AngleIds": [
+        "gram_harvest",
+        "gram_market"
+      ],
+      "CauseTags": [
+        "harvest",
+        "demand_up",
+        "weather",
+        "crops"
+      ],
+      "FollowUpTags": [
+        "harvest",
+        "market",
+        "weather",
+        "crops"
+      ],
+      "InterestTags": [
+        "farming",
+        "food",
+        "nature"
+      ],
+      "Weight": 13,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "gram_animal_supply",
+      "EffectId": "shop_animal",
+      "LocationId": "grampleton",
+      "AngleIds": [
+        "gram_market",
+        "gram_harvest",
+        "gram_community"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "animal",
+        "market"
+      ],
+      "FollowUpTags": [
+        "market",
+        "harvest",
+        "animal"
+      ],
+      "InterestTags": [
+        "animals",
+        "food"
+      ],
+      "Weight": 9,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "gram_cooking_market",
+      "EffectId": "shop_cooking",
+      "LocationId": "grampleton",
+      "AngleIds": [
+        "gram_market",
+        "gram_community",
+        "gram_school"
+      ],
+      "CauseTags": [
+        "supply_up",
+        "food",
+        "community"
+      ],
+      "FollowUpTags": [
+        "market",
+        "community",
+        "food"
+      ],
+      "InterestTags": [
+        "food",
+        "community",
+        "books"
+      ],
+      "Weight": 7,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "gram_artisan_market",
+      "EffectId": "sell_artisan",
+      "LocationId": "grampleton",
+      "AngleIds": [
+        "gram_market",
+        "gram_community",
+        "gram_railway"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "market",
+        "trade",
+        "artisan"
+      ],
+      "FollowUpTags": [
+        "market",
+        "rail",
+        "community",
+        "artisan"
+      ],
+      "InterestTags": [
+        "art",
+        "craft",
+        "fashion",
+        "music"
+      ],
+      "Weight": 8,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "gram_mineral_rail",
+      "EffectId": "sell_minerals",
+      "LocationId": "grampleton",
+      "AngleIds": [
+        "gram_railway",
+        "gram_market",
+        "gram_community"
+      ],
+      "CauseTags": [
+        "demand_up",
+        "rail",
+        "trade",
+        "minerals"
+      ],
+      "FollowUpTags": [
+        "rail",
+        "market",
+        "mining"
+      ],
+      "InterestTags": [
+        "adventure",
+        "mining",
+        "science"
+      ],
+      "Weight": 5,
+      "SupportsFollowUp": true,
+      "Enabled": true
+    },
+    {
+      "Id": "zuzu_lucky_audience_lottery",
+      "EffectId": "lottery_lucky_audience",
+      "LocationId": "zuzu_city",
+      "AngleIds": [
+        "zuzu_variety_lottery"
+      ],
+      "CauseTags": [
+        "lottery",
+        "variety",
+        "entertainment",
+        "finance",
+        "media"
+      ],
+      "FollowUpTags": [],
+      "InterestTags": [],
+      "Weight": 8,
+      "SupportsFollowUp": false,
+      "Enabled": true
+    }
+  ],
+  "GlobalBindings": []
+}

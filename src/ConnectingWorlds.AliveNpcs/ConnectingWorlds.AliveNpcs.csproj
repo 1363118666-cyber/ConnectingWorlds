@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>ConnectingWorlds.AliveNpcs</AssemblyName>
+    <RootNamespace>ConnectingWorlds.AliveNpcs</RootNamespace>
+    <Version>0.1.0</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <GamePath>E:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+    <EnableHarmony>true</EnableHarmony>
+    <EnableModDeploy>false</EnableModDeploy>
+    <EnableModZip>false</EnableModZip>
+    <AliveNpcsAssembly Condition="'$(AliveNpcsAssembly)' == ''">$(GamePath)\Mods\AliveNpcs\AliveNpcs\AliveNpcs.dll</AliveNpcsAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="assets/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="i18n/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Direct reference is required for the Experimental Content API (dynamic prompt blocks).
+         Private=false: never ship AliveNpcs.dll with this mod. -->
+    <Reference Include="AliveNpcs">
+      <HintPath>$(AliveNpcsAssembly)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

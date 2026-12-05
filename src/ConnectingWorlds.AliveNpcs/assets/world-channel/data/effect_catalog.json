@@ -1,0 +1,128 @@
+{
+  "SchemaVersion": 1,
+  "Effects": [
+    {
+      "Id": "sell_crops",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "crops",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "farming",
+        "harvest",
+        "crops",
+        "demand_up",
+        "trade"
+      ]
+    },
+    {
+      "Id": "sell_fish",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "fish",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "fishing",
+        "sea",
+        "fish",
+        "demand_up",
+        "trade"
+      ]
+    },
+    {
+      "Id": "sell_artisan",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "artisan",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "trade",
+        "craft",
+        "artisan",
+        "demand_up"
+      ]
+    },
+    {
+      "Id": "sell_minerals",
+      "HandlerId": "price",
+      "Kind": "SellBonus",
+      "CategoryGroupId": "minerals",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "mining",
+        "minerals",
+        "trade",
+        "demand_up"
+      ]
+    },
+    {
+      "Id": "shop_animal",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "animal",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "animals",
+        "food",
+        "supply_up",
+        "trade"
+      ]
+    },
+    {
+      "Id": "shop_cooking",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "cooking",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "cooking",
+        "food",
+        "supply_up",
+        "tourism"
+      ]
+    },
+    {
+      "Id": "shop_fish",
+      "HandlerId": "price",
+      "Kind": "ShopDiscount",
+      "CategoryGroupId": "fish",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "fishing",
+        "fish",
+        "supply_up",
+        "trade"
+      ]
+    },
+    {
+      "Id": "lottery_lucky_audience",
+      "HandlerId": "lottery",
+      "Kind": "LuckyAudience",
+      "CategoryGroupId": "",
+      "ImportanceMin": 1,
+      "ImportanceMax": 5,
+      "IsFallback": false,
+      "MatchTags": [
+        "lottery",
+        "variety",
+        "finance",
+        "media",
+        "luck"
+      ]
+    }
+  ]
+}

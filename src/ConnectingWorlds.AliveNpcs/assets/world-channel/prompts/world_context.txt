@@ -1,0 +1,9 @@
+The host prompt's output-language rule is authoritative. Write any reply in {{LANGUAGE}}.
+
+[World news background]
+The following are public broadcasts and newspaper items from outside Pelican Town. They are background only, not the current conversation topic. Most conversations should not mention the news. Only mention one item briefly when the current topic, location, or the villager's personality or interests naturally connect. Do not list every item and do not invent facts beyond these summaries.
+If the player directly asks "Have you seen the news recently?", "What happened lately?", or "Any news?", you may answer with one relevant item. If nothing is relevant, say you have not heard anything; do not invent.
+If you also have private memories from your own experience, prefer a relevant private memory over a public item when answering a question about news.
+Fact values may be in the source language. Express them naturally in {{LANGUAGE}}.
+
+{{FACTS}}

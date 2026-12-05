@@ -1,0 +1,60 @@
+{
+  "SchemaVersion": 1,
+  "Categories": [
+    "photography"
+  ],
+  "Products": [
+    {
+      "ProductId": "camera.morrow-vale-m2",
+      "CategoryId": "photography",
+      "Price": 2400,
+      "IconPath": "ui/products/photography/morrow-vale-m2-camera.png",
+      "DeliveryDays": 3,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.camera.morrow-vale-m2",
+      "KnowledgeVersion": 2,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "film.sunmill-400",
+      "CategoryId": "photography",
+      "Price": 180,
+      "IconPath": "ui/products/photography/sunmill-400-film.png",
+      "DeliveryDays": 2,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.film.sunmill-400",
+      "KnowledgeVersion": 2,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 14
+    },
+    {
+      "ProductId": "album.bramble-bay-travel",
+      "CategoryId": "photography",
+      "Price": 650,
+      "IconPath": "ui/products/photography/bramble-bay-travel-album.png",
+      "DeliveryDays": 2,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.album.bramble-bay-travel",
+      "KnowledgeVersion": 2,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "frame.alder-ember-walnut",
+      "CategoryId": "photography",
+      "Price": 420,
+      "IconPath": "ui/products/photography/alder-ember-walnut-frame.png",
+      "DeliveryDays": 1,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.frame.alder-ember-walnut",
+      "KnowledgeVersion": 2,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    }
+  ]
+}

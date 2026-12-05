@@ -1,0 +1,74 @@
+using System.Linq;
+using ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
+using Xunit;
+
+namespace ConnectingWorlds.AliveNpcs.Tests;
+
+public sealed class WorldKnowledgeEditorDraftTests
+{
+    [Fact]
+    public void NewDraftCreatesAStableNormalizedEntry()
+    {
+        var draft = new WorldKnowledgeEditorDraft
+        {
+            Title = "  Farmhouse  ",
+            Content = "  The farmhouse has a blue roof.  ",
+            KeywordsText = "farmhouse, house，农舍; 农舍",
+            TargetNpcNamesText = "Abigail, abigail, Sam",
+            MatchMode = WorldKnowledgeMatchMode.Any
+        };
+
+        Assert.True(draft.TryCreateEntry(out WorldKnowledgeEntry? entry));
+        Assert.NotNull(entry);
+        Assert.False(string.IsNullOrWhiteSpace(entry!.Id));
+        Assert.Equal("Farmhouse", entry.Title);
+        Assert.Equal("The farmhouse has a blue roof.", entry.Content);
+        Assert.Equal(new[] { "farmhouse", "house", "农舍" }, entry.Keywords);
+        Assert.Equal(new[] { "Abigail", "Sam" }, entry.TargetNpcNames);
+        Assert.Equal(WorldKnowledgeEntry.DefaultMaxChars, entry.MaxChars);
+    }
+
+    [Fact]
+    public void EditingAnExistingEntryKeepsItsId()
+    {
+        WorldKnowledgeEditorDraft draft = WorldKnowledgeEditorDraft.FromEntry(new WorldKnowledgeEntry
+        {
+            Id = "farmhouse",
+            Content = "Old text.",
+            Keywords = new() { "farmhouse" }
+        });
+        draft.Content = "New text.";
+
+        Assert.True(draft.TryCreateEntry(out WorldKnowledgeEntry? entry));
+        Assert.Equal("farmhouse", entry!.Id);
+        Assert.Equal("New text.", entry.Content);
+    }
+
+    [Fact]
+    public void ContentAndKeywordsAreRequired()
+    {
+        var missingContent = new WorldKnowledgeEditorDraft
+        {
+            Content = " ",
+            KeywordsText = "farmhouse"
+        };
+        var missingKeywords = new WorldKnowledgeEditorDraft
+        {
+            Content = "The farmhouse has a blue roof.",
+            KeywordsText = " , ; "
+        };
+
+        Assert.False(missingContent.TryCreateEntry(out _));
+        Assert.False(missingKeywords.TryCreateEntry(out _));
+        Assert.Equal(WorldKnowledgeDraftError.MissingContent, missingContent.Validate());
+        Assert.Equal(WorldKnowledgeDraftError.MissingKeywords, missingKeywords.Validate());
+    }
+
+    [Fact]
+    public void ListParsingAcceptsCommasSemicolonsAndNewLines()
+    {
+        string[] values = WorldKnowledgeEditorDraft.ParseList("one, two，three; four\nfive\r\nONE").ToArray();
+
+        Assert.Equal(new[] { "one", "two", "three", "four", "five" }, values);
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "SchemaVersion": 1,
+  "Circles": [
+    { "Id": "sisters", "Enabled": true, "NpcNames": ["Emily", "Haley"] },
+    { "Id": "close_friends", "Enabled": true, "NpcNames": ["Caroline", "Jodi"] },
+    { "Id": "solo", "Enabled": true, "NpcNames": ["Abigail"] }
+  ]
+}

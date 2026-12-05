@@ -1,0 +1,21 @@
+OUTPUT LANGUAGE: {{LANGUAGE}}
+
+[Today] Year {{YEAR}}, {{SEASON}} {{DAY}}
+[News importance] {{IMPORTANCE}}/5: {{IMPORTANCE_DESCRIPTION}}
+[Body length] {{LENGTH}}
+[Required fact change] {{EFFECT_FACT}}
+[Allowed causal direction] {{CAUSE_DIRECTION}}
+[Episode location] {{LOCATION}}
+[Location tone] {{LOCATION_TONE}}
+[Narrative anchors] Landmark: {{LANDMARK}}; Group: {{GROUP}}
+[Episode angle] {{ANGLE}}
+[Location constraints] {{CONSTRAINTS}}
+[Previous context] {{PARENT}}
+[Link type] {{LINK_TYPE}}
+[Host] {{HOST_NAME}} · field reporter for World News
+[Program] Name: {{PROGRAM_NAME}}; Topics: {{TOPICS}}; Tone: {{PROGRAM_TONE}} (slight adjustment only; do not override the host's voice)
+{{SPOTLIGHT_BLOCK}}
+[Writing task] {{TASK}}
+
+Fact values may be written in the source language. Express them naturally in {{LANGUAGE}} in the final headline and body. Do not change any number, name, date, or fact.
+Write the final headline and body in {{LANGUAGE}}.

@@ -1,0 +1,16 @@
+bin/
+obj/
+testmods/
+tmp/
+.vs/
+.idea/
+.vscode/
+*.user
+*.zip
+
+# Local mod settings and secrets
+config.json
+
+# Local user content and generated memory (never package)
+/data/
+/memory/

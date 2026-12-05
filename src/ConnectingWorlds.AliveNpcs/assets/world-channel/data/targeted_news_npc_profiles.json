@@ -1,0 +1,45 @@
+{
+  "SchemaVersion": 1,
+  "Profiles": [
+    {
+      "NpcName": "Abigail",
+      "PrimaryCircleId": "solo",
+      "Enabled": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["adventure", "mining", "mystery", "games"],
+      "AffinityLocationIds": ["calico_desert", "ginger_island"]
+    },
+    {
+      "NpcName": "Caroline",
+      "PrimaryCircleId": "close_friends",
+      "Enabled": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["books", "community", "nature", "tea"],
+      "AffinityLocationIds": ["grampleton"]
+    },
+    {
+      "NpcName": "Emily",
+      "PrimaryCircleId": "sisters",
+      "Enabled": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["fashion", "art", "sewing", "spirituality"],
+      "AffinityLocationIds": ["zuzu_city"]
+    },
+    {
+      "NpcName": "Haley",
+      "PrimaryCircleId": "sisters",
+      "Enabled": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["photography", "art", "fashion", "social"],
+      "AffinityLocationIds": ["zuzu_city"]
+    },
+    {
+      "NpcName": "Jodi",
+      "PrimaryCircleId": "close_friends",
+      "Enabled": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["cooking", "food", "family", "community"],
+      "AffinityLocationIds": ["grampleton"]
+    }
+  ]
+}

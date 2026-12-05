@@ -1,0 +1,17 @@
+{
+  "Name": "Connecting Worlds (AliveNpcs)",
+  "Author": "ConnectingWorlds",
+  "Version": "0.1.0",
+  "Description": "The world outside Pelican Town, built on AliveNpcs.",
+  "UniqueID": "ConnectingWorlds.AliveNpcs",
+  "EntryDll": "ConnectingWorlds.AliveNpcs.dll",
+  "MinimumApiVersion": "4.0.0",
+  "Dependencies": [
+    {
+      "UniqueID": "Lucas.AliveNpcs",
+      "MinimumVersion": "1.8.3",
+      "IsRequired": true
+    }
+  ],
+  "UpdateKeys": []
+}

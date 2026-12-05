@@ -1,0 +1,80 @@
+{
+  "Products": {
+    "camera.morrow-vale-m2": {
+      "Name": "Morrow & Vale M2 旁轴相机",
+      "Description": "一台黄铜饰边的轻便旁轴相机，快门安静，取景明亮，成色偏暖。它适合慢慢构图，也适合带去旅行。",
+      "StyleName": "黑色皮革，黄铜饰边",
+      "KnowledgeSummary": "一台以安静快门和暖色调成像闻名的轻便旁轴相机。黄铜饰边和黑色皮革机身让它成为谷外旅行者常用的相机。",
+      "KnowledgeTitle": "Morrow & Vale M2 旁轴相机",
+      "Keywords": [
+        "Morrow & Vale",
+        "M2",
+        "旁轴相机",
+        "相机",
+        "rangefinder",
+        "camera"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一台 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": [
+        "Morrow & Vale M2 是一台以安静快门和暖色调成像闻名的轻便旁轴相机。黄铜饰边和黑色皮革机身让它成为谷外旅行者常用的相机。"
+      ]
+    },
+    "film.sunmill-400": {
+      "Name": "Sunmill Color 400 彩色胶卷",
+      "Description": "一盒三卷的 35mm 彩色负片，色调温暖，颗粒轻柔。每卷可拍 36 张，拍完后需要冲洗才能得到照片。",
+      "StyleName": "35mm，36 张，三卷装",
+      "KnowledgeSummary": "一款色调温暖、颗粒轻柔的 35mm 彩色负片，常被旅行者用来记录沿途景色。拍完后必须先冲洗，才能得到照片。",
+      "KnowledgeTitle": "Sunmill Color 400 彩色胶卷",
+      "Keywords": [
+        "Sunmill",
+        "Color 400",
+        "彩色胶卷",
+        "胶卷",
+        "35mm film",
+        "film"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": [
+        "Sunmill Color 400 是一款色调温暖、颗粒轻柔的 35mm 彩色负片，常被旅行者用来记录沿途景色。拍完后必须先冲洗，才能得到照片。"
+      ]
+    },
+    "album.bramble-bay-travel": {
+      "Name": "Bramble Bay 旅行相册",
+      "Description": "一本布面旅行相册，内页是厚实的米色纸，可以放照片、票根和旅行小记。封面留有一格方形照片窗。",
+      "StyleName": "森林绿布面，米色内页",
+      "KnowledgeSummary": "一本布面纪念册，内页厚实，适合收藏旅途中的照片和细小纪念物。",
+      "KnowledgeTitle": "Bramble Bay 旅行相册",
+      "Keywords": [
+        "Bramble Bay",
+        "旅行相册",
+        "相册",
+        "travel album",
+        "photo album",
+        "album"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一本 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": [
+        "Bramble Bay 旅行相册是一本布面纪念册，内页厚实，适合收藏旅途中的照片和细小纪念物。"
+      ]
+    },
+    "frame.alder-ember-walnut": {
+      "Name": "Alder & Ember 胡桃木相框",
+      "Description": "一只手工打磨的胡桃木相框，木纹温暖，配米色卡纸。边框简洁，让照片本身成为视觉中心。",
+      "StyleName": "暖胡桃木，米色卡纸",
+      "KnowledgeSummary": "一只手工打磨的胡桃木相框，配米色卡纸。简洁边框用来突出照片，而不是抢走视线。",
+      "KnowledgeTitle": "Alder & Ember 胡桃木相框",
+      "Keywords": [
+        "Alder & Ember",
+        "胡桃木相框",
+        "相框",
+        "walnut frame",
+        "photo frame",
+        "frame"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一只 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": [
+        "Alder & Ember 的胡桃木相框采用手工打磨和米色卡纸，简洁边框用来突出照片，而不是抢走视线。"
+      ]
+    }
+  }
+}

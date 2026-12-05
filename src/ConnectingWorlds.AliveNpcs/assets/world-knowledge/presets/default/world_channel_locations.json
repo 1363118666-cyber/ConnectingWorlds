@@ -1,0 +1,63 @@
+{
+  "SchemaVersion": 1,
+  "Id": "world-channel-locations",
+  "Version": 1,
+  "Name": "World Channel Locations",
+  "Entries": [
+    {
+      "Id": "world-location-zuzu-city",
+      "Title": "Zuzu City",
+      "Content": "Zuzu City is the largest city beyond the valley and its center of commerce, finance, media, and transport. High-rises, trams, department stores, theaters, newspapers, and radio stations fill the busy streets. People from many places work, shop, and change trains here, while older cafes, street markets, and quiet residential blocks survive between the main avenues.",
+      "Keywords": ["Zuzu City"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-calico-desert",
+      "Title": "Calico Desert",
+      "Content": "Calico Desert lies east of the valley and is hot by day and cold at night. It has the Oasis shop, Skull Cavern, palm groves, caravan camps, and a hidden casino mentioned only in certain circles. Miners, adventurers, traders, and oasis residents live and work around this rough but opportunity-rich land.",
+      "Keywords": ["Calico Desert"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-ginger-island",
+      "Title": "Ginger Island",
+      "Content": "Ginger Island is a tropical island to the south with a beach resort, jungle, volcano, and ancient ruins. Ferries carry visitors, workers, and supplies; islanders live by tourism, salvage, tropical crops, and research into the ruins. Parrots and pirate rumors give the island a mysterious air.",
+      "Keywords": ["Ginger Island"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-fern-islands",
+      "Title": "Fern Islands",
+      "Content": "The Fern Islands are a northern archipelago where people live by fishing, shipping, and repairing lighthouses. The islands have lighthouses, fishing harbors, reefs, and ferry piers. Sea fog and rough weather affect boats and ferries, while seabirds migrate among the reefs.",
+      "Keywords": ["Fern Islands"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    },
+    {
+      "Id": "world-location-grampleton",
+      "Title": "Grampleton",
+      "Content": "Grampleton is a small town beyond the valley with a slow rhythm and a weekly market in its center. It has a primary school, a repair shop, and a modest railway station. Nearby farmers and workshops bring vegetables, bread, and handmade goods. Neighbors know one another and news travels quickly, but people rarely exaggerate.",
+      "Keywords": ["Grampleton"],
+      "MatchMode": 0,
+      "Enabled": true,
+      "Priority": 0,
+      "TargetNpcNames": [],
+      "MaxChars": 300
+    }
+  ]
+}

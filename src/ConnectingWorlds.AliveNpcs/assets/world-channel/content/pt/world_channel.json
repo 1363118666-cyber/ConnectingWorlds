@@ -1,0 +1,779 @@
+{
+  "SchemaVersion": 1,
+  "Locations": {
+    "zuzu_city": {
+      "Name": "Cidade de Zuzu",
+      "Summary": "A maior cidade além do vale e seu centro de comércio, finanças, mídia e transporte.",
+      "Tone": "Movimentada e prática, com um leve ar frio, mas a vida ainda pulsa em cada esquina.",
+      "Background": "A Cidade de Zuzu é uma das cidades mais movimentadas da República de Ferngill. Arranha-céus, bondes, lojas de departamento, teatros, jornais e estações de rádio moldam sua vida diária. Pessoas de todos os lugares trabalham, fazem compras e trocam de trem aqui. A cidade avança depressa, mas cafés antigos, mercados de rua e quarteirões residenciais tranquilos sobrevivem entre as avenidas principais.",
+      "Landmarks": {
+        "luxury_mall": {
+          "Name": "Shopping de Luxo",
+          "Description": "As lojas de departamento e butiques mais novas da cidade, onde as tendências costumam começar."
+        },
+        "financial_district": {
+          "Name": "Distrito Financeiro dos Arranha-céus",
+          "Description": "Escritórios de bancos, empresas comerciais e grandes corporações como a Joja."
+        },
+        "central_station": {
+          "Name": "Estação Central",
+          "Description": "Um centro que liga trens, bondes e linhas de passageiros de longa distância."
+        },
+        "theater_exhibition_hall": {
+          "Name": "Teatro e Salão de Exposições",
+          "Description": "Um centro de peças, exposições de arte e eventos culturais da cidade."
+        },
+        "old_block_market": {
+          "Name": "Mercado do Quarteirão Antigo",
+          "Description": "Um mercado de bairro com barracas e cafés de estilo antigo."
+        }
+      },
+      "Groups": {
+        "corporate_executives": {
+          "Name": "Executivos Corporativos",
+          "Interests": [
+            "investimento",
+            "expansão",
+            "política da cidade"
+          ]
+        },
+        "acquisition_buyers": {
+          "Name": "Compradores e Negociantes",
+          "Interests": [
+            "demanda por mercadorias",
+            "estoque",
+            "mudanças de preço"
+          ]
+        },
+        "commuters_workers": {
+          "Name": "Passageiros e Trabalhadores",
+          "Interests": [
+            "salários",
+            "aluguel",
+            "transporte"
+          ]
+        },
+        "media_reporters": {
+          "Name": "Repórteres e Profissionais da Mídia",
+          "Interests": [
+            "manchetes",
+            "fofocas da cidade",
+            "pessoas em movimento"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "zuzu_retail_trend": {
+          "Description": "Um produto, estilo ou modo de gastar se torna popular na cidade.",
+          "Examples": [
+            "Um produto de repente atrai uma fila",
+            "Uma nova loja abre no shopping",
+            "Os moradores da cidade começam a seguir um novo estilo"
+          ]
+        },
+        "zuzu_acquisition": {
+          "Description": "Compradores, negociantes ou empresas começam a estocar ou disputar certas mercadorias.",
+          "Examples": [
+            "Um comprador estoca mercadorias em silêncio",
+            "A demanda no atacado fica incomum",
+            "Os preços de uma categoria começam a oscilar"
+          ]
+        },
+        "zuzu_corporate": {
+          "Description": "Uma grande empresa, instituição financeira ou política municipal toma uma decisão importante.",
+          "Examples": [
+            "Uma empresa anuncia um novo investimento",
+            "Um banco ajusta o crédito",
+            "A cidade aprova uma nova política comercial"
+          ]
+        },
+        "zuzu_rail": {
+          "Description": "Ferrovias, deslocamentos e logística mudam.",
+          "Examples": [
+            "Um ramal ferroviário avança",
+            "Uma linha de passageiros é ajustada",
+            "Uma estação de carga é ampliada"
+          ]
+        },
+        "zuzu_culture": {
+          "Description": "Teatro, exposições, mídia ou cultura urbana.",
+          "Examples": [
+            "Um teatro encena uma nova peça",
+            "Uma exposição de arte de rua abre",
+            "Um artista visita a cidade"
+          ]
+        },
+        "zuzu_variety_lottery": {
+          "Description": "Um público ao vivo é escolhido no estúdio de variedades da Cidade de Zuzu e gira uma roleta de prêmios.",
+          "Examples": [
+            "Da Fei Yu presencia um sorteio do público",
+            "O vencedor cai em uma roleta de prêmio fixo",
+            "O vencedor cai em uma roleta percentual sobre a riqueza"
+          ]
+        },
+        "zuzu_labor": {
+          "Description": "Contratações, salários, deslocamentos e a vida dos trabalhadores comuns.",
+          "Examples": [
+            "Uma fábrica começa a contratar",
+            "Passageiros reclamam das tarifas",
+            "Os salários mudam em um setor"
+          ]
+        },
+        "zuzu_weather": {
+          "Description": "Clima, transporte e serviços públicos da cidade.",
+          "Examples": [
+            "Chuva forte atrapalha o trânsito",
+            "O calor deixa as ruas mais lentas",
+            "A neblina atrasa os trens"
+          ]
+        }
+      },
+      "Constraints": [
+        "Não introduza aparelhos eletrônicos modernos, como smartphones ou internet.",
+        "Não invente grandes cidades, países ou organizações mundiais novas.",
+        "Não invente guerras, mortes, grandes desastres ou somas enormes de dinheiro."
+      ]
+    },
+    "calico_desert": {
+      "Name": "Deserto de Calico",
+      "Summary": "O deserto a leste do vale, com um oásis, minas, caravanas e um cassino.",
+      "Tone": "Quente, áspero e cheio tanto de oportunidades quanto de perigos.",
+      "Background": "O Deserto de Calico é quente de dia e frio à noite. Sandy administra a loja Oásis e fornece mantimentos aos viajantes; no fundo do deserto ficam as Cavernas da Caveira, onde mineradores e aventureiros procuram minério; comerciantes do deserto trazem mercadorias de lugares distantes, e o cassino escondido só é mencionado em certos círculos. A oportunidade é farta aqui, e o perigo também. As pessoas aprendem a verificar água e comida antes de partir.",
+      "Landmarks": {
+        "oasis_shop": {
+          "Name": "Loja Oásis",
+          "Description": "Fornece água, comida, ferramentas e mantimentos para viajantes."
+        },
+        "skull_cavern": {
+          "Name": "Caverna da Caveira",
+          "Description": "Um lugar onde mineradores e aventureiros procuram minério e ruínas."
+        },
+        "palm_grove": {
+          "Name": "Bosque de Palmeiras",
+          "Description": "Uma área de sombra e descanso na beira do deserto."
+        },
+        "desert_caravan_camp": {
+          "Name": "Acampamento das Caravanas",
+          "Description": "Onde caravanas distantes descansam, negociam mercadorias e trocam notícias."
+        },
+        "casino_entrance": {
+          "Name": "Entrada do Cassino",
+          "Description": "Um cassino escondido, mencionado apenas em certos círculos."
+        }
+      },
+      "Groups": {
+        "traveling_merchants": {
+          "Name": "Comerciantes Viajantes",
+          "Interests": [
+            "mercadorias raras",
+            "lucro",
+            "notícias distantes"
+          ]
+        },
+        "adventurer_party": {
+          "Name": "Grupo de Aventureiros",
+          "Interests": [
+            "tesouro",
+            "monstros",
+            "ruínas"
+          ]
+        },
+        "miners": {
+          "Name": "Mineradores",
+          "Interests": [
+            "veios de minério",
+            "segurança",
+            "preços do minério"
+          ]
+        },
+        "oasis_residents": {
+          "Name": "Moradores do Oásis",
+          "Interests": [
+            "água",
+            "mantimentos",
+            "clima"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "desert_caravan_goods": {
+          "Description": "Uma caravana traz mercadorias estranhas ou notícias de longe.",
+          "Examples": [
+            "Uma caravana chega com mercadorias desconhecidas",
+            "Um comerciante fala de terras distantes",
+            "Um tipo de mercadoria de repente fica escasso"
+          ]
+        },
+        "desert_adventurer_find": {
+          "Description": "Aventureiros descobrem algo em uma caverna ou ruína.",
+          "Examples": [
+            "Um novo veio de minério é encontrado",
+            "Alguém encontra uma criatura desconhecida",
+            "Um objeto antigo é recuperado"
+          ]
+        },
+        "desert_oasis_supply": {
+          "Description": "Mantimentos, viajantes e o movimento diário do Oásis.",
+          "Examples": [
+            "Uma carroça de mantimentos está atrasada",
+            "Mais viajantes chegam",
+            "Novo estoque chega à loja"
+          ]
+        },
+        "desert_casino_rumor": {
+          "Description": "O cassino, os negócios noturnos e os boatos internos.",
+          "Examples": [
+            "Um desconhecido aparece no cassino",
+            "Espalham-se boatos de alguém que enriqueceu da noite para o dia",
+            "Os negócios noturnos ficam agitados"
+          ]
+        },
+        "desert_weather": {
+          "Description": "Tempestades de areia, calor e condições das estradas.",
+          "Examples": [
+            "A poeira dificulta as estradas",
+            "O calor afeta as caravanas",
+            "A noite fica fria de repente"
+          ]
+        },
+        "desert_mine_safety": {
+          "Description": "Segurança das minas, mineradores e administração das cavernas.",
+          "Examples": [
+            "Mineradores reforçam uma passagem",
+            "Algo incomum aparece no fundo da caverna",
+            "Os mineradores ajustam o horário de trabalho"
+          ]
+        }
+      },
+      "Constraints": [
+        "Não introduza aparelhos eletrônicos modernos.",
+        "Não retrate as cavernas como morte certa; pode haver perigo, mas não descreva mortes em detalhes.",
+        "Não invente grandes cidades ou potências mundiais novas."
+      ]
+    },
+    "ginger_island": {
+      "Name": "Ilha Ginger",
+      "Summary": "Uma ilha tropical ao sul, com um resort, um vulcão e ruínas antigas.",
+      "Tone": "Brilhante, úmida e marcada por mistério e turismo.",
+      "Background": "A Ilha Ginger tem um resort de praia, selva tropical, uma masmorra vulcânica e ruínas antigas. Balsas trazem visitantes, trabalhadores e mantimentos, enquanto papagaios e boatos de piratas dão à ilha um ar de mistério. As pessoas aqui vivem do turismo, da recuperação de materiais, de cultivos tropicais e da pesquisa das ruínas. Atividade vulcânica, condições do mar e horários das balsas moldam a vida diária.",
+      "Landmarks": {
+        "beach_resort": {
+          "Name": "Resort de Praia",
+          "Description": "Hospedagem, refeições e descanso para visitantes."
+        },
+        "volcano": {
+          "Name": "Vulcão",
+          "Description": "Um vulcão ativo cercado por fontes termais e minas."
+        },
+        "ancient_ruins": {
+          "Name": "Ruínas Antigas",
+          "Description": "Construções e entalhes deixados pela antiga civilização da ilha."
+        },
+        "tropical_jungle": {
+          "Name": "Selva Tropical",
+          "Description": "Floresta tropical cheia de cultivos tropicais e plantas raras."
+        },
+        "salvage_dock": {
+          "Name": "Cais de Recuperação",
+          "Description": "Onde pescadores e equipes de resgate trazem suas capturas e achados para terra."
+        }
+      },
+      "Groups": {
+        "resort_staff": {
+          "Name": "Equipe do Resort",
+          "Interests": [
+            "visitantes",
+            "atendimento",
+            "estações"
+          ]
+        },
+        "archaeologists": {
+          "Name": "Arqueólogos",
+          "Interests": [
+            "ruínas",
+            "artefatos",
+            "civilizações antigas"
+          ]
+        },
+        "salvagers_crew": {
+          "Name": "Equipes de Recuperação",
+          "Interests": [
+            "condições do mar",
+            "naufrágios",
+            "capturas"
+          ]
+        },
+        "pirates_adventurers": {
+          "Name": "Piratas e Aventureiros",
+          "Interests": [
+            "tesouro",
+            "boatos",
+            "rotas"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "island_tourism": {
+          "Description": "O resort, os visitantes e o trabalho de atendimento da ilha.",
+          "Examples": [
+            "O número de visitantes muda",
+            "O resort realiza um evento",
+            "Uma nova rota turística abre"
+          ]
+        },
+        "island_volcano": {
+          "Description": "Atividade vulcânica, fontes termais e observação geológica.",
+          "Examples": [
+            "Nova fumaça sobe da cratera",
+            "A temperatura das fontes termais muda",
+            "Geólogos chegam para estudar o local"
+          ]
+        },
+        "island_archaeology": {
+          "Description": "Ruínas, descobertas arqueológicas e civilização antiga.",
+          "Examples": [
+            "Um novo entalhe em pedra é encontrado",
+            "Uma câmara selada se abre",
+            "Estudiosos oferecem uma nova interpretação"
+          ]
+        },
+        "island_harvest": {
+          "Description": "Cultivos tropicais, recuperação de materiais e vida na ilha.",
+          "Examples": [
+            "Frutas tropicais amadurecem em abundância",
+            "A recuperação traz algo estranho do mar",
+            "Os ilhéus preparam um mercado"
+          ]
+        },
+        "island_pirates": {
+          "Description": "Boatos de piratas, rotas e movimento no mar.",
+          "Examples": [
+            "Alguém avista um navio desconhecido",
+            "Espalham-se boatos de tesouro pirata enterrado",
+            "Tripulantes conversam sobre uma nova rota"
+          ]
+        },
+        "island_ferry": {
+          "Description": "Balsas, condições do mar e visitantes que chegam e partem.",
+          "Examples": [
+            "A balsa está atrasada",
+            "As condições do mar pioram",
+            "Uma viagem extra é adicionada"
+          ]
+        }
+      },
+      "Constraints": [
+        "Não introduza aparelhos eletrônicos modernos.",
+        "O vulcão pode estar ativo, mas não o descreva como um desastre que destrói a ilha.",
+        "Não descreva mortes ou violência em detalhes."
+      ]
+    },    "fern_islands": {
+      "Name": "Ilhas Fern",
+      "Summary": "Um arquipélago ao norte, sustentado pela pesca, por faróis e pelo transporte marítimo.",
+      "Tone": "Frio, úmido e silencioso, com vento do mar e sal no ar.",
+      "Background": "As Ilhas Fern são formadas por várias ilhas pequenas cujas pessoas vivem da pesca, do transporte marítimo e do conserto de faróis. A neblina marítima e o tempo ruim afetam balsas e barcos de pesca, enquanto aves marinhas migram entre os recifes. Os ilhéus conhecem as rotas do mar e estão acostumados com mudanças repentinas do tempo. As notícias correm rápido pelo porto, mas as pessoas costumam falar apenas do que viram com os próprios olhos.",
+      "Landmarks": {
+        "lighthouse": {
+          "Name": "Farol",
+          "Description": "Um farol antigo que guia navios à noite."
+        },
+        "fishing_harbor": {
+          "Name": "Porto Pesqueiro",
+          "Description": "Onde os barcos descarregam, as redes são consertadas e as notícias são trocadas."
+        },
+        "reefs": {
+          "Name": "Recifes",
+          "Description": "Rochas onde aves marinhas fazem ninhos e os navios precisam ter cuidado."
+        },
+        "ferry_pier": {
+          "Name": "Píer das Balsas",
+          "Description": "O ponto de desembarque das balsas entre as ilhas e o continente."
+        }
+      },
+      "Groups": {
+        "fishers": {
+          "Name": "Pescadores",
+          "Interests": [
+            "capturas",
+            "condições do mar",
+            "preços do peixe"
+          ]
+        },
+        "lighthouse_keepers": {
+          "Name": "Faroleiros",
+          "Interests": [
+            "farol",
+            "rotas",
+            "clima"
+          ]
+        },
+        "sailors": {
+          "Name": "Marinheiros",
+          "Interests": [
+            "transporte marítimo",
+            "carga",
+            "porto"
+          ]
+        },
+        "seabird_researchers": {
+          "Name": "Pesquisadores de Aves Marinhas",
+          "Interests": [
+            "migração",
+            "aves marinhas",
+            "ecologia"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "fern_fishing": {
+          "Description": "Capturas, o mercado de peixes e a vida dos pescadores.",
+          "Examples": [
+            "Um tipo de peixe rende de repente uma grande captura",
+            "Os preços do mercado de peixes mudam",
+            "Um pescador tenta redes novas"
+          ]
+        },
+        "fern_lighthouse": {
+          "Description": "Faróis, rotas e navegação noturna.",
+          "Examples": [
+            "O farol precisa de consertos",
+            "Uma rota noturna muda",
+            "O faroleiro vê uma luz incomum"
+          ]
+        },
+        "fern_storm_fog": {
+          "Description": "Neblina marítima, ondas fortes e clima.",
+          "Examples": [
+            "A neblina atrasa a balsa",
+            "Ondas fortes afetam os barcos de pesca",
+            "O tempo abre"
+          ]
+        },
+        "fern_shipping": {
+          "Description": "Transporte no porto, carga e navios visitantes.",
+          "Examples": [
+            "Um cargueiro estrangeiro atraca",
+            "Uma rota de transporte muda",
+            "Mais carga passa pelo porto"
+          ]
+        },
+        "fern_birds": {
+          "Description": "Migração de aves marinhas e observações dos ilhéus.",
+          "Examples": [
+            "Aves marinhas migram mais cedo",
+            "Um novo bando aparece nos recifes",
+            "Pesquisadores registram uma ave marinha rara"
+          ]
+        }
+      },
+      "Constraints": [
+        "Não introduza aparelhos eletrônicos modernos.",
+        "Não invente tempestades ou tsunamis que destruam as ilhas.",
+        "Não acrescente grandes ilhas ou países novos."
+      ]
+    },
+    "grampleton": {
+      "Name": "Grampleton",
+      "Summary": "Uma cidade tranquila além do vale, com um mercado semanal e uma pequena parada ferroviária.",
+      "Tone": "Gentil, lenta e familiar no nível do bairro.",
+      "Background": "Grampleton é uma cidade pequena de ritmo lento. Um mercado semanal ocupa o centro, onde fazendeiros da região trazem verduras, pão e produtos feitos à mão. A cidade tem uma escola primária, uma oficina de consertos e uma estação ferroviária modesta. Os vizinhos se conhecem, as notícias correm rápido, mas as pessoas raramente exageram. As estações, o clima e o horário dos trens são os assuntos mais comuns.",
+      "Landmarks": {
+        "weekly_market": {
+          "Name": "Mercado Semanal",
+          "Description": "Um mercado ao ar livre onde fazendeiros, artesãos e moradores se reúnem."
+        },
+        "primary_school": {
+          "Name": "Escola Primária",
+          "Description": "A única escola da cidade e um local regular para eventos comunitários."
+        },
+        "railway_station": {
+          "Name": "Pequena Estação Ferroviária",
+          "Description": "Uma parada que liga a Cidade de Zuzu às cidades vizinhas."
+        },
+        "repair_shop": {
+          "Name": "Oficina de Consertos",
+          "Description": "Uma pequena oficina que conserta ferramentas agrícolas, veículos e equipamentos ferroviários."
+        },
+        "surrounding_farms": {
+          "Name": "Fazendas e Oficinas da Região",
+          "Description": "Fazendas e oficinas familiares que abastecem o mercado e pedidos externos."
+        }
+      },
+      "Groups": {
+        "farmers": {
+          "Name": "Fazendeiros",
+          "Interests": [
+            "colheitas",
+            "clima",
+            "preços do mercado"
+          ]
+        },
+        "artisans": {
+          "Name": "Artesãos",
+          "Interests": [
+            "pedidos",
+            "materiais",
+            "mercado"
+          ]
+        },
+        "teachers_students": {
+          "Name": "Professores e Alunos",
+          "Interests": [
+            "aulas",
+            "eventos",
+            "mudanças na cidade"
+          ]
+        },
+        "railway_workers": {
+          "Name": "Trabalhadores Ferroviários",
+          "Interests": [
+            "horários",
+            "manutenção",
+            "carga"
+          ]
+        }
+      },
+      "NewsAngles": {
+        "gram_market": {
+          "Description": "O mercado semanal, os produtos e os artigos feitos à mão.",
+          "Examples": [
+            "Uma nova barraca aparece no mercado",
+            "Um produto da fazenda vende bem",
+            "Um artesão recebe um pedido grande"
+          ]
+        },
+        "gram_school": {
+          "Description": "A escola primária, as aulas e os eventos comunitários.",
+          "Examples": [
+            "A escola prepara um evento",
+            "Um professor organiza um concurso",
+            "As crianças exibem seus trabalhos"
+          ]
+        },
+        "gram_railway": {
+          "Description": "A parada ferroviária, os horários e a carga.",
+          "Examples": [
+            "Mais trens são adicionados",
+            "A estação de carga é ampliada",
+            "Consertos na ferrovia afetam os passageiros"
+          ]
+        },
+        "gram_harvest": {
+          "Description": "Colheitas, clima e a vida dos fazendeiros.",
+          "Examples": [
+            "Uma boa colheita anima o mercado",
+            "O clima afeta a colheita",
+            "Os fazendeiros testam um novo cultivo"
+          ]
+        },
+        "gram_community": {
+          "Description": "Vizinhos que se ajudam e a vida de cidade pequena.",
+          "Examples": [
+            "Vizinhos ajudam a consertar um telhado",
+            "A cidade prepara um pequeno evento",
+            "Alguém se muda para a cidade ou vai embora"
+          ]
+        }
+      },
+      "Constraints": [
+        "Não introduza aparelhos eletrônicos modernos.",
+        "Não invente guerras, mortes ou grandes desastres.",
+        "Não acrescente grandes cidades ou organizações mundiais novas."
+      ]
+    }
+  },
+  "Effects": {
+    "sell_crops": {
+      "DisplayName": "Aumento no Preço de Venda dos Cultivos",
+      "MemoryFact": "A demanda por cultivos elevou seus preços de venda",
+      "Description": "Os preços de venda dos cultivos sobem por um tempo.",
+      "TriggerScenarios": [
+        "Compradores aparecem depois de um excedente de colheita",
+        "A demanda por comida aumenta antes de um festival",
+        "Uma caravana estrangeira compra cultivos a preços altos"
+      ]
+    },
+    "sell_fish": {
+      "DisplayName": "Aumento no Preço de Venda dos Peixes",
+      "MemoryFact": "Os compradores pagaram mais pelos peixes",
+      "Description": "Os preços de venda dos peixes sobem por um tempo.",
+      "TriggerScenarios": [
+        "As capturas costeiras diminuem",
+        "A demanda por refeições de festival aumenta",
+        "Compradores do porto disputam estoque"
+      ]
+    },
+    "sell_artisan": {
+      "DisplayName": "Aumento no Preço de Venda dos Produtos Artesanais",
+      "MemoryFact": "A demanda por produtos artesanais subiu",
+      "Description": "Os preços de venda dos produtos artesanais sobem por um tempo.",
+      "TriggerScenarios": [
+        "A demanda artesanal aumenta antes de um festival",
+        "Uma caravana estrangeira paga bem por artesanato local",
+        "Uma carga atrasada no porto encontra compradores de repente"
+      ]
+    },
+    "sell_minerals": {
+      "DisplayName": "Aumento no Preço de Venda dos Minerais",
+      "MemoryFact": "Compradores disputaram o fornecimento de minerais",
+      "Description": "Os preços de venda dos minerais sobem por um tempo.",
+      "TriggerScenarios": [
+        "Uma ferrovia ou caravana precisa urgentemente de minério",
+        "Um novo veio é encontrado, mas o fornecimento ainda não é estável",
+        "Colecionadores pagam caro por minerais raros"
+      ]
+    },
+    "shop_animal": {
+      "DisplayName": "Redução no Preço de Loja dos Produtos Animais",
+      "MemoryFact": "Os produtos animais ficaram mais baratos nas lojas",
+      "Description": "Os produtos animais ficam mais baratos nas lojas por um tempo.",
+      "TriggerScenarios": [
+        "O fornecimento das fazendas aumenta por pouco tempo",
+        "Os custos da ração caem",
+        "Uma rota comercial traz uma grande quantidade de produtos animais"
+      ]
+    },
+    "shop_cooking": {
+      "DisplayName": "Redução no Preço de Loja dos Produtos Culinários",
+      "MemoryFact": "Os produtos culinários ficaram mais baratos nas lojas",
+      "Description": "Os produtos culinários ficam mais baratos nas lojas por um tempo.",
+      "TriggerScenarios": [
+        "Há excesso de ingredientes no mercado",
+        "Restaurantes fazem promoções e processam mais comida",
+        "Os negócios se abastecem antes da temporada de turismo"
+      ]
+    },
+    "shop_fish": {
+      "DisplayName": "Redução no Preço de Loja dos Peixes",
+      "MemoryFact": "Os peixes ficaram mais baratos nas lojas",
+      "Description": "Os peixes ficam mais baratos nas lojas por um tempo.",
+      "TriggerScenarios": [
+        "As capturas aumentam de repente",
+        "O armazenamento refrigerado está cheio e precisa ser esvaziado",
+        "Um leilão no porto derruba os preços"
+      ]
+    },
+    "lottery_lucky_audience": {
+      "DisplayName": "Loteria do Público Sortudo",
+      "MemoryFact": "Uma pessoa sortuda do público ganhou um prêmio no estúdio de variedades da Cidade de Zuzu",
+      "Description": "O estúdio de variedades da Cidade de Zuzu escolhe uma pessoa sortuda do público e resolve por código a roleta, a faixa de prêmio e o valor.",
+      "TriggerScenarios": [
+        "O estúdio de variedades sorteia uma pessoa da plateia ao vivo",
+        "Uma loteria televisionada patrocinada pelo governo da República de Ferngill e pela Companhia Financeira da Cidade de Zuzu"
+      ]
+    }
+  },
+  "Bindings": {
+    "zuzu_artisan_demand": {
+      "CauseHint": "Uma tendência de consumo urbana, um pedido de exposição ou um comprador externo levando artesanato"
+    },
+    "zuzu_cooking_supply": {
+      "CauseHint": "Fornecedores de comida liberando estoque, novas promoções em lojas ou ingredientes em abundância"
+    },
+    "zuzu_animal_supply": {
+      "CauseHint": "Fornecedores de ranchos enviando um carregamento concentrado ou lojas da cidade reduzindo custos de compra"
+    },
+    "zuzu_mineral_trade": {
+      "CauseHint": "Comerciantes estocando, mudanças no transporte ferroviário ou empresas comprando minerais"
+    },
+    "zuzu_crops_market": {
+      "CauseHint": "Mais compradores na cidade, demanda crescente no mercado ou transporte afetando o fornecimento"
+    },
+    "desert_crops_demand": {
+      "CauseHint": "Estoque apertado no oásis, uma caravana pagando preços altos ou poeira atrapalhando o transporte"
+    },
+    "desert_minerals_find": {
+      "CauseHint": "Um novo veio, aventureiros comprando em grande quantidade ou caravanas comprando minerais"
+    },
+    "desert_cooking_supply": {
+      "CauseHint": "Caravanas trazendo especiarias e ingredientes, e o oásis promovendo refeições"
+    },
+    "desert_animal_supply": {
+      "CauseHint": "Um carregamento de caravana chega em força, e a loja Oásis reduz os preços dos produtos animais"
+    },
+    "desert_artisan_exotic": {
+      "CauseHint": "Materiais exóticos, colecionadores e a demanda de aventureiros elevam os produtos feitos à mão"
+    },
+    "island_crops_harvest": {
+      "CauseHint": "Cultivos tropicais amadurecem, turistas compram mais ou a balsa volta e traz pedidos"
+    },
+    "island_fish_demand": {
+      "CauseHint": "A recuperação de materiais diminui, compradores externos aumentam ou a balsa volta e eleva a demanda por frutos do mar"
+    },
+    "island_artisan_tourism": {
+      "CauseHint": "Turistas levam artesanato da ilha, lembranças ou produtos com temas das ruínas"
+    },
+    "island_cooking_supply": {
+      "CauseHint": "O resort tem ingredientes em abundância, reduzindo os preços de comida e produtos processados"
+    },
+    "fern_fish_demand": {
+      "CauseHint": "As capturas diminuem, compradores externos aumentam ou a demanda por transporte marítimo sobe"
+    },
+    "fern_fish_surplus": {
+      "CauseHint": "Uma boa captura, descarga concentrada no porto ou um excedente temporário de fornecimento"
+    },
+    "fern_artisan_shipping": {
+      "CauseHint": "Um cargueiro estrangeiro traz pedidos ou o comércio do porto se recupera"
+    },
+    "fern_cooking_supply": {
+      "CauseHint": "Capturas e mantimentos são abundantes, reduzindo os preços de restaurantes e alimentos processados"
+    },
+    "fern_fish_storm": {
+      "CauseHint": "Vento, neblina e mar agitado reduzem capturas e transporte, apertando o fornecimento"
+    },
+    "gram_crops_harvest": {
+      "CauseHint": "O vento quente amadurece os cultivos mais cedo, compradores do mercado aumentam ou o ar frio afeta a próxima colheita"
+    },
+    "gram_animal_supply": {
+      "CauseHint": "Ranchos enviam em grande quantidade, o fornecimento de ração se recupera ou o mercado faz uma promoção"
+    },
+    "gram_cooking_market": {
+      "CauseHint": "Ingredientes do mercado estão abundantes, e eventos comunitários ou escolares trazem promoções de comida"
+    },
+    "gram_artisan_market": {
+      "CauseHint": "Os pedidos de artesanato aumentam no mercado, e a ferrovia traz compradores externos"
+    },
+    "gram_mineral_rail": {
+      "CauseHint": "Mudanças no transporte ferroviário trazem compras de minerais e pedidos externos"
+    },
+    "zuzu_lucky_audience_lottery": {
+      "CauseHint": "O estúdio de variedades da Cidade de Zuzu realiza um sorteio do público; o código já decidiu o vencedor, a roleta, a faixa de prêmio e o valor"
+    }
+  },
+  "GlobalBindings": {},
+  "CategoryLabels": {
+    "crops": "Cultivos",
+    "artisan": "Produtos artesanais",
+    "fish": "Peixes",
+    "minerals": "Minerais",
+    "animal": "Produtos animais",
+    "cooking": "Produtos culinários"
+  },
+  "TargetedNews": {
+    "Templates": {
+      "fact": "{{location}}: {{effect}}.",
+      "anchor": "{{fact}} Me importo com isso porque gosto de {{interest}}.",
+      "member": "{{fact}} Ouvi dizer que {{anchor}} se importa com isso porque {{anchor}} gosta de {{interest}}.",
+      "solo": "{{fact}} Me importo com isso porque gosto de {{interest}}."
+    },
+    "InterestLabels": {
+      "fashion": "moda",
+      "art": "arte",
+      "sewing": "costura",
+      "spirituality": "espiritualidade",
+      "photography": "fotografia",
+      "social": "convívio social",
+      "adventure": "aventura",
+      "mining": "mineração",
+      "mystery": "mistérios",
+      "games": "jogos",
+      "books": "livros",
+      "community": "comunidade",
+      "nature": "natureza",
+      "tea": "chá",
+      "cooking": "culinária",
+      "food": "comida",
+      "family": "família"
+    }
+  }
+}

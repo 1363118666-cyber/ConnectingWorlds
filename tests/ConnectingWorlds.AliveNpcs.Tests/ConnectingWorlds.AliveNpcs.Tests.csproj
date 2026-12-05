@@ -1,0 +1,150 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Config\ModConfig.cs" Link="Production\Core\Config\ModConfig.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Localization\GameLanguageSnapshot.cs" Link="Production\Core\Localization\GameLanguageSnapshot.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Localization\GameLanguageResolver.cs" Link="Production\Core\Localization\GameLanguageResolver.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Localization\GameLanguageService.cs" Link="Production\Core\Localization\GameLanguageService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TvEpisode.cs" Link="Production\TvEpisode.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\NewsDistribution.cs" Link="Production\NewsDistribution.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Persistence\TvSaveData.cs" Link="Production\TvSaveData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TvEpisodeNavigation.cs" Link="Production\TvEpisodeNavigation.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Persistence\TvUnsavedEpisodeCache.cs" Link="Production\TvUnsavedEpisodeCache.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Presentation\TvScrollMath.cs" Link="Production\TvScrollMath.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Presentation\TvTypewriter.cs" Link="Production\TvTypewriter.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\NewsPromptPolicy.cs" Link="Production\NewsPromptPolicy.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\NewsResponseParser.cs" Link="Production\NewsResponseParser.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\NewsResponseCleaner.cs" Link="Production\NewsResponseCleaner.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Presentation\TvHeroLayout.cs" Link="Production\TvHeroLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Presentation\TvNewsArtLayout.cs" Link="Production\TvNewsArtLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Presentation\PriceHudLayout.cs" Link="Production\PriceHudLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Presentation\NewsToastState.cs" Link="Production\NewsToastState.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\WorldLocation.cs" Link="Production\WorldLocation.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\WorldStoryAnchorSelector.cs" Link="Production\WorldStoryAnchorSelector.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\NpcInterestProfile.cs" Link="Production\NpcInterestProfile.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\NpcSpotlightSelector.cs" Link="Production\NpcSpotlightSelector.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TvProgram.cs" Link="Production\TvProgram.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TvScheduleMath.cs" Link="Production\TvScheduleMath.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TvGenerationGate.cs" Link="Production\TvGenerationGate.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TvImportanceMath.cs" Link="Production\TvImportanceMath.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\Effects\EconomicImpact.cs" Link="Production\EconomicImpact.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\Effects\WorldEffectPlan.cs" Link="Production\WorldEffectPlan.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Localization\WorldChannelText.cs" Link="Production\Localization\WorldChannelText.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Localization\NewsDistributionLabelComposer.cs" Link="Production\NewsDistributionLabelComposer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Persistence\WorldChannelSaveKeys.cs" Link="Production\Storage\WorldChannelSaveKeys.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Localization\WorldChannelContentData.cs" Link="Production\Localization\WorldChannelContentData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Localization\WorldChannelContentCatalog.cs" Link="Production\Localization\WorldChannelContentCatalog.cs" />    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Localization\TvFallbackText.cs" Link="Production\TvFallbackText.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\Effects\LotteryResult.cs" Link="Production\LotteryResult.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\LotteryPrizeRoller.cs" Link="Production\LotteryPrizeRoller.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\LotteryNpcNames.cs" Link="Production\LotteryNpcNames.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\LotteryPromptPolicy.cs" Link="Production\LotteryPromptPolicy.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\Handlers\LotteryEffectHandler.cs" Link="Production\Handlers\LotteryEffectHandler.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\LotterySettlementService.cs" Link="Production\LotterySettlementService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\WorldEffectBranch.cs" Link="Production\WorldEffectBranch.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\EffectCatalogData.cs" Link="Production\EffectCatalogData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\WorldEffectBranchComposer.cs" Link="Production\WorldEffectBranchComposer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\World\WorldFactText.cs" Link="Production\WorldFactText.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\World\WorldFact.cs" Link="Production\WorldFact.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\World\WorldFactVisibility.cs" Link="Production\WorldFactVisibility.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\World\WorldFactSaveData.cs" Link="Production\WorldFactSaveData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TargetedNewsNpcProfile.cs" Link="Production\TargetedNewsNpcProfile.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TargetedNewsAudienceCircle.cs" Link="Production\TargetedNewsAudienceCircle.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TargetedNewsProfileCatalog.cs" Link="Production\TargetedNewsProfileCatalog.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TargetedNewsAudienceCircleCatalog.cs" Link="Production\TargetedNewsAudienceCircleCatalog.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TargetedNewsAngleInterestMap.cs" Link="Production\TargetedNewsAngleInterestMap.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Domain\TargetedNewsAudiencePlan.cs" Link="Production\TargetedNewsAudiencePlan.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TargetedNewsAudiencePlanner.cs" Link="Production\TargetedNewsAudiencePlanner.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TargetedNewsInterestTags.cs" Link="Production\TargetedNewsInterestTags.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TargetedNewsMemoryComposer.cs" Link="Production\TargetedNewsMemoryComposer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TargetedNewsDeliveryService.cs" Link="Production\TargetedNewsDeliveryService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Integrations\AliveNpcs\ITargetedMemorySink.cs" Link="Production\ITargetedMemorySink.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Integrations\AliveNpcs\AliveNpcsTargetedMemorySink.cs" Link="Production\AliveNpcsTargetedMemorySink.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\World\WorldFactContextFormatter.cs" Link="Production\WorldFactContextFormatter.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\WorldEffectPlanContext.cs" Link="Production\WorldEffectPlanContext.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\IWorldEffectHandler.cs" Link="Production\IWorldEffectHandler.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\WorldEffectRegistry.cs" Link="Production\WorldEffectRegistry.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\Handlers\PriceEffectHandler.cs" Link="Production\Handlers\PriceEffectHandler.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\WorldEffectSelectionContext.cs" Link="Production\WorldEffectSelectionContext.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\NewsEffectSelector.cs" Link="Production\NewsEffectSelector.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\EconomyEffectConfig.cs" Link="Production\EconomyEffectConfig.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\EconomicEffectPlanner.cs" Link="Production\EconomicEffectPlanner.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Effects\PriceMath.cs" Link="Production\PriceMath.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\IPromptTemplateSource.cs" Link="Production\IPromptTemplateSource.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\PromptTemplateRenderer.cs" Link="Production\PromptTemplateRenderer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Prompting\NewsPromptComposer.cs" Link="Production\NewsPromptComposer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TvEpisodeSlot.cs" Link="Production\TvEpisodeSlot.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TvEpisodeFactory.cs" Link="Production\TvEpisodeFactory.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldChannel\Application\TvEpisodePublicationPolicy.cs" Link="Production\TvEpisodePublicationPolicy.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeEntry.cs" Link="Production\WorldKnowledgeEntry.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Shared\WorldKnowledge\WorldKnowledgeBridgeContracts.cs" Link="Production\WorldKnowledgeBridgeContracts.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Domain\ProductCatalog.cs" Link="Production\WorldCommerceProductCatalog.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Domain\CommerceRecipient.cs" Link="Production\WorldCommerceCommerceRecipient.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Presentation\WorldCommerceSearch.cs" Link="Production\WorldCommerceSearch.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Presentation\WorldCommerceProductGrid.cs" Link="Production\WorldCommerceProductGrid.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Presentation\WorldCommerceTextEditing.cs" Link="Production\WorldCommerceTextEditing.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Infrastructure\WorldCommerceCatalogLoader.cs" Link="Production\WorldCommerceCatalogLoader.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Presentation\WorldCommerceLayout.cs" Link="Production\WorldCommerceLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Presentation\WorldCommercePageState.cs" Link="Production\WorldCommercePageState.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Presentation\WorldCommercePageLayout.cs" Link="Production\WorldCommercePageLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Domain\VirtualGiftOrder.cs" Link="Production\WorldCommerceVirtualGiftOrder.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Persistence\WorldCommerceSaveData.cs" Link="Production\WorldCommerceSaveData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Persistence\WorldCommerceSaveKeys.cs" Link="Production\WorldCommerceSaveKeys.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\ICommerceWallet.cs" Link="Production\WorldCommerceICommerceWallet.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\PurchaseService.cs" Link="Production\WorldCommercePurchaseService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\WorldCommercePurchaseEligibility.cs" Link="Production\WorldCommercePurchaseEligibility.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\WorldCommercePurchaseTransaction.cs" Link="Production\WorldCommercePurchaseTransaction.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\WorldCommerceHostGuards.cs" Link="Production\WorldCommerceHostGuards.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\GiftMemoryComposer.cs" Link="Production\WorldCommerceGiftMemoryComposer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Domain\ProductNameRules.cs" Link="Production\WorldCommerceProductNameRules.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\ProductNameOverrideService.cs" Link="Production\WorldCommerceProductNameOverrideService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\ProductNameKnowledgeService.cs" Link="Production\WorldCommerceProductNameKnowledgeService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\WorldCommerceKeywordParser.cs" Link="Production\WorldCommerceKeywordParser.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\ProductKnowledgeMapper.cs" Link="Production\WorldCommerceProductKnowledgeMapper.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\ProductKnowledgeSyncService.cs" Link="Production\WorldCommerceProductKnowledgeSyncService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldCommerce\Application\DeliveryService.cs" Link="Production\WorldCommerceDeliveryService.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeCommerceBridge.cs" Link="Production\WorldKnowledgeCommerceBridge.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeDialogueContext.cs" Link="Production\WorldKnowledgeDialogueContext.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeSelection.cs" Link="Production\WorldKnowledgeSelection.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeSelector.cs" Link="Production\WorldKnowledgeSelector.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\IDialogueContextRegistrar.cs" Link="Production\IDialogueContextRegistrar.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeDialogueInjection.cs" Link="Production\WorldKnowledgeDialogueInjection.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeEditorDraft.cs" Link="Production\WorldKnowledgeEditorDraft.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeDeleteConfirmation.cs" Link="Production\WorldKnowledgeDeleteConfirmation.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeTextEditBuffer.cs" Link="Production\WorldKnowledgeTextEditBuffer.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeTextLayout.cs" Link="Production\WorldKnowledgeTextLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetExporter.cs" Link="Production\WorldKnowledgePresetExporter.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeSharedPresetFiles.cs" Link="Production\WorldKnowledgeSharedPresetFiles.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetData.cs" Link="Production\WorldKnowledgePresetData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetImporter.cs" Link="Production\WorldKnowledgePresetImporter.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetSeeder.cs" Link="Production\WorldKnowledgePresetSeeder.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeCategory.cs" Link="Production\WorldKnowledgeCategory.cs" />    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetLocale.cs" Link="Production\WorldKnowledgePresetLocale.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeTextWrap.cs" Link="Production\WorldKnowledgeTextWrap.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveData.cs" Link="Production\WorldKnowledgeSaveData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveKeys.cs" Link="Production\WorldKnowledgeSaveKeys.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Domain\*.cs" Link="Production\WorldMap\Domain\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Application\*.cs" Link="Production\WorldMap\Application\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Persistence\*.cs" Link="Production\WorldMap\Persistence\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Presentation\WorldMapCamera.cs" Link="Production\WorldMap\WorldMapCamera.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Presentation\WorldMapLayout.cs" Link="Production\WorldMap\WorldMapLayout.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\WorldMapModuleInfo.cs" Link="Production\WorldMap\WorldMapModuleInfo.cs" />
+  </ItemGroup>
+
+</Project>

@@ -10,6 +10,7 @@ internal sealed class TargetedNewsNpcProfile
     public string PrimaryCircleId { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public bool CanReceivePrivateMemory { get; set; } = true;
+    public bool CanAnchor { get; set; } = true;
     public List<string> InterestTags { get; set; } = new();
     public List<string> AffinityLocationIds { get; set; } = new();
 

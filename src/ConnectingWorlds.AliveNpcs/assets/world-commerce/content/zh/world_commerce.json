@@ -75,6 +75,198 @@
       "PreviousKnowledgeSummaries": [
         "Alder & Ember 的胡桃木相框采用手工打磨和米色卡纸，简洁边框用来突出照片，而不是抢走视线。"
       ]
+    },
+    "dagger.violet-vein-a2": {
+      "Name": "紫脉工坊 A2 紫水晶短刀",
+      "Description": "一柄细长的紫水晶短刀，配银灰护手和深色木柄。柄尾的小紫晶让它更像精致的冒险纪念品，而不是普通工具。",
+      "StyleName": "深紫晶刃，银灰护手，黑檀木握柄",
+      "KnowledgeSummary": "一柄刀身细长的紫水晶短刀，配银灰护手和深色木柄。它被做成精致的冒险收藏品，而不是日常工具。",
+      "KnowledgeTitle": "紫水晶短刀",
+      "Keywords": [
+        "Violet Vein",
+        "A2",
+        "amethyst dagger",
+        "gemstone dagger",
+        "dagger",
+        "紫脉工坊",
+        "紫水晶短刀",
+        "紫晶短刀",
+        "短刀"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一柄 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "haircomb.nightwing-n1": {
+      "Name": "夜翼 N1 黑银蝙蝠发梳",
+      "Description": "一柄弧形黑银蝙蝠发梳，点缀两颗小紫晶。适合日常佩戴，也带一点安静的神秘感。",
+      "StyleName": "黑银蝙蝠翼，两颗小紫晶",
+      "KnowledgeSummary": "一柄带蝙蝠翼轮廓的黑银发梳，点缀两颗小紫晶。它是适合日常佩戴的精致装饰，也带着一点神秘气息。",
+      "KnowledgeTitle": "黑银蝙蝠发梳",
+      "Keywords": [
+        "Nightwing",
+        "N1",
+        "bat hair comb",
+        "bat-wing comb",
+        "hair comb",
+        "夜翼",
+        "黑银蝙蝠发梳",
+        "蝙蝠发梳",
+        "发梳"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一柄 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "flute.nightingale-f1": {
+      "Name": "夜莺工坊 F1 银月长笛",
+      "Description": "一支银白横笛，配深色按键、月牙刻纹和少量紫晶点缀。音色清亮、持握平衡，适合练习、演奏和安静的夜晚。",
+      "StyleName": "银白笛身，深色按键，紫晶点缀",
+      "KnowledgeSummary": "一支银白横笛，配深色按键、月牙刻纹和少量紫晶点缀。它是一件适合练习、演奏和夜间自娱的精致乐器。",
+      "KnowledgeTitle": "银月长笛",
+      "Keywords": [
+        "Nightingale",
+        "F1",
+        "silver flute",
+        "transverse flute",
+        "flute",
+        "夜莺工坊",
+        "银月长笛",
+        "长笛"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一支 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "knifeset.grain-gouge-w3": {
+      "Name": "木纹工坊 W3 木雕刻刀套装",
+      "Description": "一套收在深色皮革工具卷里的短刃木雕刻刀，配胡桃木手柄和黄铜箍。尺寸紧凑，适合细部修形和精雕。",
+      "StyleName": "深色皮革卷，胡桃木手柄，黄铜箍",
+      "KnowledgeSummary": "一套装在三槽深色皮革卷里的短刃木雕刻刀，配胡桃木手柄和黄铜箍。它适合木雕细部修形，也方便收纳和携带。",
+      "KnowledgeTitle": "木雕刻刀套装",
+      "Keywords": [
+        "Grain & Gouge",
+        "W3",
+        "woodcarving knife set",
+        "carving knives",
+        "woodcarving tools",
+        "木纹工坊",
+        "木雕刻刀套装",
+        "刻刀"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一套 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "book.little-lantern-b1": {
+      "Name": "小灯出版社 B1 儿童识字绘本",
+      "Description": "一本厚实的儿童识字绘本，米色书页、鼠尾草绿硬封面和柔和插画，适合启蒙识字、亲子共读和睡前阅读。",
+      "StyleName": "鼠尾草绿硬封面，米色书页，红色书签",
+      "KnowledgeSummary": "一本适合幼儿启蒙识字的厚实绘本，配米色书页和鼠尾草绿硬封面。简单插画和红色书签让它适合亲子共读与睡前阅读。",
+      "KnowledgeTitle": "儿童识字绘本",
+      "Keywords": [
+        "Little Lantern Press",
+        "B1",
+        "children's picture book",
+        "first words picture book",
+        "literacy book",
+        "小灯出版社",
+        "儿童识字绘本",
+        "识字绘本"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一本 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "telescope.starstring-t1": {
+      "Name": "星弦工坊 T1 小型望远镜",
+      "Description": "一台桌面小型望远镜，深海军蓝镜筒配黄铜接环，架在小三脚架上。适合在阳台看月亮、认星座，也适合一个人安静地观察夜空。",
+      "StyleName": "海军蓝镜筒，黄铜接环，小三脚架",
+      "KnowledgeSummary": "一台放在小三脚架上的桌面望远镜，深海军蓝镜筒配黄铜接环。它适合在阳台看月亮、观察夜空，也适合满足对星空的日常好奇。",
+      "KnowledgeTitle": "小型望远镜",
+      "Keywords": [
+        "Starstring",
+        "T1",
+        "mini telescope",
+        "tabletop telescope",
+        "telescope",
+        "星弦工坊",
+        "小型望远镜",
+        "望远镜"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一台 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "beadstrand.tide-tassel-s2": {
+      "Name": "潮汐流苏 S2 贝壳珠串",
+      "Description": "一串手工贝壳珠饰，由小贝壳、珍珠色珠子、海蓝与珊瑚色点缀组成，末端垂着一小束珊瑚色流苏。适合日常佩戴，也可作为房间装饰。",
+      "StyleName": "小贝壳、珍珠色珠子、珊瑚色流苏",
+      "KnowledgeSummary": "一串手工贝壳珠饰，由小贝壳、珍珠色珠子和海蓝、珊瑚色点缀组成。末端的小流苏让它既有海岸气息，也适合日常佩戴或装饰。",
+      "KnowledgeTitle": "贝壳珠串",
+      "Keywords": [
+        "Tide & Tassel",
+        "S2",
+        "shell bead strand",
+        "shell strand",
+        "bead strand",
+        "潮汐流苏",
+        "贝壳珠串",
+        "珠串"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一串 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "barbell.ironfield-b2": {
+      "Name": "铁原工坊 B2 训练杠铃",
+      "Description": "一根紧凑的家用训练杠铃，深色钢杆配两组铁质配重片和黄铜卡箍。重量分布均衡，适合居家力量训练，也方便收纳。",
+      "StyleName": "深色钢杆，铁质配重片，黄铜卡箍",
+      "KnowledgeSummary": "一根紧凑的家用训练杠铃，深色钢杆配两组铁质配重片和黄铜卡箍。它适合居家力量训练，收纳也不会占太多空间。",
+      "KnowledgeTitle": "训练杠铃",
+      "Keywords": [
+        "Ironfield",
+        "B2",
+        "training barbell",
+        "barbell",
+        "weights",
+        "铁原工坊",
+        "训练杠铃",
+        "杠铃"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一根 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "guitar.juniper-string-g1": {
+      "Name": "杜松弦音 G1 原声吉他",
+      "Description": "一把蜂蜜色原声吉他，深色指板、六根琴弦、青绿色护板和星形音孔装饰。适合安静练习，也适合在热闹的夜晚弹唱。",
+      "StyleName": "蜂蜜色木吉他，青绿色护板",
+      "KnowledgeSummary": "一把蜂蜜色原声吉他，配深色指板、六根琴弦和青绿色护板。温暖的声音适合独奏练习、旅行弹唱和朋友聚会。",
+      "KnowledgeTitle": "原声吉他",
+      "Keywords": [
+        "Juniper & String",
+        "G1",
+        "acoustic guitar",
+        "six-string guitar",
+        "guitar",
+        "杜松弦音",
+        "原声吉他",
+        "吉他"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一把 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "model.nightshift-m2": {
+      "Name": "夜行车房 M2 摩托车模型",
+      "Description": "一台放在深色展示底座上的迷你巡航摩托车模型，海军蓝与黑色车体配铬色排气管和少量紫色座椅点缀。适合摆在书架上收藏。",
+      "StyleName": "海军蓝与黑色车体，铬色细节",
+      "KnowledgeSummary": "一台固定在深色展示底座上的迷你巡航摩托车模型，海军蓝与黑色车体配铬色细节和一小块紫色座椅点缀。它是适合陈列的收藏模型，不是可驾驶车辆。",
+      "KnowledgeTitle": "摩托车模型",
+      "Keywords": [
+        "Nightshift",
+        "M2",
+        "motorcycle model",
+        "miniature motorcycle",
+        "scale model",
+        "夜行车房",
+        "摩托车模型",
+        "模型"
+      ],
+      "MemoryTemplate": "{player} 在 {date} 送给 {npc} 一台 {product}（{style}），价格 {price}g。礼物附言：{note}",
+      "PreviousKnowledgeSummaries": []
     }
   }
 }

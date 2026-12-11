@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Config\ModConfig.cs" Link="Production\Core\Config\ModConfig.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Config\IConfigMenuBackend.cs" Link="Production\Core\Config\IConfigMenuBackend.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Config\ConfigMenuRegistration.cs" Link="Production\Core\Config\ConfigMenuRegistration.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Localization\GameLanguageSnapshot.cs" Link="Production\Core\Localization\GameLanguageSnapshot.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Localization\GameLanguageResolver.cs" Link="Production\Core\Localization\GameLanguageResolver.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Core\Localization\GameLanguageService.cs" Link="Production\Core\Localization\GameLanguageService.cs" />
@@ -135,7 +137,8 @@
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetData.cs" Link="Production\WorldKnowledgePresetData.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetImporter.cs" Link="Production\WorldKnowledgePresetImporter.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetSeeder.cs" Link="Production\WorldKnowledgePresetSeeder.cs" />
-    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeCategory.cs" Link="Production\WorldKnowledgeCategory.cs" />    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetLocale.cs" Link="Production\WorldKnowledgePresetLocale.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeCategory.cs" Link="Production\WorldKnowledgeCategory.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeCategoryService.cs" Link="Production\WorldKnowledgeCategoryService.cs" />    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetLocale.cs" Link="Production\WorldKnowledgePresetLocale.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeTextWrap.cs" Link="Production\WorldKnowledgeTextWrap.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveData.cs" Link="Production\WorldKnowledgeSaveData.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveKeys.cs" Link="Production\WorldKnowledgeSaveKeys.cs" />
@@ -145,6 +148,10 @@
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Presentation\WorldMapCamera.cs" Link="Production\WorldMap\WorldMapCamera.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Presentation\WorldMapLayout.cs" Link="Production\WorldMap\WorldMapLayout.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\WorldMapModuleInfo.cs" Link="Production\WorldMap\WorldMapModuleInfo.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldTravel\Domain\*.cs" Link="Production\WorldTravel\Domain\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldTravel\Application\*.cs" Link="Production\WorldTravel\Application\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldTravel\Persistence\*.cs" Link="Production\WorldTravel\Persistence\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldTravel\WorldTravelModuleInfo.cs" Link="Production\WorldTravel\WorldTravelModuleInfo.cs" />
   </ItemGroup>
 
 </Project>

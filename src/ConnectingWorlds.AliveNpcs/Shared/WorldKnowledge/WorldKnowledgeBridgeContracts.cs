@@ -9,6 +9,8 @@ public static class WorldKnowledgeBridgeSources
 {
     public const string Commerce = "world-commerce";
     public const string CommerceProductIdPrefix = "world-commerce.product.";
+    public const string LocationChannel = "world-channel-locations";
+    public const string WorldMap = "world-map";
 }
 
 /// <summary>Stable cross-module entry shape for a common-knowledge item.</summary>
@@ -17,6 +19,7 @@ public sealed class WorldKnowledgeBridgeEntry
     public const int DefaultMaxChars = 300;
 
     public string Id { get; set; } = "";
+    public string CategoryId { get; set; } = "";
     public string Title { get; set; } = "";
     public string Content { get; set; } = "";
     public List<string> Keywords { get; set; } = new();
@@ -34,6 +37,7 @@ public sealed class WorldKnowledgeBridgeEntry
         return new WorldKnowledgeBridgeEntry
         {
             Id = this.Id,
+            CategoryId = this.CategoryId,
             Title = this.Title,
             Content = this.Content,
             Keywords = new List<string>(this.Keywords ?? new List<string>()),
@@ -51,6 +55,7 @@ public sealed class WorldKnowledgeBridgeEntry
     public void Normalize()
     {
         this.Id = (this.Id ?? "").Trim();
+        this.CategoryId = (this.CategoryId ?? "").Trim();
         this.Title = (this.Title ?? "").Trim();
         this.Content = (this.Content ?? "").Trim();
         this.Keywords = NormalizeList(this.Keywords);
@@ -117,4 +122,12 @@ public interface IWorldKnowledgeEntryBridge
     WorldKnowledgeBridgeEntry? GetEntry(string knowledgeId);
     WorldKnowledgeBridgeSaveResult SaveEntry(WorldKnowledgeBridgeEntry entry);
     WorldKnowledgeBridgePreview Preview(string npcName, string text);
+}
+
+/// <summary>Read-only catalog view for modules that only need to pick an existing entry.</summary>
+public interface IWorldKnowledgeEntryCatalog
+{
+    bool IsAvailable { get; }
+    WorldKnowledgeBridgeEntry? GetEntry(string knowledgeId);
+    IReadOnlyList<WorldKnowledgeBridgeEntry> GetEntries();
 }

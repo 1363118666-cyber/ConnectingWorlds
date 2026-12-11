@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
+using StardewValley.Menus;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldCommerce;
 
@@ -10,25 +11,72 @@ internal sealed partial class WorldCommerceMenu
 {
     private void DrawBrowse(SpriteBatch b)
     {
-        this.DrawCategoryRail(b);
+        string? hoveredCategory = this.DrawCategoryRail(b);
         Rectangle content = ToXna(this.layout.Content);
         b.Draw(Game1.staminaRect, content, Paper);
         this.productSearchInput?.Draw(b);
         Rectangle gridArea = ToXna(WorldCommercePageLayout.ProductGridArea(this.layout.Content));
         this.DrawProductList(b, gridArea);
         this.DrawBrowseDetail(b);
+        if (hoveredCategory is not null)
+            IClickableMenu.drawHoverText(b, this.GetCategoryLabel(hoveredCategory), Game1.smallFont);
     }
-    private void DrawCategoryRail(SpriteBatch b)
+    private string? DrawCategoryRail(SpriteBatch b)
     {
         Rectangle rail = ToXna(this.layout.CategoryRail);
         b.Draw(Game1.staminaRect, rail, Panel);
+        string? hoveredCategory = null;
         foreach ((string category, Rectangle rect) in PrepareCategorySlots(rail))
         {
             bool selected = string.Equals(this.state.SelectedCategoryId, category, StringComparison.OrdinalIgnoreCase);
             if (selected)
                 b.Draw(Game1.staminaRect, rect, Highlight);
-            WorldCommerceIcons.DrawBag(b, Inset(rect, Math.Max(6, rect.Width / 4), Math.Max(6, rect.Height / 4)));
+            if (rect.Contains(Game1.getMouseX(), Game1.getMouseY()))
+                hoveredCategory = category;
+            this.DrawCategoryIcon(b, category, Inset(rect, Math.Max(3, rect.Width / 10), Math.Max(3, rect.Height / 10)));
         }
+
+        this.DrawFitText(
+            b,
+            this.GetCategoryLabel(this.state.SelectedCategoryId),
+            new Rectangle(rail.X + 2, rail.Bottom - 22, Math.Max(20, rail.Width - 4), 18),
+            MutedInk,
+            0.55f);
+        return hoveredCategory;
+    }
+
+    private string GetCategoryLabel(string category)
+    {
+        string key = category.Length == 0
+            ? "world-commerce.category.all"
+            : "world-commerce.category." + category;
+        return this.translation.Get(key).ToString();
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> CategoryPreviewProductIds =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["photography"] = "camera.morrow-vale-m2",
+            ["adventure"] = "dagger.violet-vein-a2",
+            ["pastimes"] = "flute.nightingale-f1"
+        };
+
+    private void DrawCategoryIcon(SpriteBatch b, string category, Rectangle rect)
+    {
+        if (category.Length > 0
+            && CategoryPreviewProductIds.TryGetValue(category, out string? productId))
+        {
+            foreach (ProductOffer product in this.module.Catalog.Products)
+            {
+                if (string.Equals(product.Definition.ProductId, productId, StringComparison.OrdinalIgnoreCase))
+                {
+                    this.textures.DrawProductIcon(b, product.Definition, rect);
+                    return;
+                }
+            }
+        }
+
+        WorldCommerceIcons.DrawBag(b, rect);
     }
 
     private IEnumerable<(string Category, Rectangle Rect)> PrepareCategorySlots(Rectangle rail)
@@ -41,7 +89,7 @@ internal sealed partial class WorldCommerceMenu
         y += size + 8;
         foreach (string category in this.module.Catalog.Categories)
         {
-            if (y + size > rail.Bottom - 6)
+            if (y + size > rail.Bottom - 28)
                 break;
             yield return (category, new Rectangle(x, y, size, size));
             y += size + 8;

@@ -13,7 +13,8 @@ public static class WorldKnowledgePresetExporter
 
     public static WorldKnowledgePresetPack CreatePack(
         string? displayName,
-        IEnumerable<WorldKnowledgeEntry>? entries)
+        IEnumerable<WorldKnowledgeEntry>? entries,
+        IEnumerable<WorldKnowledgeCategoryDefinition>? categories = null)
     {
         var exported = new List<WorldKnowledgeEntry>();
         foreach (WorldKnowledgeEntry? source in entries ?? Enumerable.Empty<WorldKnowledgeEntry>())
@@ -27,12 +28,38 @@ public static class WorldKnowledgePresetExporter
                 exported.Add(entry);
         }
 
+        var categoryById = (categories ?? Enumerable.Empty<WorldKnowledgeCategoryDefinition>())
+            .Where(category => category != null)
+            .Select(category => new WorldKnowledgeCategoryDefinition
+            {
+                Id = (category.Id ?? "").Trim(),
+                Name = (category.Name ?? "").Trim()
+            })
+            .Where(category => category.Id.Length > 0 && category.Name.Length > 0)
+            .GroupBy(category => category.Id, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+        var usedCustomCategories = new List<WorldKnowledgeCategoryDefinition>();
+        var seenCategories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (WorldKnowledgeEntry entry in exported)
+        {
+            string categoryId = (entry.CategoryId ?? "").Trim();
+            if (categoryId.Length == 0
+                || !seenCategories.Add(categoryId)
+                || !categoryById.TryGetValue(categoryId, out WorldKnowledgeCategoryDefinition? category))
+            {
+                continue;
+            }
+
+            usedCustomCategories.Add(category);
+        }
+
         return new WorldKnowledgePresetPack
         {
             SchemaVersion = 1,
             Id = ExportPresetId,
             Version = 1,
             Name = string.IsNullOrWhiteSpace(displayName) ? "World Knowledge Export" : displayName.Trim(),
+            Categories = usedCustomCategories,
             Entries = exported
         };
     }

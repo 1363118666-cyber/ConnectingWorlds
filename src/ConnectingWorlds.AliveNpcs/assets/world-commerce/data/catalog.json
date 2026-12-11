@@ -1,7 +1,9 @@
 {
   "SchemaVersion": 1,
   "Categories": [
-    "photography"
+    "photography",
+    "adventure",
+    "pastimes"
   ],
   "Products": [
     {
@@ -53,6 +55,136 @@
       "MatureContent": false,
       "KnowledgeId": "world-commerce.product.frame.alder-ember-walnut",
       "KnowledgeVersion": 2,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "dagger.violet-vein-a2",
+      "CategoryId": "adventure",
+      "Price": 1680,
+      "IconPath": "ui/products/adventure/violet-vein-a2-dagger.png",
+      "DeliveryDays": 3,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.dagger.violet-vein-a2",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "haircomb.nightwing-n1",
+      "CategoryId": "adventure",
+      "Price": 560,
+      "IconPath": "ui/products/adventure/nightwing-n1-hair-comb.png",
+      "DeliveryDays": 1,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.haircomb.nightwing-n1",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 14
+    },
+    {
+      "ProductId": "flute.nightingale-f1",
+      "CategoryId": "pastimes",
+      "Price": 1350,
+      "IconPath": "ui/products/pastimes/nightingale-f1-flute.png",
+      "DeliveryDays": 2,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.flute.nightingale-f1",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "knifeset.grain-gouge-w3",
+      "CategoryId": "pastimes",
+      "Price": 680,
+      "IconPath": "ui/products/pastimes/grain-gouge-w3-carving-set.png",
+      "DeliveryDays": 1,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.knifeset.grain-gouge-w3",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "book.little-lantern-b1",
+      "CategoryId": "pastimes",
+      "Price": 420,
+      "IconPath": "ui/products/pastimes/little-lantern-b1-picture-book.png",
+      "DeliveryDays": 1,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.book.little-lantern-b1",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 14
+    },
+    {
+      "ProductId": "telescope.starstring-t1",
+      "CategoryId": "pastimes",
+      "Price": 1450,
+      "IconPath": "ui/products/pastimes/starstring-t1-telescope.png",
+      "DeliveryDays": 2,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.telescope.starstring-t1",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "beadstrand.tide-tassel-s2",
+      "CategoryId": "pastimes",
+      "Price": 520,
+      "IconPath": "ui/products/pastimes/tide-tassel-s2-shell-bead-strand.png",
+      "DeliveryDays": 1,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.beadstrand.tide-tassel-s2",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 14
+    },
+    {
+      "ProductId": "barbell.ironfield-b2",
+      "CategoryId": "pastimes",
+      "Price": 1100,
+      "IconPath": "ui/products/pastimes/ironfield-b2-training-barbell.png",
+      "DeliveryDays": 2,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.barbell.ironfield-b2",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "guitar.juniper-string-g1",
+      "CategoryId": "pastimes",
+      "Price": 1850,
+      "IconPath": "ui/products/pastimes/juniper-string-g1-acoustic-guitar.png",
+      "DeliveryDays": 3,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.guitar.juniper-string-g1",
+      "KnowledgeVersion": 1,
+      "KnowledgeMatchMode": "Any",
+      "RetentionDays": 21
+    },
+    {
+      "ProductId": "model.nightshift-m2",
+      "CategoryId": "pastimes",
+      "Price": 680,
+      "IconPath": "ui/products/pastimes/nightshift-m2-motorcycle-model.png",
+      "DeliveryDays": 1,
+      "Enabled": true,
+      "MatureContent": false,
+      "KnowledgeId": "world-commerce.product.model.nightshift-m2",
+      "KnowledgeVersion": 1,
       "KnowledgeMatchMode": "Any",
       "RetentionDays": 21
     }

@@ -18,6 +18,7 @@ public sealed class WorldKnowledgeEntry
     public const int DefaultMaxChars = 300;
 
     public string Id { get; set; } = "";
+    public string CategoryId { get; set; } = "";
     public string Title { get; set; } = "";
     public string Content { get; set; } = "";
     public List<string> Keywords { get; set; } = new();
@@ -35,6 +36,7 @@ public sealed class WorldKnowledgeEntry
         return new WorldKnowledgeEntry
         {
             Id = this.Id,
+            CategoryId = this.CategoryId,
             Title = this.Title,
             Content = this.Content,
             Keywords = new List<string>(this.Keywords ?? new List<string>()),
@@ -52,6 +54,7 @@ public sealed class WorldKnowledgeEntry
     public void Normalize()
     {
         this.Id = (this.Id ?? "").Trim();
+        this.CategoryId = (this.CategoryId ?? "").Trim();
         this.Title = (this.Title ?? "").Trim();
         this.Content = (this.Content ?? "").Trim();
         this.Keywords = NormalizeList(this.Keywords);

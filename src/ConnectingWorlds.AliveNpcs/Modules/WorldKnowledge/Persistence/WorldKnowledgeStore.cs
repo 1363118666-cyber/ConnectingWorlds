@@ -40,23 +40,9 @@ internal sealed class WorldKnowledgeStore
 
     public bool Save()
     {
-        try
-        {
-            lock (this.gate)
-            {
-                this.state.Normalize();
-                this.helper.Data.WriteSaveData(WorldKnowledgeSaveKeys.Library, this.state);
-            }
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            this.monitor.Log($"Could not save World Knowledge: {ex.Message}", LogLevel.Error);
-            return false;
-        }
+        lock (this.gate)
+            return this.TrySaveLocked();
     }
-
 
     public WorldKnowledgePresetSeedResult SeedPreset(
         WorldKnowledgePresetPack pack,
@@ -65,6 +51,7 @@ internal sealed class WorldKnowledgeStore
         lock (this.gate)
             return WorldKnowledgePresetSeeder.Seed(this.state, pack, locale);
     }
+
     public WorldKnowledgePresetImportResult ImportPresets(
         IEnumerable<WorldKnowledgePresetPack>? packs,
         string? locale)
@@ -95,6 +82,12 @@ internal sealed class WorldKnowledgeStore
             return this.state.Entries.Select(entry => entry.Clone()).ToList();
     }
 
+    public IReadOnlyList<WorldKnowledgeCategoryDefinition> SnapshotCategories()
+    {
+        lock (this.gate)
+            return this.state.CustomCategories.Select(category => category.Clone()).ToList();
+    }
+
     public void ReplaceEntries(IEnumerable<WorldKnowledgeEntry>? entries)
     {
         lock (this.gate)
@@ -102,6 +95,7 @@ internal sealed class WorldKnowledgeStore
             var replacement = new WorldKnowledgeSaveData
             {
                 Entries = entries?.Select(entry => entry.Clone()).ToList() ?? new List<WorldKnowledgeEntry>(),
+                CustomCategories = this.state.CustomCategories.Select(category => category.Clone()).ToList(),
                 SeededDefaultIds = this.state.SeededDefaultIds.ToList()
             };
             replacement.Normalize();
@@ -109,9 +103,80 @@ internal sealed class WorldKnowledgeStore
         }
     }
 
+    public void ReplaceCategories(IEnumerable<WorldKnowledgeCategoryDefinition>? categories)
+    {
+        lock (this.gate)
+        {
+            this.state.CustomCategories = categories?.Select(category => category.Clone()).ToList()
+                ?? new List<WorldKnowledgeCategoryDefinition>();
+            this.state.Normalize();
+        }
+    }
+
+    public WorldKnowledgeCategoryMutationResult CreateCategory(string? name)
+    {
+        return this.MutateCategory(() => WorldKnowledgeCategoryService.Create(this.state, name));
+    }
+
+    public WorldKnowledgeCategoryMutationResult RenameCategory(string? categoryId, string? name)
+    {
+        return this.MutateCategory(() => WorldKnowledgeCategoryService.Rename(this.state, categoryId, name));
+    }
+
+    public WorldKnowledgeCategoryMutationResult DeleteCategory(string? categoryId)
+    {
+        return this.MutateCategory(() => WorldKnowledgeCategoryService.Delete(this.state, categoryId));
+    }
+
     public void Reset()
     {
         lock (this.gate)
             this.state = new WorldKnowledgeSaveData();
+    }
+
+    private WorldKnowledgeCategoryMutationResult MutateCategory(
+        Func<WorldKnowledgeCategoryMutationResult> mutation)
+    {
+        lock (this.gate)
+        {
+            WorldKnowledgeSaveData backup = CloneState(this.state);
+            WorldKnowledgeCategoryMutationResult result = mutation();
+            if (!result.Success || this.TrySaveLocked())
+                return result;
+
+            this.state = backup;
+            return new WorldKnowledgeCategoryMutationResult
+            {
+                Status = WorldKnowledgeCategoryMutationStatus.SaveFailed,
+                Category = result.Category,
+                AffectedEntries = result.AffectedEntries
+            };
+        }
+    }
+
+    private bool TrySaveLocked()
+    {
+        try
+        {
+            this.state.Normalize();
+            this.helper.Data.WriteSaveData(WorldKnowledgeSaveKeys.Library, this.state);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            this.monitor.Log($"Could not save World Knowledge: {ex.Message}", LogLevel.Error);
+            return false;
+        }
+    }
+
+    private static WorldKnowledgeSaveData CloneState(WorldKnowledgeSaveData source)
+    {
+        return new WorldKnowledgeSaveData
+        {
+            SchemaVersion = source.SchemaVersion,
+            Entries = source.Entries.Select(entry => entry.Clone()).ToList(),
+            CustomCategories = source.CustomCategories.Select(category => category.Clone()).ToList(),
+            SeededDefaultIds = source.SeededDefaultIds.ToList()
+        };
     }
 }

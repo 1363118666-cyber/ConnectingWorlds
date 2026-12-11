@@ -56,4 +56,41 @@ public sealed class WorldKnowledgePresetExportTests
 
         Assert.Equal("world-knowledge-Farmer-Name-20261204-153045.json", fileName);
     }
+    [Fact]
+    public void CustomCategoryAssignmentsSurviveAnExportAndImportRoundTrip()
+    {
+        var source = new WorldKnowledgeSaveData
+        {
+            CustomCategories = new List<WorldKnowledgeCategoryDefinition>
+            {
+                new() { Id = "custom-people", Name = "人物" }
+            },
+            Entries = new List<WorldKnowledgeEntry>
+            {
+                new()
+                {
+                    Id = "person",
+                    CategoryId = "custom-people",
+                    Title = "Aster",
+                    Content = "Aster works at the railway station.",
+                    Keywords = new List<string> { "Aster" }
+                }
+            }
+        };
+
+        WorldKnowledgePresetPack pack =
+            WorldKnowledgePresetExporter.CreatePack("Notes", source.Entries, source.CustomCategories);
+        string json = JsonSerializer.Serialize(pack);
+        WorldKnowledgePresetPack shared =
+            JsonSerializer.Deserialize<WorldKnowledgePresetPack>(json)!;
+        var destination = new WorldKnowledgeSaveData();
+
+        WorldKnowledgePresetImportResult result =
+            WorldKnowledgePresetImporter.Import(destination, shared, "zh");
+
+        WorldKnowledgeCategoryDefinition category = Assert.Single(destination.CustomCategories);
+        Assert.Equal("人物", category.Name);
+        Assert.Equal(category.Id, Assert.Single(destination.Entries).CategoryId);
+        Assert.Equal(1, result.Added);
+    }
 }

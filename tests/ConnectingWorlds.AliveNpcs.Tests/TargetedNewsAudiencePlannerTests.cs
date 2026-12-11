@@ -32,14 +32,14 @@ public sealed class TargetedNewsAudiencePlannerTests
     }
 
     [Fact]
-    public void Plan_CarolineAnchorExpandsToCarolineAndJodi()
+    public void Plan_CarolineAnchorExpandsToCarolineJodiAndRobin()
     {
         TargetedNewsAudiencePlan? plan = TargetedNewsAudiencePlanner.Plan(
             "world_news_1_spring_12",
             new[] { "books" },
             Profiles(),
             Circles(),
-            new[] { "Caroline", "Jodi", "Emily" },
+            new[] { "Caroline", "Jodi", "Robin", "Emily" },
             _ => false,
             "grampleton",
             Array.Empty<string>(),
@@ -48,18 +48,20 @@ public sealed class TargetedNewsAudiencePlannerTests
         Assert.NotNull(plan);
         Assert.Equal("Caroline", plan!.AnchorNpcName);
         Assert.Equal("close_friends", plan.CircleId);
-        Assert.Equal(new[] { "Caroline", "Jodi" }, plan.Recipients.Select(recipient => recipient.NpcName).OrderBy(name => name));
+        Assert.Equal(
+            new[] { "Caroline", "Jodi", "Robin" },
+            plan.Recipients.Select(recipient => recipient.NpcName).OrderBy(name => name));
     }
 
     [Fact]
-    public void Plan_AbigailSoloCircleProducesOnlyAbigail()
+    public void Plan_AbigailBandCircleExpandsToAbigailSamAndSebastian()
     {
         TargetedNewsAudiencePlan? plan = TargetedNewsAudiencePlanner.Plan(
             "world_news_1_spring_12",
             new[] { "adventure" },
             Profiles(),
             Circles(),
-            new[] { "Abigail", "Emily", "Haley" },
+            new[] { "Abigail", "Sam", "Sebastian" },
             _ => false,
             "calico_desert",
             Array.Empty<string>(),
@@ -67,9 +69,52 @@ public sealed class TargetedNewsAudiencePlannerTests
 
         Assert.NotNull(plan);
         Assert.Equal("Abigail", plan!.AnchorNpcName);
-        TargetedNewsAudienceRecipient recipient = Assert.Single(plan.Recipients);
-        Assert.Equal("Abigail", recipient.NpcName);
-        Assert.Equal(TargetedNewsAudienceRole.Solo, recipient.Role);
+        Assert.Equal("band", plan.CircleId);
+        Assert.Equal(
+            new[] { "Abigail", "Sam", "Sebastian" },
+            plan.Recipients.Select(recipient => recipient.NpcName).OrderBy(name => name));
+        Assert.Equal(TargetedNewsAudienceRole.Anchor, plan.Recipients.Single(recipient => recipient.NpcName == "Abigail").Role);
+        Assert.Equal(TargetedNewsAudienceRole.CircleMember, plan.Recipients.Single(recipient => recipient.NpcName == "Sam").Role);
+        Assert.Equal(TargetedNewsAudienceRole.CircleMember, plan.Recipients.Single(recipient => recipient.NpcName == "Sebastian").Role);
+    }
+
+    [Fact]
+    public void Plan_PennyTeacherStudentsCircleExpandsToPennyVincentAndJas()
+    {
+        TargetedNewsAudiencePlan? plan = TargetedNewsAudiencePlanner.Plan(
+            "world_news_1_spring_12",
+            new[] { "books" },
+            Profiles(),
+            Circles(),
+            new[] { "Penny", "Vincent", "Jas" },
+            _ => false,
+            "grampleton",
+            Array.Empty<string>(),
+            "teacher-students");
+
+        Assert.NotNull(plan);
+        Assert.Equal("Penny", plan!.AnchorNpcName);
+        Assert.Equal("teacher_students", plan.CircleId);
+        Assert.Equal(
+            new[] { "Jas", "Penny", "Vincent" },
+            plan.Recipients.Select(recipient => recipient.NpcName).OrderBy(name => name));
+    }
+
+    [Fact]
+    public void Plan_StudentsCannotAnchorTeacherStudentsCircle()
+    {
+        TargetedNewsAudiencePlan? plan = TargetedNewsAudiencePlanner.Plan(
+            "world_news_1_spring_12",
+            new[] { "games" },
+            Profiles(),
+            Circles(),
+            new[] { "Penny", "Vincent", "Jas" },
+            _ => false,
+            "ginger_island",
+            Array.Empty<string>(),
+            "students-cannot-anchor");
+
+        Assert.Null(plan);
     }
 
     [Fact]
@@ -158,11 +203,20 @@ public sealed class TargetedNewsAudiencePlannerTests
     {
         return new List<TargetedNewsNpcProfile>
         {
-            new() { NpcName = "Emily", PrimaryCircleId = "sisters", InterestTags = new() { "fashion", "art", "sewing" } },
-            new() { NpcName = "Haley", PrimaryCircleId = "sisters", InterestTags = new() { "photography", "art", "fashion" } },
-            new() { NpcName = "Abigail", PrimaryCircleId = "solo", InterestTags = new() { "adventure", "mining" } },
-            new() { NpcName = "Caroline", PrimaryCircleId = "close_friends", InterestTags = new() { "books", "community" } },
-            new() { NpcName = "Jodi", PrimaryCircleId = "close_friends", InterestTags = new() { "cooking", "community" } }
+            new() { NpcName = "Abigail", PrimaryCircleId = "band", InterestTags = new() { "adventure", "mining", "mystery", "games" } },
+            new() { NpcName = "Alex", PrimaryCircleId = "family", InterestTags = new() { "adventure", "social", "family" } },
+            new() { NpcName = "Caroline", PrimaryCircleId = "close_friends", InterestTags = new() { "books", "community", "nature", "tea" } },
+            new() { NpcName = "Emily", PrimaryCircleId = "sisters", InterestTags = new() { "fashion", "art", "sewing", "spirituality" } },
+            new() { NpcName = "Evelyn", PrimaryCircleId = "family", InterestTags = new() { "cooking", "food", "family", "nature" } },
+            new() { NpcName = "George", PrimaryCircleId = "family", InterestTags = new() { "family", "community", "nature" } },
+            new() { NpcName = "Haley", PrimaryCircleId = "sisters", InterestTags = new() { "photography", "art", "fashion", "social" } },
+            new() { NpcName = "Jas", PrimaryCircleId = "teacher_students", CanAnchor = false, InterestTags = new() { "books", "nature", "community" } },
+            new() { NpcName = "Jodi", PrimaryCircleId = "close_friends", InterestTags = new() { "cooking", "food", "family", "community" } },
+            new() { NpcName = "Penny", PrimaryCircleId = "teacher_students", InterestTags = new() { "books", "community", "family", "nature" } },
+            new() { NpcName = "Robin", PrimaryCircleId = "close_friends", InterestTags = new() { "community", "family", "nature" } },
+            new() { NpcName = "Sam", PrimaryCircleId = "band", InterestTags = new() { "social", "community", "games" } },
+            new() { NpcName = "Sebastian", PrimaryCircleId = "band", InterestTags = new() { "games", "mystery", "books" } },
+            new() { NpcName = "Vincent", PrimaryCircleId = "teacher_students", CanAnchor = false, InterestTags = new() { "games", "adventure", "nature" } }
         };
     }
 
@@ -170,9 +224,11 @@ public sealed class TargetedNewsAudiencePlannerTests
     {
         return new List<TargetedNewsAudienceCircle>
         {
+            new() { Id = "band", NpcNames = new() { "Abigail", "Sam", "Sebastian" } },
+            new() { Id = "close_friends", NpcNames = new() { "Caroline", "Jodi", "Robin" } },
+            new() { Id = "family", NpcNames = new() { "Alex", "Evelyn", "George" } },
             new() { Id = "sisters", NpcNames = new() { "Emily", "Haley" } },
-            new() { Id = "close_friends", NpcNames = new() { "Caroline", "Jodi" } },
-            new() { Id = "solo", NpcNames = new() { "Abigail" } }
+            new() { Id = "teacher_students", NpcNames = new() { "Penny", "Vincent", "Jas" } }
         };
     }
 

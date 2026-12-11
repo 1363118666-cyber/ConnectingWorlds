@@ -15,7 +15,7 @@
         "câmera",
         "telemetro"
       ],
-      "MemoryTemplate": "{player} deu a {npc} uma {product}, no acabamento {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "MemoryTemplate": "{player} deu a {npc} uma {product}, com acabamento em {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
       "PreviousKnowledgeSummaries": [
         "A Morrow & Vale M2 é uma câmera telemetro compacta conhecida pelo obturador silencioso e pelas cores quentes. Os detalhes em latão e o corpo de couro preto a tornam uma câmera de viagem popular no mundo além do vale."
       ]
@@ -35,7 +35,7 @@
         "filme colorido",
         "filme"
       ],
-      "MemoryTemplate": "{player} deu a {npc} {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
       "PreviousKnowledgeSummaries": [
         "O Sunmill Color 400 é um filme negativo colorido 35 mm com caráter quente e granulação suave. É valorizado para fotos de viagem e precisa ser revelado antes de produzir cópias."
       ]
@@ -55,7 +55,7 @@
         "álbum de fotos",
         "álbum"
       ],
-      "MemoryTemplate": "{player} deu a {npc} {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
       "PreviousKnowledgeSummaries": [
         "O álbum de viagem Bramble Bay é um livro de recordações encadernado em tecido, com páginas grossas de cor creme. As pessoas o usam para reunir fotografias e pequenas lembranças de viagens."
       ]
@@ -75,10 +75,200 @@
         "porta-retrato",
         "moldura"
       ],
-      "MemoryTemplate": "{player} deu a {npc} {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
       "PreviousKnowledgeSummaries": [
         "A Alder & Ember faz porta-retratos de nogueira com acabamento feito à mão e passe-partout creme. A moldura simples foi projetada para destacar a fotografia, e não a moldura."
       ]
+    },
+    "dagger.violet-vein-a2": {
+      "Name": "Adaga de Ametista Violet Vein A2",
+      "Description": "Uma adaga colecionável de lâmina fina de ametista, guarda prateada e cabo de ébano. A pequena ametista no pomo faz dela uma lembrança de aventura refinada.",
+      "StyleName": "Lâmina de ametista profunda, guarda prateada e cabo de ébano",
+      "KnowledgeSummary": "Uma adaga colecionável de lâmina estreita e facetada de ametista, com guarda prateada ornamentada e cabo de madeira escura. Foi feita como uma lembrança de aventura refinada, não como ferramenta do dia a dia.",
+      "KnowledgeTitle": "Adaga de Ametista",
+      "Keywords": [
+        "Violet Vein",
+        "A2",
+        "amethyst dagger",
+        "gemstone dagger",
+        "dagger",
+        "adaga de ametista",
+        "adaga",
+        "ametista"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} uma {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "haircomb.nightwing-n1": {
+      "Name": "Pente de Cabelo Morcego Nightwing N1",
+      "Description": "Um pente curvo de prata escurecida em forma de asa de morcego, com dois detalhes de ametista. Elegante para o dia a dia e com um toque de mistério.",
+      "StyleName": "Prata escurecida e duas pequenas ametistas",
+      "KnowledgeSummary": "Um pente curvo com silhueta de asa de morcego, acabamento em prata escurecida e dois pequenos detalhes de ametista. É um acessório decorativo pensado para parecer elegante, misterioso e fácil de usar.",
+      "KnowledgeTitle": "Pente de Cabelo Morcego em Prata Escurecida",
+      "Keywords": [
+        "Nightwing",
+        "N1",
+        "bat hair comb",
+        "bat-wing comb",
+        "hair comb",
+        "pente de cabelo morcego",
+        "pente asa de morcego",
+        "pente de cabelo"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "flute.nightingale-f1": {
+      "Name": "Flauta Transversal Prata-Lunar Nightingale F1",
+      "Description": "Uma flauta transversal prateada com chaves escuras, gravações de lua e detalhes de ametista. O som claro e o peso equilibrado convidam a noites de música.",
+      "StyleName": "Corpo prateado, chaves escuras e detalhes de ametista",
+      "KnowledgeSummary": "Uma flauta transversal esguia com corpo prateado polido, chaves escuras, gravações em forma de lua crescente e pequenos detalhes de ametista. É um instrumento refinado para prática, apresentação e noites tranquilas.",
+      "KnowledgeTitle": "Flauta Prata-Lunar",
+      "Keywords": [
+        "Nightingale",
+        "F1",
+        "silver flute",
+        "transverse flute",
+        "flute",
+        "flauta transversal",
+        "flauta prateada",
+        "flauta"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} uma {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "knifeset.grain-gouge-w3": {
+      "Name": "Conjunto de Facas de Entalhe Grain & Gouge W3",
+      "Description": "Um estojo escuro de couro com três facas curtas de entalhe em madeira, cabos de nogueira e virolas de latão. Compacto e equilibrado para modelar detalhes com precisão.",
+      "StyleName": "Estojo de couro escuro, cabos de nogueira e virolas de latão",
+      "KnowledgeSummary": "Um conjunto compacto de entalhe em madeira com três facas de lâmina curta em um estojo de couro escuro. Os cabos de nogueira e as virolas de latão dão às ferramentas uma sensação artesanal.",
+      "KnowledgeTitle": "Conjunto de Facas de Entalhe",
+      "Keywords": [
+        "Grain & Gouge",
+        "W3",
+        "woodcarving knife set",
+        "carving knives",
+        "woodcarving tools",
+        "conjunto de facas de entalhe",
+        "facas de entalhe",
+        "entalhe em madeira"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "book.little-lantern-b1": {
+      "Name": "Livro Ilustrado de Primeiras Palavras Little Lantern Press B1",
+      "Description": "Um livro ilustrado resistente, com páginas creme, capa dura verde-sálvia e ilustrações suaves. Pensado para primeiras palavras, leitura em voz alta e histórias antes de dormir.",
+      "StyleName": "Capa dura verde-sálvia, páginas creme e fita vermelha",
+      "KnowledgeSummary": "Um livro ilustrado resistente para primeiras palavras, com páginas grossas de cor creme e capa dura verde-sálvia. Ilustrações simples e uma pequena fita marcam um livro adequado à leitura inicial e a momentos tranquilos antes de dormir.",
+      "KnowledgeTitle": "Livro Ilustrado de Primeiras Palavras",
+      "Keywords": [
+        "Little Lantern Press",
+        "B1",
+        "children's picture book",
+        "first words picture book",
+        "literacy book",
+        "livro infantil",
+        "primeiras palavras",
+        "livro de alfabetização"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "telescope.starstring-t1": {
+      "Name": "Mini Telescópio Starstring T1",
+      "Description": "Um pequeno telescópio de mesa com tubo azul-marinho, anéis de latão e lente clara, montado em um tripé curto. Feito para observar a lua e explorar o céu noturno da varanda.",
+      "StyleName": "Tubo azul-marinho, anéis de latão e tripé pequeno",
+      "KnowledgeSummary": "Um pequeno telescópio de mesa com tubo azul-marinho e anéis de latão, montado em um tripé curto. É pensado para observar a lua, explorar o céu noturno e despertar curiosidade sem complicação.",
+      "KnowledgeTitle": "Mini Telescópio",
+      "Keywords": [
+        "Starstring",
+        "T1",
+        "mini telescope",
+        "tabletop telescope",
+        "telescope",
+        "mini telescópio",
+        "telescópio de mesa",
+        "telescópio"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "beadstrand.tide-tassel-s2": {
+      "Name": "Fio de Contas de Conchas Tide & Tassel S2",
+      "Description": "Um fio curvo de pequenas conchas e contas branco-peroladas, com detalhes em azul-marinho suave e coral. Uma pequena franja coral dá ao conjunto um charme costeiro e delicado.",
+      "StyleName": "Conchas, contas peroladas e franja coral",
+      "KnowledgeSummary": "Um fio curvo feito à mão com pequenas conchas e contas branco-peroladas, realçado por azul-marinho suave e coral. A pequena franja coral dá ao conjunto um charme costeiro delicado.",
+      "KnowledgeTitle": "Fio de Contas de Conchas",
+      "Keywords": [
+        "Tide & Tassel",
+        "S2",
+        "shell bead strand",
+        "shell strand",
+        "bead strand",
+        "fio de contas de conchas",
+        "conchas",
+        "colar de conchas"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "barbell.ironfield-b2": {
+      "Name": "Barra de Treino Ironfield B2",
+      "Description": "Uma barra de treino compacta para casa, com haste de aço escuro, dois pares de anilhas de ferro e presilhas de latão. Equilibrada para treino de força e fácil de guardar.",
+      "StyleName": "Haste de aço escuro, anilhas de ferro e presilhas de latão",
+      "KnowledgeSummary": "Uma barra de treino compacta com haste de aço escuro e dois pares de anilhas de ferro. As presilhas de latão e a pegada equilibrada tornam a peça prática para treino de força em casa.",
+      "KnowledgeTitle": "Barra de Treino",
+      "Keywords": [
+        "Ironfield",
+        "B2",
+        "training barbell",
+        "barbell",
+        "weights",
+        "barra de treino",
+        "barra",
+        "anilhas"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} uma {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "guitar.juniper-string-g1": {
+      "Name": "Violão Acústico Juniper & String G1",
+      "Description": "Um violão acústico em madeira âmbar-mel, com braço escuro, seis cordas, escudo verde-azulado e roseta em estrela. Feito para prática tranquila e noites animadas.",
+      "StyleName": "Madeira âmbar-mel e escudo verde-azulado",
+      "KnowledgeSummary": "Um violão acústico em madeira âmbar-mel, com braço escuro, seis cordas e escudo protetor verde-azulado. O som quente combina com prática tranquila, canções de viagem e encontros animados.",
+      "KnowledgeTitle": "Violão Acústico",
+      "Keywords": [
+        "Juniper & String",
+        "G1",
+        "acoustic guitar",
+        "six-string guitar",
+        "guitar",
+        "violão acústico",
+        "violão",
+        "guitarra acústica"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "model.nightshift-m2": {
+      "Name": "Modelo de Moto Nightshift M2",
+      "Description": "Uma miniatura de moto cruiser em uma base escura. Carroceria azul-marinho e preta, escapamento cromado e um detalhe violeta no assento. Uma peça de coleção.",
+      "StyleName": "Azul-marinho e preto com detalhes cromados",
+      "KnowledgeSummary": "Uma miniatura de moto cruiser presa a uma pequena base de exposição. A carroceria azul-marinho e preta, os detalhes cromados e o toque violeta no assento dão a ela o visual de um modelo de coleção.",
+      "KnowledgeTitle": "Modelo de Moto",
+      "Keywords": [
+        "Nightshift",
+        "M2",
+        "motorcycle model",
+        "miniature motorcycle",
+        "scale model",
+        "modelo de moto",
+        "miniatura de moto",
+        "moto de coleção"
+      ],
+      "MemoryTemplate": "{player} deu a {npc} um {product}, {style}. Custou {price}g e chegou em {date}. Bilhete do presente: {note}",
+      "PreviousKnowledgeSummaries": []
     }
   }
 }

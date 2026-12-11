@@ -50,6 +50,15 @@ internal sealed class WorldKnowledgeModule
             this.Preview);
     }
 
+    public IWorldKnowledgeEntryCatalog CreateTravelBridge()
+    {
+        return new WorldKnowledgeCommerceBridge(
+            () => this.saveLoaded,
+            this.GetEntries,
+            this.ReplaceAndSaveEntries,
+            this.Preview);
+    }
+
     public void Initialize()
     {
         if (this.initialized)
@@ -76,6 +85,26 @@ internal sealed class WorldKnowledgeModule
         return this.library.Save();
     }
 
+    public IReadOnlyList<WorldKnowledgeCategoryDefinition> GetCategories()
+    {
+        return this.library.SnapshotCategories();
+    }
+
+    public WorldKnowledgeCategoryMutationResult CreateCategory(string name)
+    {
+        return this.library.CreateCategory(name);
+    }
+
+    public WorldKnowledgeCategoryMutationResult RenameCategory(string categoryId, string name)
+    {
+        return this.library.RenameCategory(categoryId, name);
+    }
+
+    public WorldKnowledgeCategoryMutationResult DeleteCategory(string categoryId)
+    {
+        return this.library.DeleteCategory(categoryId);
+    }
+
     public WorldKnowledgePresetLoadResult GetPresetChoices()
     {
         return WorldKnowledgePresetLoader.Load(
@@ -92,11 +121,17 @@ internal sealed class WorldKnowledgeModule
             return new WorldKnowledgePresetImportOutcome { SaveSucceeded = false, Locale = locale };
 
         IReadOnlyList<WorldKnowledgeEntry> beforeImport = this.library.SnapshotEntries();
+        IReadOnlyList<WorldKnowledgeCategoryDefinition> beforeCategories = this.library.SnapshotCategories();
         WorldKnowledgePresetImportResult imported =
             this.library.ImportPresets(new[] { choice.Pack }, locale);
-        bool saved = imported.Added == 0 || this.library.Save();
+        bool saved = (imported.Added == 0
+            && this.library.SnapshotCategories().Count == beforeCategories.Count)
+            || this.library.Save();
         if (!saved)
+        {
             this.library.ReplaceEntries(beforeImport);
+            this.library.ReplaceCategories(beforeCategories);
+        }
         return new WorldKnowledgePresetImportOutcome
         {
             Added = imported.Added,
@@ -157,7 +192,7 @@ internal sealed class WorldKnowledgeModule
             string fileName = WorldKnowledgePresetExporter.CreateFileName(playerName, DateTime.Now);
             string displayName = $"{playerName} - {DateTime.Now:yyyy-MM-dd HH:mm}";
             WorldKnowledgePresetPack pack =
-                WorldKnowledgePresetExporter.CreatePack(displayName, entries);
+                WorldKnowledgePresetExporter.CreatePack(displayName, entries, this.library.SnapshotCategories());
             this.helper.Data.WriteJsonFile(relativeDirectory + "/" + fileName, pack);
 
             return new WorldKnowledgeExportOutcome

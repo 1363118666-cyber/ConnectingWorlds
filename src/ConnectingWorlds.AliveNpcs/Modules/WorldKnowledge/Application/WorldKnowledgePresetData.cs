@@ -9,6 +9,7 @@ public sealed class WorldKnowledgePresetPack
     public string Id { get; set; } = "";
     public int Version { get; set; }
     public string Name { get; set; } = "";
+    public List<WorldKnowledgeCategoryDefinition> Categories { get; set; } = new();
     public List<WorldKnowledgeEntry> Entries { get; set; } = new();
 }
 

@@ -2,7 +2,9 @@
   "SchemaVersion": 1,
   "Circles": [
     { "Id": "sisters", "Enabled": true, "NpcNames": ["Emily", "Haley"] },
-    { "Id": "close_friends", "Enabled": true, "NpcNames": ["Caroline", "Jodi"] },
-    { "Id": "solo", "Enabled": true, "NpcNames": ["Abigail"] }
+    { "Id": "close_friends", "Enabled": true, "NpcNames": ["Caroline", "Jodi", "Robin"] },
+    { "Id": "teacher_students", "Enabled": true, "NpcNames": ["Penny", "Vincent", "Jas"] },
+    { "Id": "band", "Enabled": true, "NpcNames": ["Sam", "Sebastian", "Abigail"] },
+    { "Id": "family", "Enabled": true, "NpcNames": ["Evelyn", "George", "Alex"] }
   ]
 }

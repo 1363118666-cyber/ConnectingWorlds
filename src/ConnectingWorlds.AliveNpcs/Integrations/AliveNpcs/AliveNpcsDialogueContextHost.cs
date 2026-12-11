@@ -1,13 +1,16 @@
 using System;
 using AliveNpcs.Api;
 using ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
+using ConnectingWorlds.AliveNpcs.Modules.WorldTravel;
 using StardewModdingAPI;
 using HostApi = global::AliveNpcs.Api.IAliveNpcsDialogueContextApi;
 
 namespace ConnectingWorlds.AliveNpcs.Integrations.AliveNpcs;
 
-/// <summary>Adapts AliveNpcs' optional conditional dialogue-context API to World Knowledge.</summary>
-internal sealed class AliveNpcsDialogueContextHost : IDialogueContextRegistrar
+/// <summary>Adapts AliveNpcs' agreed conditional-dialogue context API.</summary>
+internal sealed class AliveNpcsDialogueContextHost :
+    IDialogueContextRegistrar,
+    ITravelDialogueContextRegistrar
 {
     private readonly IMonitor monitor;
     private readonly string ownerModId;
@@ -33,11 +36,12 @@ internal sealed class AliveNpcsDialogueContextHost : IDialogueContextRegistrar
     {
         try
         {
-            HostApi? api = helper.ModRegistry.GetApi<HostApi>(aliveNpcsId);
+            object? rawApi = helper.ModRegistry.GetApi(aliveNpcsId);
+            HostApi? api = rawApi as HostApi;
             monitor.Log(
                 api != null
                     ? "AliveNpcs dialogue-context provider API detected."
-                    : "AliveNpcs dialogue-context provider API is unavailable; World Knowledge will stay editable but will not inject.",
+                    : "AliveNpcs dialogue-context provider API is unavailable; conditional dialogue context will not be injected.",
                 api != null ? LogLevel.Info : LogLevel.Warn);
             return new AliveNpcsDialogueContextHost(monitor, ownerModId, api);
         }
@@ -52,6 +56,36 @@ internal sealed class AliveNpcsDialogueContextHost : IDialogueContextRegistrar
         string providerId,
         Func<WorldKnowledgeDialogueContext, string?> provider)
     {
+        return this.RegisterCore(
+            providerId,
+            context => provider(new WorldKnowledgeDialogueContext
+            {
+                NpcName = context.NpcName,
+                NpcLine = context.NpcLine,
+                PlayerMessage = context.PlayerMessage,
+                ContextType = context.ContextType
+            }));
+    }
+
+    IDisposable? ITravelDialogueContextRegistrar.Register(
+        string providerId,
+        Func<TravelDialogueContext, string?> provider)
+    {
+        return this.RegisterCore(
+            providerId,
+            context => provider(new TravelDialogueContext
+            {
+                NpcName = context.NpcName,
+                NpcLine = context.NpcLine,
+                PlayerMessage = context.PlayerMessage,
+                ContextType = context.ContextType
+            }));
+    }
+
+    private IDisposable? RegisterCore(
+        string providerId,
+        Func<DialoguePromptContext, string?> provider)
+    {
         if (this.api == null)
             return null;
 
@@ -60,17 +94,11 @@ internal sealed class AliveNpcsDialogueContextHost : IDialogueContextRegistrar
             return this.api.RegisterDialogueContextProvider(
                 this.ownerModId,
                 providerId,
-                context => provider(new WorldKnowledgeDialogueContext
-                {
-                    NpcName = context.NpcName,
-                    NpcLine = context.NpcLine,
-                    PlayerMessage = context.PlayerMessage,
-                    ContextType = context.ContextType
-                }));
+                provider);
         }
         catch (Exception ex)
         {
-            this.monitor.Log($"Could not register World Knowledge dialogue context: {ex.Message}", LogLevel.Warn);
+            this.monitor.Log($"Could not register conditional dialogue context: {ex.Message}", LogLevel.Warn);
             return null;
         }
     }

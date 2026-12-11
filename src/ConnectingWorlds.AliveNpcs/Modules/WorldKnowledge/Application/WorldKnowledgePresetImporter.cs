@@ -16,6 +16,8 @@ public static class WorldKnowledgePresetImporter
             return new WorldKnowledgePresetImportResult();
 
         data.Normalize();
+        Dictionary<string, string> categoryMap =
+            WorldKnowledgeCategoryService.MergeImportedCategories(data, pack.Categories);
         var existingIds = new HashSet<string>(
             data.Entries.Select(entry => entry.Id),
             StringComparer.OrdinalIgnoreCase);
@@ -36,6 +38,12 @@ public static class WorldKnowledgePresetImporter
             }
 
             WorldKnowledgeEntry entry = candidate.Clone();
+            string importedCategoryId = (entry.CategoryId ?? "").Trim();
+            if (importedCategoryId.Length > 0 && categoryMap.TryGetValue(importedCategoryId, out string? mappedCategoryId))
+                entry.CategoryId = mappedCategoryId;
+            else if (importedCategoryId.Length > 0 && !WorldKnowledgeCategoryService.IsKnownCategoryId(data, importedCategoryId))
+                entry.CategoryId = WorldKnowledgeCategoryIds.Other;
+
             entry.SourcePresetId = presetId;
             entry.SourcePresetVersion = Math.Max(0, pack.Version);
             entry.SourceLocale = sourceLocale;

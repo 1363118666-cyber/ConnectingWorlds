@@ -6,7 +6,7 @@ using ConnectingWorlds.AliveNpcs.Shared.WorldKnowledge;
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
 
 /// <summary>Maps the shared knowledge bridge onto the World Knowledge save library.</summary>
-internal sealed class WorldKnowledgeCommerceBridge : IWorldKnowledgeEntryBridge
+internal sealed class WorldKnowledgeCommerceBridge : IWorldKnowledgeEntryBridge, IWorldKnowledgeEntryCatalog
 {
     private readonly Func<bool> isAvailable;
     private readonly Func<IReadOnlyList<WorldKnowledgeEntry>> snapshot;
@@ -37,6 +37,24 @@ internal sealed class WorldKnowledgeCommerceBridge : IWorldKnowledgeEntryBridge
             {
                 return false;
             }
+        }
+    }
+
+    public IReadOnlyList<WorldKnowledgeBridgeEntry> GetEntries()
+    {
+        if (!this.IsAvailable)
+            return Array.Empty<WorldKnowledgeBridgeEntry>();
+
+        try
+        {
+            return this.snapshot()
+                .Where(entry => entry.Enabled)
+                .Select(ToBridge)
+                .ToArray();
+        }
+        catch
+        {
+            return Array.Empty<WorldKnowledgeBridgeEntry>();
         }
     }
 
@@ -133,6 +151,7 @@ internal sealed class WorldKnowledgeCommerceBridge : IWorldKnowledgeEntryBridge
         return new WorldKnowledgeEntry
         {
             Id = entry.Id,
+            CategoryId = entry.CategoryId,
             Title = entry.Title,
             Content = entry.Content,
             Keywords = entry.Keywords.ToList(),
@@ -154,6 +173,7 @@ internal sealed class WorldKnowledgeCommerceBridge : IWorldKnowledgeEntryBridge
         return new WorldKnowledgeBridgeEntry
         {
             Id = entry.Id,
+            CategoryId = entry.CategoryId,
             Title = entry.Title,
             Content = entry.Content,
             Keywords = entry.Keywords.ToList(),

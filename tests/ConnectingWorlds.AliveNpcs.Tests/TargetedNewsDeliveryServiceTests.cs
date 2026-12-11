@@ -80,6 +80,22 @@ public sealed class TargetedNewsDeliveryServiceTests
         Assert.All(sink.Calls, call => Assert.Equal(30, call.RetentionDays));
     }
 
+    [Theory]
+    [InlineData(1, 30)]
+    [InlineData(2, 40)]
+    [InlineData(3, 50)]
+    [InlineData(4, 60)]
+    [InlineData(5, 70)]
+    public void Deliver_UsesImportancePriorityMapping(int importance, int expectedPriority)
+    {
+        var sink = new RecordingSink();
+        var service = new TargetedNewsDeliveryService(sink, TestLongContent.Load("default"));
+
+        service.Deliver(Episode(importance), DisplayName);
+
+        Assert.All(sink.Calls, call => Assert.Equal(expectedPriority, call.Priority));
+    }
+
     [Fact]
     public void Deliver_KeepsTextWithinHostLimit()
     {
@@ -184,9 +200,9 @@ public sealed class TargetedNewsDeliveryServiceTests
         public bool IsAvailable => this.Available;
 
         public bool TryInjectTargetedMemory(
-            string npcName, string memoryId, string text, string sourceType, int retentionDays)
+            string npcName, string memoryId, string text, string sourceType, int retentionDays, int priority = 50)
         {
-            this.Calls.Add(new Call(npcName, memoryId, text, sourceType, retentionDays));
+            this.Calls.Add(new Call(npcName, memoryId, text, sourceType, retentionDays, priority));
             return this.Accept;
         }
     }
@@ -196,7 +212,8 @@ public sealed class TargetedNewsDeliveryServiceTests
         string MemoryId,
         string Text,
         string SourceType,
-        int RetentionDays);
+        int RetentionDays,
+        int Priority);
 
     [Fact]
     public void DeliverPending_RecoversOnlyPendingEpisodes()

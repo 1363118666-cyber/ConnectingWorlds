@@ -15,6 +15,7 @@ internal enum WorldKnowledgeDraftError
 internal sealed class WorldKnowledgeEditorDraft
 {
     public string Id { get; set; } = "";
+    public string CategoryId { get; set; } = "";
     public string Title { get; set; } = "";
     public string Content { get; set; } = "";
     public string KeywordsText { get; set; } = "";
@@ -32,6 +33,7 @@ internal sealed class WorldKnowledgeEditorDraft
         return new WorldKnowledgeEditorDraft
         {
             Id = entry.Id,
+            CategoryId = entry.CategoryId,
             Title = entry.Title,
             Content = entry.Content,
             KeywordsText = string.Join(", ", entry.Keywords),
@@ -68,6 +70,7 @@ internal sealed class WorldKnowledgeEditorDraft
             Id = string.IsNullOrWhiteSpace(this.Id)
                 ? Guid.NewGuid().ToString("N")
                 : this.Id.Trim(),
+            CategoryId = this.CategoryId,
             Title = this.Title ?? "",
             Content = this.Content ?? "",
             Keywords = ParseList(this.KeywordsText).ToList(),

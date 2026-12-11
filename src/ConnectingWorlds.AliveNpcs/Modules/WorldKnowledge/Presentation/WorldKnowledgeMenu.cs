@@ -18,11 +18,15 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         List,
         Edit,
         Import,
-        RenameFile
+        RenameFile,
+        CategoryManager,
+        CategoryName
     }
 
     private const int RowHeight = 52;
     private const int ListRowsTop = 66;
+    private const string ManageCategoryAction = "__manage-category";
+    private const string CreateCategoryAction = "__create-category";
 
     private readonly ITranslationHelper translation;
     private readonly WorldKnowledgeModule module;
@@ -30,7 +34,12 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
 
     private List<WorldKnowledgeEntry> entries = new();
     private List<WorldKnowledgeEntry> filteredEntries = new();
-    private WorldKnowledgeCategory categoryFilter = WorldKnowledgeCategory.All;
+    private string categoryFilterId = WorldKnowledgeCategoryIds.All;
+    private List<WorldKnowledgeCategoryDefinition> customCategories = new();
+    private bool listCategoryMenuOpen;
+    private bool editorCategoryMenuOpen;
+    private int listCategoryScrollOffset;
+    private int editorCategoryScrollOffset;
     private List<WorldKnowledgePresetChoice> presetChoices = new();
     private int selectedPresetIndex = -1;
     private int presetScrollOffset;
@@ -41,6 +50,12 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private int scrollOffset;
     private readonly WorldKnowledgeDeleteConfirmation deleteConfirmation = new();
     private readonly WorldKnowledgeDeleteConfirmation fileDeleteConfirmation = new();
+    private readonly WorldKnowledgeDeleteConfirmation categoryDeleteConfirmation = new();
+    private Mode categoryReturnMode = Mode.List;
+    private string editingCategoryId = "";
+    private string categoryName = "";
+    private int categoryManagerScrollOffset;
+    private WorldKnowledgeTextInput? categoryNameInput;
     private WorldKnowledgePresetChoice? renameChoice;
     private string renameName = "";
     private string previewNpc = "";
@@ -54,10 +69,13 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private Rectangle listSurface;
     private Rectangle detailSurface;
     private Rectangle closeButton;
-    private Rectangle filterAllButton;
-    private Rectangle filterLocationButton;
-    private Rectangle filterCommerceButton;
-    private Rectangle filterOtherButton;
+    private Rectangle filterCategoryButton;
+    private Rectangle editorCategoryButton;
+    private Rectangle categoryManagerCreateButton;
+    private Rectangle categoryManagerBackButton;
+    private Rectangle categoryNameField;
+    private Rectangle categoryNameSaveButton;
+    private Rectangle categoryNameCancelButton;
     private Rectangle newButton;
     private Rectangle editButton;
     private Rectangle deleteButton;
@@ -103,17 +121,36 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             this.DrawImportPage(b);
         else if (this.mode == Mode.RenameFile)
             this.DrawRenameFilePage(b);
+        else if (this.mode == Mode.CategoryManager)
+            this.DrawCategoryManagerPage(b);
+        else if (this.mode == Mode.CategoryName)
+            this.DrawCategoryNamePage(b);
         else
             this.DrawListPage(b);
 
         foreach (WorldKnowledgeTextInput input in this.inputs)
             input.Draw(b);
 
+        if (this.mode == Mode.List && this.listCategoryMenuOpen)
+            this.DrawCategoryDropdown(b, atLeft: false);
+        else if (this.mode == Mode.Edit && this.editorCategoryMenuOpen)
+            this.DrawCategoryDropdown(b, atLeft: true);
+
         this.DrawButton(b, this.closeButton, this.T("world-knowledge.close"));
         if (this.mode == Mode.Edit)
         {
             this.DrawButton(b, this.saveButton, this.T("world-knowledge.save"));
             this.DrawButton(b, this.cancelButton, this.T("world-knowledge.cancel"));
+        }
+        else if (this.mode == Mode.CategoryName)
+        {
+            this.categoryNameInput = new WorldKnowledgeTextInput(
+                this.T("world-knowledge.category.name"),
+                this.categoryNameField,
+                this.categoryName,
+                value => this.categoryName = value,
+                WorldKnowledgeCategoryService.MaxNameChars);
+            this.inputs.Add(this.categoryNameInput);
         }
         else if (this.mode == Mode.List)
         {
@@ -129,13 +166,42 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         base.draw(b);
         this.drawMouse(b);
     }
-
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
         if (this.closeButton.Contains(x, y))
         {
             this.Close();
             return;
+        }
+
+        if (this.mode == Mode.List && this.filterCategoryButton.Contains(x, y))
+        {
+            this.listCategoryMenuOpen = !this.listCategoryMenuOpen;
+            this.editorCategoryMenuOpen = false;
+            this.Sound();
+            return;
+        }
+
+        if (this.mode == Mode.Edit && this.editorCategoryButton.Contains(x, y))
+        {
+            this.editorCategoryMenuOpen = !this.editorCategoryMenuOpen;
+            this.listCategoryMenuOpen = false;
+            this.Sound();
+            return;
+        }
+
+        if (this.mode == Mode.List && this.listCategoryMenuOpen)
+        {
+            if (this.HandleCategoryDropdownClick(x, y, atLeft: false))
+                return;
+            this.listCategoryMenuOpen = false;
+        }
+
+        if (this.mode == Mode.Edit && this.editorCategoryMenuOpen)
+        {
+            if (this.HandleCategoryDropdownClick(x, y, atLeft: true))
+                return;
+            this.editorCategoryMenuOpen = false;
         }
 
         foreach (WorldKnowledgeTextInput input in this.inputs)
@@ -154,12 +220,15 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             this.HandleImportClick(x, y);
         else if (this.mode == Mode.RenameFile)
             this.HandleRenameClick(x, y);
+        else if (this.mode == Mode.CategoryManager)
+            this.HandleCategoryManagerClick(x, y);
+        else if (this.mode == Mode.CategoryName)
+            this.HandleCategoryNameClick(x, y);
         else
             this.HandleListClick(x, y);
 
         base.receiveLeftClick(x, y, playSound);
     }
-
     public override void receiveKeyPress(Keys key)
     {
         if (key == Keys.Escape)
@@ -170,12 +239,23 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
                 return;
             }
 
+            if (this.listCategoryMenuOpen || this.editorCategoryMenuOpen)
+            {
+                this.listCategoryMenuOpen = false;
+                this.editorCategoryMenuOpen = false;
+                return;
+            }
+
             if (this.mode == Mode.Edit)
                 this.CancelEdit();
             else if (this.mode == Mode.Import)
                 this.CancelImport();
             else if (this.mode == Mode.RenameFile)
                 this.CancelRename();
+            else if (this.mode == Mode.CategoryManager)
+                this.CloseCategoryManager();
+            else if (this.mode == Mode.CategoryName)
+                this.CancelCategoryName();
             else
                 this.Close();
             return;
@@ -187,25 +267,45 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
                 this.SaveEdit();
             else if (this.mode == Mode.RenameFile)
                 this.SaveRename();
+            else if (this.mode == Mode.CategoryName)
+                this.SaveCategoryName();
             return;
         }
 
         base.receiveKeyPress(key);
     }
-
     public override void receiveScrollWheelAction(int direction)
     {
+        int delta = -Math.Sign(direction);
+        if (this.mode == Mode.List && this.listCategoryMenuOpen)
+        {
+            this.ScrollCategoryDropdown(false, delta * 2);
+            return;
+        }
+
+        if (this.mode == Mode.Edit && this.editorCategoryMenuOpen)
+        {
+            this.ScrollCategoryDropdown(true, delta * 2);
+            return;
+        }
+
         if (this.mode == Mode.List)
         {
             int visible = this.VisibleRowCount();
             int max = Math.Max(0, this.filteredEntries.Count - visible);
-            this.scrollOffset = Math.Clamp(this.scrollOffset - Math.Sign(direction) * 3, 0, max);
+            this.scrollOffset = Math.Clamp(this.scrollOffset + delta * 3, 0, max);
         }
         else if (this.mode == Mode.Import)
         {
             int visible = this.VisiblePresetRowCount();
             int max = Math.Max(0, this.presetChoices.Count - visible);
-            this.presetScrollOffset = Math.Clamp(this.presetScrollOffset - Math.Sign(direction) * 2, 0, max);
+            this.presetScrollOffset = Math.Clamp(this.presetScrollOffset + delta * 2, 0, max);
+        }
+        else if (this.mode == Mode.CategoryManager)
+        {
+            int visible = this.VisibleCategoryManagerRowCount();
+            int max = Math.Max(0, this.ManagedCategories().Count - visible);
+            this.categoryManagerScrollOffset = Math.Clamp(this.categoryManagerScrollOffset + delta * 2, 0, max);
         }
         else
         {
@@ -219,7 +319,6 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
 
         base.receiveScrollWheelAction(direction);
     }
-
     public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
     {
         this.CommitInputs();
@@ -231,12 +330,36 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void ReloadEntries(string? selectId = null)
     {
         this.entries = this.module.GetEntries().ToList();
+        this.ReloadCategories();
         this.RefreshFilteredEntries(selectId);
+    }
+
+    private void ReloadCategories()
+    {
+        this.customCategories = this.module.GetCategories()
+            .OrderBy(category => category.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (this.categoryFilterId.Length > 0
+            && !WorldKnowledgeCategoryService.IsKnownCategoryId(this.BuildCategoryData(), this.categoryFilterId))
+        {
+            this.categoryFilterId = WorldKnowledgeCategoryIds.All;
+        }
+    }
+
+    private WorldKnowledgeSaveData BuildCategoryData()
+    {
+        return new WorldKnowledgeSaveData
+        {
+            CustomCategories = this.customCategories.Select(category => category.Clone()).ToList()
+        };
     }
 
     private void RefreshFilteredEntries(string? selectId = null)
     {
-        this.filteredEntries = WorldKnowledgeSourceClassifier.Filter(this.entries, this.categoryFilter);
+        this.filteredEntries = WorldKnowledgeCategoryService.Filter(
+            this.BuildCategoryData(),
+            this.entries,
+            this.categoryFilterId);
         int index = selectId == null
             ? this.selectedIndex
             : this.filteredEntries.FindIndex(entry => string.Equals(entry.Id, selectId, StringComparison.OrdinalIgnoreCase));
@@ -246,18 +369,19 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.ClampScroll();
     }
 
-    private void SetCategoryFilter(WorldKnowledgeCategory category)
+    private void SetCategoryFilter(string categoryId)
     {
-        if (this.categoryFilter == category)
+        string normalized = (categoryId ?? "").Trim();
+        if (string.Equals(this.categoryFilterId, normalized, StringComparison.OrdinalIgnoreCase))
             return;
 
-        this.categoryFilter = category;
+        this.categoryFilterId = normalized;
         this.scrollOffset = 0;
         this.deleteConfirmation.Reset();
+        this.listCategoryMenuOpen = false;
         this.RefreshFilteredEntries();
         this.Sound();
     }
-
     private void RebuildLayout()
     {
         int width = Math.Min(1120, Math.Max(760, Game1.uiViewport.Width - 80));
@@ -272,12 +396,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.detailSurface = new Rectangle(this.listSurface.Right + pad, contentTop, this.panel.Right - pad - (this.listSurface.Right + pad), contentHeight);
 
         this.closeButton = new Rectangle(this.panel.Right - 144, this.panel.Y + 18, 116, 40);
-        const int filterGap = 4;
-        int filterWidth = Math.Max(52, (this.listSurface.Width - 20 - filterGap * 3) / 4);
-        this.filterAllButton = new Rectangle(this.listSurface.X + 10, this.listSurface.Y + 32, filterWidth, 26);
-        this.filterLocationButton = new Rectangle(this.filterAllButton.Right + filterGap, this.filterAllButton.Y, filterWidth, 26);
-        this.filterCommerceButton = new Rectangle(this.filterLocationButton.Right + filterGap, this.filterAllButton.Y, filterWidth, 26);
-        this.filterOtherButton = new Rectangle(this.filterCommerceButton.Right + filterGap, this.filterAllButton.Y, filterWidth, 26);
+        this.filterCategoryButton = new Rectangle(this.listSurface.X + 10, this.listSurface.Y + 32, this.listSurface.Width - 20, 30);
         const int listButtonGap = 6;
         int listButtonWidth = Math.Max(46, (this.listSurface.Width - listButtonGap * 4) / 5);
         this.newButton = new Rectangle(this.listSurface.X, this.listSurface.Bottom + 8, listButtonWidth, 38);
@@ -297,6 +416,11 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.renameField = new Rectangle(this.presetSurface.X + 40, this.presetSurface.Y + 96, this.presetSurface.Width - 80, 64);
         this.renameCancelButton = new Rectangle(this.presetSurface.Right - 122, this.presetSurface.Bottom - 46, 112, 36);
         this.renameSaveButton = new Rectangle(this.renameCancelButton.X - 132, this.renameCancelButton.Y, 122, 36);
+        this.categoryManagerCreateButton = new Rectangle(this.presetSurface.X + 14, this.presetSurface.Bottom - 46, 150, 36);
+        this.categoryManagerBackButton = new Rectangle(this.presetSurface.Right - 122, this.presetSurface.Bottom - 46, 112, 36);
+        this.categoryNameField = new Rectangle(this.presetSurface.X + 40, this.presetSurface.Y + 96, this.presetSurface.Width - 80, 64);
+        this.categoryNameCancelButton = new Rectangle(this.presetSurface.Right - 122, this.presetSurface.Bottom - 46, 112, 36);
+        this.categoryNameSaveButton = new Rectangle(this.categoryNameCancelButton.X - 132, this.categoryNameCancelButton.Y, 122, 36);
 
         int fieldX = this.detailSurface.X + 16;
         int fieldWidth = this.detailSurface.Width - 32;
@@ -308,6 +432,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.priorityField = new Rectangle(fieldX, this.targetNpcField.Bottom + 8, 150, 56);
         this.matchToggle = new Rectangle(fieldX + 170, this.priorityField.Y + 8, 150, 40);
         this.enabledToggle = new Rectangle(fieldX + 334, this.priorityField.Y + 8, 130, 40);
+        this.editorCategoryButton = new Rectangle(this.detailSurface.Right - 210, this.detailSurface.Y + 4, 194, 30);
 
         this.previewNpcField = new Rectangle(fieldX, this.detailSurface.Bottom - 140, Math.Min(280, fieldWidth / 3), 62);
         this.previewTextField = new Rectangle(this.previewNpcField.Right + 12, this.previewNpcField.Y, this.detailSurface.Right - 16 - (this.previewNpcField.Right + 12), 62);
@@ -366,6 +491,16 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
                 value => this.renameName = value,
                 80));
         }
+        else if (this.mode == Mode.CategoryName)
+        {
+            this.categoryNameInput = new WorldKnowledgeTextInput(
+                this.T("world-knowledge.category.name"),
+                this.categoryNameField,
+                this.categoryName,
+                value => this.categoryName = value,
+                WorldKnowledgeCategoryService.MaxNameChars);
+            this.inputs.Add(this.categoryNameInput);
+        }
         else if (this.mode == Mode.List)
         {
             this.previewNpcInput = new WorldKnowledgeTextInput(
@@ -388,7 +523,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void DrawPanel(SpriteBatch b)
     {
         IClickableMenu.drawTextureBox(b, this.panel.X, this.panel.Y, this.panel.Width, this.panel.Height, Color.White);
-        if (this.mode == Mode.Import || this.mode == Mode.RenameFile)
+        if (this.mode == Mode.Import || this.mode == Mode.RenameFile || this.mode == Mode.CategoryManager || this.mode == Mode.CategoryName)
         {
             this.DrawSurface(b, this.presetSurface, new Color(255, 249, 226));
             return;
@@ -421,10 +556,12 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void DrawListPage(SpriteBatch b)
     {
         this.DrawText(b, this.T("world-knowledge.list.heading"), new Vector2(this.listSurface.X + 10, this.listSurface.Y + 10), new Color(46, 83, 92), 1f);
-        this.DrawFilterTab(b, this.filterAllButton, this.T("world-knowledge.filter.all"), this.categoryFilter == WorldKnowledgeCategory.All);
-        this.DrawFilterTab(b, this.filterLocationButton, this.T("world-knowledge.filter.location"), this.categoryFilter == WorldKnowledgeCategory.Location);
-        this.DrawFilterTab(b, this.filterCommerceButton, this.T("world-knowledge.filter.commerce"), this.categoryFilter == WorldKnowledgeCategory.Commerce);
-        this.DrawFilterTab(b, this.filterOtherButton, this.T("world-knowledge.filter.other"), this.categoryFilter == WorldKnowledgeCategory.Other);
+        this.DrawButton(
+            b,
+            this.filterCategoryButton,
+            this.translation.Get(
+                "world-knowledge.category.filter-label",
+                new { name = this.CategoryDisplayName(this.categoryFilterId) }).ToString() + " ▼");
 
         if (this.entries.Count == 0)
         {
@@ -451,9 +588,11 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
                 string title = string.IsNullOrWhiteSpace(entry.Title) ? entry.Content : entry.Title;
                 string keywordSummary = string.Join(", ", entry.Keywords.Take(3));
                 string sourceLabel = this.SourceLabel(entry);
-                string summary = keywordSummary.Length == 0
-                    ? sourceLabel
-                    : sourceLabel + " · " + (entry.Enabled ? keywordSummary : this.T("world-knowledge.disabled"));
+                string categoryLabel = this.CategoryDisplayName(this.ResolveCategoryId(entry));
+                string summary = categoryLabel + " · " + sourceLabel
+                    + (keywordSummary.Length == 0
+                        ? ""
+                        : " · " + (entry.Enabled ? keywordSummary : this.T("world-knowledge.disabled")));
                 this.DrawText(b, Fit(title, bounds.Width - 18), new Vector2(bounds.X + 8, bounds.Y + 5), entry.Enabled ? new Color(43, 73, 72) : new Color(126, 119, 104), 0.9f);
                 this.DrawText(b, Fit(summary, bounds.Width - 18), new Vector2(bounds.X + 8, bounds.Y + 27), new Color(106, 107, 91), 0.72f);
             }
@@ -467,7 +606,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         else
         {
             this.DrawText(b, string.IsNullOrWhiteSpace(selected.Title) ? this.T("world-knowledge.untitled") : selected.Title, new Vector2(this.detailSurface.X + 16, this.detailSurface.Y + 12), new Color(46, 83, 92), 1.08f);
-            string meta = $"{this.SourceLabel(selected)} · {(selected.Enabled ? this.T("world-knowledge.on") : this.T("world-knowledge.off"))} · {(selected.MatchMode == WorldKnowledgeMatchMode.All ? this.T("world-knowledge.match.all") : this.T("world-knowledge.match.any"))} · {this.T("world-knowledge.field.priority")}: {selected.Priority}";
+            string meta = $"{this.CategoryDisplayName(this.ResolveCategoryId(selected))} · {this.SourceLabel(selected)} · {(selected.Enabled ? this.T("world-knowledge.on") : this.T("world-knowledge.off"))} · {(selected.MatchMode == WorldKnowledgeMatchMode.All ? this.T("world-knowledge.match.all") : this.T("world-knowledge.match.any"))} · {this.T("world-knowledge.field.priority")}: {selected.Priority}";
             this.DrawText(b, meta, new Vector2(this.detailSurface.X + 16, this.detailSurface.Y + 38), new Color(111, 100, 76), 0.78f);
             int y = this.DrawWrapped(b, selected.Content, this.detailSurface.X + 16, this.detailSurface.Y + 64, this.detailSurface.Width - 32, new Color(48, 66, 74), 4);
             y += 6;
@@ -489,6 +628,12 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void DrawEditor(SpriteBatch b)
     {
         this.DrawText(b, this.T("world-knowledge.edit.heading"), new Vector2(this.detailSurface.X + 16, this.detailSurface.Y + 10), new Color(46, 83, 92), 1.05f);
+        this.DrawButton(
+            b,
+            this.editorCategoryButton,
+            this.translation.Get(
+                "world-knowledge.category.editor-label",
+                new { name = this.CategoryDisplayName(this.draft?.CategoryId ?? WorldKnowledgeCategoryIds.Other) }).ToString() + " ▼");
         this.DrawButton(b, this.matchToggle, this.draft?.MatchMode == WorldKnowledgeMatchMode.All
             ? this.T("world-knowledge.match.all")
             : this.T("world-knowledge.match.any"));
@@ -499,30 +644,6 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
 
     private void HandleListClick(int x, int y)
     {
-        if (this.filterAllButton.Contains(x, y))
-        {
-            this.SetCategoryFilter(WorldKnowledgeCategory.All);
-            return;
-        }
-
-        if (this.filterLocationButton.Contains(x, y))
-        {
-            this.SetCategoryFilter(WorldKnowledgeCategory.Location);
-            return;
-        }
-
-        if (this.filterCommerceButton.Contains(x, y))
-        {
-            this.SetCategoryFilter(WorldKnowledgeCategory.Commerce);
-            return;
-        }
-
-        if (this.filterOtherButton.Contains(x, y))
-        {
-            this.SetCategoryFilter(WorldKnowledgeCategory.Other);
-            return;
-        }
-
         if (this.newButton.Contains(x, y))
         {
             this.deleteConfirmation.Reset();
@@ -561,7 +682,9 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
                 return;
             }
 
-            List<WorldKnowledgeEntry> updated = this.entries.Where(entry => !string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase)).ToList();
+            List<WorldKnowledgeEntry> updated = this.entries
+                .Where(entry => !string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase))
+                .ToList();
             if (this.module.ReplaceAndSaveEntries(updated))
             {
                 this.status = this.T("world-knowledge.saved");
@@ -626,6 +749,438 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         }
     }
 
+    private List<(string Id, string Name, bool IsAction)> CategoryOptions(bool forEditor)
+    {
+        var options = new List<(string Id, string Name, bool IsAction)>
+        {
+            (WorldKnowledgeCategoryIds.All, this.T("world-knowledge.filter.all"), false),
+            (WorldKnowledgeCategoryIds.Location, this.T("world-knowledge.filter.location"), false),
+            (WorldKnowledgeCategoryIds.Commerce, this.T("world-knowledge.filter.commerce"), false),
+            (WorldKnowledgeCategoryIds.Other, this.T("world-knowledge.filter.other"), false)
+        };
+        options.AddRange(this.customCategories.Select(category => (category.Id, category.Name, false)));
+        options.Add(forEditor
+            ? (CreateCategoryAction, this.T("world-knowledge.category.new"), true)
+            : (ManageCategoryAction, this.T("world-knowledge.category.manage"), true));
+        return options;
+    }
+
+    private string CategoryDisplayName(string? categoryId)
+    {
+        string id = (categoryId ?? "").Trim();
+        if (id.Length == 0)
+            return this.T("world-knowledge.filter.all");
+        if (string.Equals(id, WorldKnowledgeCategoryIds.Location, StringComparison.OrdinalIgnoreCase))
+            return this.T("world-knowledge.filter.location");
+        if (string.Equals(id, WorldKnowledgeCategoryIds.Commerce, StringComparison.OrdinalIgnoreCase))
+            return this.T("world-knowledge.filter.commerce");
+        if (string.Equals(id, WorldKnowledgeCategoryIds.Other, StringComparison.OrdinalIgnoreCase))
+            return this.T("world-knowledge.filter.other");
+
+        WorldKnowledgeCategoryDefinition? category = this.customCategories.FirstOrDefault(
+            item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase));
+        return category?.Name ?? this.T("world-knowledge.filter.other");
+    }
+
+    private string ResolveCategoryId(WorldKnowledgeEntry entry)
+    {
+        return WorldKnowledgeCategoryService.ResolveCategoryId(this.BuildCategoryData(), entry);
+    }
+
+    private int VisibleCategoryDropdownRows() => 7;
+
+    private Rectangle CategoryDropdownBounds(int optionCount, bool atLeft)
+    {
+        Rectangle button = atLeft ? this.editorCategoryButton : this.filterCategoryButton;
+        int visible = Math.Min(optionCount, this.VisibleCategoryDropdownRows());
+        int width = Math.Max(button.Width, 220);
+        int x = Math.Min(button.X, this.panel.Right - 28 - width);
+        int height = Math.Max(1, visible) * 32 + 6;
+        int y = button.Bottom + 2;
+        if (y + height > this.panel.Bottom - 54)
+            y = Math.Max(this.panel.Y + 54, this.panel.Bottom - 54 - height);
+        return new Rectangle(x, y, width, height);
+    }
+
+    private void DrawCategoryDropdown(SpriteBatch b, bool atLeft)
+    {
+        List<(string Id, string Name, bool IsAction)> options = this.CategoryOptions(atLeft);
+        int offset = atLeft ? this.editorCategoryScrollOffset : this.listCategoryScrollOffset;
+        offset = Math.Clamp(offset, 0, Math.Max(0, options.Count - this.VisibleCategoryDropdownRows()));
+        if (atLeft)
+            this.editorCategoryScrollOffset = offset;
+        else
+            this.listCategoryScrollOffset = offset;
+
+        Rectangle bounds = this.CategoryDropdownBounds(options.Count, atLeft);
+        b.Draw(Game1.staminaRect, new Rectangle(bounds.X + 3, bounds.Y + 4, bounds.Width, bounds.Height), Color.Black * 0.2f);
+        b.Draw(Game1.staminaRect, bounds, new Color(255, 249, 228));
+        int visible = Math.Min(this.VisibleCategoryDropdownRows(), Math.Max(0, options.Count - offset));
+        for (int row = 0; row < visible; row++)
+        {
+            int index = offset + row;
+            (string id, string name, bool isAction) = options[index];
+            Rectangle rowBounds = new Rectangle(bounds.X + 3, bounds.Y + 3 + row * 32, bounds.Width - 6, 30);
+            bool selected = !isAction && string.Equals(
+                id,
+                atLeft ? (this.draft?.CategoryId ?? WorldKnowledgeCategoryIds.Other) : this.categoryFilterId,
+                StringComparison.OrdinalIgnoreCase);
+            if (selected)
+                b.Draw(Game1.staminaRect, rowBounds, new Color(112, 193, 208) * 0.35f);
+            else if (rowBounds.Contains(Game1.getMouseX(), Game1.getMouseY()))
+                b.Draw(Game1.staminaRect, rowBounds, new Color(226, 169, 77) * 0.22f);
+            this.DrawText(
+                b,
+                Fit(name, rowBounds.Width - 16),
+                new Vector2(rowBounds.X + 8, rowBounds.Y + 5),
+                isAction ? new Color(150, 91, 41) : new Color(43, 73, 72),
+                0.82f);
+        }
+    }
+
+    private bool HandleCategoryDropdownClick(int x, int y, bool atLeft)
+    {
+        List<(string Id, string Name, bool IsAction)> options = this.CategoryOptions(atLeft);
+        Rectangle bounds = this.CategoryDropdownBounds(options.Count, atLeft);
+        if (!bounds.Contains(x, y))
+            return false;
+
+        int offset = atLeft ? this.editorCategoryScrollOffset : this.listCategoryScrollOffset;
+        int row = (y - (bounds.Y + 3)) / 32;
+        int index = offset + row;
+        if (row < 0 || index < 0 || index >= options.Count)
+            return true;
+
+        (string id, string name, bool isAction) = options[index];
+        if (isAction && string.Equals(id, ManageCategoryAction, StringComparison.Ordinal))
+        {
+            this.BeginCategoryManager();
+            return true;
+        }
+
+        if (isAction && string.Equals(id, CreateCategoryAction, StringComparison.Ordinal))
+        {
+            this.BeginCategoryName(atLeft ? Mode.Edit : Mode.List);
+            return true;
+        }
+
+        if (atLeft)
+        {
+            if (this.draft != null)
+                this.draft.CategoryId = id;
+            this.editorCategoryMenuOpen = false;
+        }
+        else
+        {
+            this.SetCategoryFilter(id);
+        }
+
+        this.Sound();
+        return true;
+    }
+
+    private void ScrollCategoryDropdown(bool atLeft, int delta)
+    {
+        List<(string Id, string Name, bool IsAction)> options = this.CategoryOptions(atLeft);
+        int max = Math.Max(0, options.Count - this.VisibleCategoryDropdownRows());
+        if (atLeft)
+            this.editorCategoryScrollOffset = Math.Clamp(this.editorCategoryScrollOffset + delta, 0, max);
+        else
+            this.listCategoryScrollOffset = Math.Clamp(this.listCategoryScrollOffset + delta, 0, max);
+    }
+
+    private List<(string Id, string Name, bool IsBuiltIn)> ManagedCategories()
+    {
+        var options = new List<(string Id, string Name, bool IsBuiltIn)>
+        {
+            (WorldKnowledgeCategoryIds.Location, this.T("world-knowledge.filter.location"), true),
+            (WorldKnowledgeCategoryIds.Commerce, this.T("world-knowledge.filter.commerce"), true),
+            (WorldKnowledgeCategoryIds.Other, this.T("world-knowledge.filter.other"), true)
+        };
+        options.AddRange(this.customCategories.Select(category => (category.Id, category.Name, false)));
+        return options;
+    }
+
+    private int VisibleCategoryManagerRowCount()
+    {
+        return Math.Max(1, (this.presetSurface.Height - 120) / 50);
+    }
+
+    private Rectangle CategoryManagerRowBounds(int row)
+    {
+        return new Rectangle(
+            this.presetSurface.X + 10,
+            this.presetSurface.Y + 48 + row * 50,
+            this.presetSurface.Width - 20,
+            44);
+    }
+
+    private void DrawCategoryManagerPage(SpriteBatch b)
+    {
+        this.DrawText(
+            b,
+            this.T("world-knowledge.category.manage-heading"),
+            new Vector2(this.presetSurface.X + 14, this.presetSurface.Y + 12),
+            new Color(46, 83, 92),
+            1.05f);
+        List<(string Id, string Name, bool IsBuiltIn)> categories = this.ManagedCategories();
+        int visible = this.VisibleCategoryManagerRowCount();
+        int offset = Math.Clamp(
+            this.categoryManagerScrollOffset,
+            0,
+            Math.Max(0, categories.Count - visible));
+        this.categoryManagerScrollOffset = offset;
+        if (categories.Count == 0)
+        {
+            this.DrawWrapped(
+                b,
+                this.T("world-knowledge.category.none"),
+                this.presetSurface.X + 16,
+                this.presetSurface.Y + 56,
+                this.presetSurface.Width - 32,
+                new Color(91, 99, 89),
+                3);
+        }
+        else
+        {
+            for (int row = 0; row < visible && offset + row < categories.Count; row++)
+            {
+                (string id, string name, bool isBuiltIn) = categories[offset + row];
+                Rectangle bounds = this.CategoryManagerRowBounds(row);
+                this.DrawText(
+                    b,
+                    Fit(name, isBuiltIn ? bounds.Width - 20 : bounds.Width - 176),
+                    new Vector2(bounds.X + 10, bounds.Y + 4),
+                    new Color(43, 73, 72),
+                    0.9f);
+                string detail = isBuiltIn
+                    ? this.T("world-knowledge.category.built-in")
+                    : this.translation.Get(
+                        "world-knowledge.category.entry-count",
+                        new { count = WorldKnowledgeCategoryService.Filter(this.BuildCategoryData(), this.entries, id).Count }).ToString();
+                this.DrawText(
+                    b,
+                    Fit(detail, isBuiltIn ? bounds.Width - 20 : bounds.Width - 176),
+                    new Vector2(bounds.X + 10, bounds.Y + 25),
+                    new Color(106, 107, 91),
+                    0.72f);
+                if (!isBuiltIn)
+                {
+                    this.DrawButton(b, PresetRenameBounds(bounds), this.T("world-knowledge.category.rename"));
+                    this.DrawButton(
+                        b,
+                        PresetDeleteBounds(bounds),
+                        this.categoryDeleteConfirmation.IsPendingFor(id)
+                            ? this.T("world-knowledge.category.confirm")
+                            : this.T("world-knowledge.category.delete"));
+                }
+            }
+        }
+
+        this.DrawButton(b, this.categoryManagerCreateButton, this.T("world-knowledge.category.new"));
+        this.DrawButton(b, this.categoryManagerBackButton, this.T("world-knowledge.back"));
+    }
+
+    private void HandleCategoryManagerClick(int x, int y)
+    {
+        if (this.categoryManagerCreateButton.Contains(x, y))
+        {
+            this.BeginCategoryName(Mode.CategoryManager);
+            return;
+        }
+
+        if (this.categoryManagerBackButton.Contains(x, y))
+        {
+            this.CloseCategoryManager();
+            return;
+        }
+
+        List<(string Id, string Name, bool IsBuiltIn)> categories = this.ManagedCategories();
+        int visible = this.VisibleCategoryManagerRowCount();
+        int row = (y - (this.presetSurface.Y + 48)) / 50;
+        if (x < this.presetSurface.X + 10
+            || x >= this.presetSurface.Right - 10
+            || y < this.presetSurface.Y + 48
+            || row < 0
+            || row >= visible)
+        {
+            return;
+        }
+
+        int index = this.categoryManagerScrollOffset + row;
+        if (index < 0 || index >= categories.Count)
+            return;
+
+        (string id, string name, bool isBuiltIn) = categories[index];
+        Rectangle bounds = this.CategoryManagerRowBounds(row);
+        if (!isBuiltIn && PresetRenameBounds(bounds).Contains(x, y))
+        {
+            this.BeginCategoryName(Mode.CategoryManager, id);
+            return;
+        }
+
+        if (!isBuiltIn && PresetDeleteBounds(bounds).Contains(x, y))
+        {
+            this.DeleteCategory(id);
+        }
+    }
+
+    private void DeleteCategory(string id)
+    {
+        if (!this.categoryDeleteConfirmation.Request(id))
+        {
+            this.status = this.T("world-knowledge.category.delete-confirm");
+            this.statusIsError = false;
+            return;
+        }
+
+        WorldKnowledgeCategoryMutationResult result = this.module.DeleteCategory(id);
+        this.categoryDeleteConfirmation.Reset();
+        if (!result.Success)
+        {
+            this.status = this.CategoryMutationErrorText(result.Status);
+            this.statusIsError = true;
+            return;
+        }
+
+        if (string.Equals(this.categoryFilterId, id, StringComparison.OrdinalIgnoreCase))
+            this.categoryFilterId = WorldKnowledgeCategoryIds.All;
+        this.ReloadEntries();
+        this.status = this.translation
+            .Get("world-knowledge.category.deleted", new { count = result.AffectedEntries })
+            .ToString();
+        this.statusIsError = false;
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private void BeginCategoryManager()
+    {
+        this.listCategoryMenuOpen = false;
+        this.editorCategoryMenuOpen = false;
+        this.categoryDeleteConfirmation.Reset();
+        this.categoryManagerScrollOffset = 0;
+        this.mode = Mode.CategoryManager;
+        this.status = "";
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private void CloseCategoryManager()
+    {
+        this.categoryDeleteConfirmation.Reset();
+        this.mode = Mode.List;
+        this.status = "";
+        this.ReloadEntries();
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private void BeginCategoryName(Mode returnMode, string? categoryId = null)
+    {
+        this.listCategoryMenuOpen = false;
+        this.editorCategoryMenuOpen = false;
+        this.categoryReturnMode = returnMode;
+        this.editingCategoryId = (categoryId ?? "").Trim();
+        this.categoryName = this.customCategories
+            .FirstOrDefault(category => string.Equals(category.Id, this.editingCategoryId, StringComparison.OrdinalIgnoreCase))
+            ?.Name ?? "";
+        this.mode = Mode.CategoryName;
+        this.status = "";
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.categoryNameInput?.Focus();
+        this.Sound();
+    }
+
+    private void CancelCategoryName()
+    {
+        this.CommitInputs();
+        this.mode = this.categoryReturnMode;
+        this.status = "";
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private void SaveCategoryName()
+    {
+        this.CommitInputs();
+        string name = (this.categoryName ?? "").Trim();
+        WorldKnowledgeCategoryMutationResult result = this.editingCategoryId.Length == 0
+            ? this.module.CreateCategory(name)
+            : this.module.RenameCategory(this.editingCategoryId, name);
+        if (!result.Success)
+        {
+            this.status = this.CategoryMutationErrorText(result.Status);
+            this.statusIsError = true;
+            return;
+        }
+
+        string resultId = result.Category?.Id ?? this.editingCategoryId;
+        bool created = this.editingCategoryId.Length == 0;
+        this.ReloadCategories();
+        if (created && this.categoryReturnMode == Mode.Edit && this.draft != null)
+            this.draft.CategoryId = resultId;
+        if (created && this.categoryReturnMode == Mode.List)
+            this.categoryFilterId = resultId;
+        this.mode = this.categoryReturnMode;
+        this.status = created
+            ? this.T("world-knowledge.category.created")
+            : this.T("world-knowledge.category.renamed");
+        this.statusIsError = false;
+        this.RefreshFilteredEntries();
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private void DrawCategoryNamePage(SpriteBatch b)
+    {
+        this.DrawText(
+            b,
+            this.editingCategoryId.Length == 0
+                ? this.T("world-knowledge.category.new-heading")
+                : this.T("world-knowledge.category.rename-heading"),
+            new Vector2(this.presetSurface.X + 14, this.presetSurface.Y + 12),
+            new Color(46, 83, 92),
+            1.05f);
+        this.DrawText(
+            b,
+            this.T("world-knowledge.category.name-hint"),
+            new Vector2(this.presetSurface.X + 16, this.presetSurface.Y + 48),
+            new Color(106, 107, 91),
+            0.8f);
+        this.DrawButton(b, this.categoryNameSaveButton, this.T("world-knowledge.category.save"));
+        this.DrawButton(b, this.categoryNameCancelButton, this.T("world-knowledge.cancel"));
+    }
+
+    private void HandleCategoryNameClick(int x, int y)
+    {
+        if (this.categoryNameSaveButton.Contains(x, y))
+        {
+            this.SaveCategoryName();
+            return;
+        }
+
+        if (this.categoryNameCancelButton.Contains(x, y))
+            this.CancelCategoryName();
+    }
+
+    private string CategoryMutationErrorText(WorldKnowledgeCategoryMutationStatus status)
+    {
+        return status switch
+        {
+            WorldKnowledgeCategoryMutationStatus.InvalidName => this.T("world-knowledge.category.name-invalid"),
+            WorldKnowledgeCategoryMutationStatus.DuplicateName => this.T("world-knowledge.category.name-duplicate"),
+            WorldKnowledgeCategoryMutationStatus.BuiltInReadOnly => this.T("world-knowledge.category.built-in-readonly"),
+            WorldKnowledgeCategoryMutationStatus.SaveFailed => this.T("world-knowledge.category.save-failed"),
+            _ => this.T("world-knowledge.category.operation-failed")
+        };
+    }
     private void BeginImport()
     {
         WorldKnowledgePresetLoadResult loaded = this.module.GetPresetChoices();
@@ -1005,7 +1560,10 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     }
     private void BeginNew()
     {
-        this.draft = new WorldKnowledgeEditorDraft();
+        this.draft = new WorldKnowledgeEditorDraft
+        {
+            CategoryId = WorldKnowledgeCategoryIds.Other
+        };
         this.mode = Mode.Edit;
         this.status = "";
         this.RebuildLayout();
@@ -1016,6 +1574,8 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void BeginEdit(WorldKnowledgeEntry entry)
     {
         this.draft = WorldKnowledgeEditorDraft.FromEntry(entry);
+        if (string.IsNullOrWhiteSpace(this.draft.CategoryId))
+            this.draft.CategoryId = this.ResolveCategoryId(entry);
         this.mode = Mode.Edit;
         this.status = "";
         this.RebuildLayout();
@@ -1046,10 +1606,10 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             return;
         }
 
-        if (this.categoryFilter != WorldKnowledgeCategory.All
-            && WorldKnowledgeSourceClassifier.Classify(entry) != this.categoryFilter)
+        if (this.categoryFilterId.Length > 0
+            && !string.Equals(this.ResolveCategoryId(entry!), this.categoryFilterId, StringComparison.OrdinalIgnoreCase))
         {
-            this.categoryFilter = WorldKnowledgeCategory.All;
+            this.categoryFilterId = WorldKnowledgeCategoryIds.All;
         }
 
         this.mode = Mode.List;
@@ -1121,23 +1681,6 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     {
         this.scrollOffset = Math.Clamp(this.scrollOffset, 0, Math.Max(0, this.filteredEntries.Count - this.VisibleRowCount()));
     }
-    private void DrawFilterTab(SpriteBatch b, Rectangle bounds, string text, bool selected)
-    {
-        Color outer = selected ? new Color(207, 145, 39) : new Color(61, 133, 148);
-        Color fill = selected ? new Color(255, 238, 184) : new Color(255, 249, 228);
-        b.Draw(Game1.staminaRect, bounds, outer);
-        Rectangle inner = new Rectangle(bounds.X + 2, bounds.Y + 2, Math.Max(1, bounds.Width - 4), Math.Max(1, bounds.Height - 4));
-        b.Draw(Game1.staminaRect, inner, fill);
-        float scale = FitScale(text, bounds.Width - 10, bounds.Height - 8, 0.78f);
-        Vector2 size = Game1.smallFont.MeasureString(text) * scale;
-        this.DrawText(
-            b,
-            text,
-            new Vector2(bounds.Center.X - size.X / 2f, bounds.Center.Y - size.Y / 2f - 1f),
-            selected ? new Color(91, 62, 24) : new Color(36, 83, 93),
-            scale);
-    }
-
     private void DrawButton(SpriteBatch b, Rectangle bounds, string text)
     {
         bool hovered = bounds.Contains(Game1.getMouseX(), Game1.getMouseY());

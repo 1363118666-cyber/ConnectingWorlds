@@ -10,27 +10,35 @@ namespace ConnectingWorlds.AliveNpcs.Tests;
 public sealed class TargetedNewsDataTests
 {
     [Fact]
-    public void Profiles_ContainOnlyTheFiveApprovedNpcs()
+    public void Profiles_ContainOnlyTheApprovedNpcs()
     {
         TargetedNewsProfileFile file = ReadProfiles();
         TargetedNewsProfileCatalog catalog = TargetedNewsProfileCatalog.FromProfiles(file.Profiles);
 
-        string[] expected = { "Abigail", "Caroline", "Emily", "Haley", "Jodi" };
+        string[] expected =
+        {
+            "Abigail", "Alex", "Caroline", "Emily", "Evelyn", "George", "Haley",
+            "Jas", "Jodi", "Penny", "Robin", "Sam", "Sebastian", "Vincent"
+        };
         Assert.Equal(
             expected.OrderBy(name => name, StringComparer.OrdinalIgnoreCase),
             catalog.Profiles.Select(profile => profile.NpcName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
     }
 
     [Fact]
-    public void Circles_ContainTheThreeApprovedGroupsWithoutRelationLabels()
+    public void Circles_ContainTheFiveApprovedGroupsWithoutRelationLabels()
     {
         TargetedNewsAudienceCircleFile file = ReadCircles();
         TargetedNewsAudienceCircleCatalog catalog = TargetedNewsAudienceCircleCatalog.FromCircles(file.Circles);
 
-        Assert.Equal(new[] { "close_friends", "sisters", "solo" }, catalog.Circles.Select(circle => circle.Id).OrderBy(id => id));
-        Assert.Equal(new[] { "Caroline", "Jodi" }, catalog.Circles.Single(circle => circle.Id == "close_friends").NpcNames.OrderBy(name => name));
+        Assert.Equal(
+            new[] { "band", "close_friends", "family", "sisters", "teacher_students" },
+            catalog.Circles.Select(circle => circle.Id).OrderBy(id => id));
+        Assert.Equal(new[] { "Abigail", "Sam", "Sebastian" }, catalog.Circles.Single(circle => circle.Id == "band").NpcNames.OrderBy(name => name));
+        Assert.Equal(new[] { "Caroline", "Jodi", "Robin" }, catalog.Circles.Single(circle => circle.Id == "close_friends").NpcNames.OrderBy(name => name));
+        Assert.Equal(new[] { "Alex", "Evelyn", "George" }, catalog.Circles.Single(circle => circle.Id == "family").NpcNames.OrderBy(name => name));
         Assert.Equal(new[] { "Emily", "Haley" }, catalog.Circles.Single(circle => circle.Id == "sisters").NpcNames.OrderBy(name => name));
-        Assert.Equal(new[] { "Abigail" }, catalog.Circles.Single(circle => circle.Id == "solo").NpcNames);
+        Assert.Equal(new[] { "Jas", "Penny", "Vincent" }, catalog.Circles.Single(circle => circle.Id == "teacher_students").NpcNames.OrderBy(name => name));
 
         using JsonDocument json = JsonDocument.Parse(File.ReadAllText(FindRepoFile(
             "src", "ConnectingWorlds.AliveNpcs", "assets", "world-channel", "data", "targeted_news_audience_circles.json")));
@@ -41,7 +49,37 @@ public sealed class TargetedNewsDataTests
     }
 
     [Fact]
-    public void EveryProfileAndCircleReferenceUsesTheFivePersonSet()
+    public void OnlyPennyCanAnchorTheTeacherStudentsCircle()
+    {
+        TargetedNewsProfileCatalog catalog = TargetedNewsProfileCatalog.FromProfiles(ReadProfiles().Profiles);
+        var teacherStudents = new[] { "Penny", "Vincent", "Jas" };
+
+        Assert.True(catalog.Profiles.Single(profile => profile.NpcName == "Penny").CanAnchor);
+        Assert.False(catalog.Profiles.Single(profile => profile.NpcName == "Vincent").CanAnchor);
+        Assert.False(catalog.Profiles.Single(profile => profile.NpcName == "Jas").CanAnchor);
+        Assert.All(
+            catalog.Profiles.Where(profile => !teacherStudents.Contains(profile.NpcName, StringComparer.OrdinalIgnoreCase)),
+            profile => Assert.True(profile.CanAnchor));
+        Assert.All(catalog.Profiles, profile => Assert.True(profile.CanReceivePrivateMemory));
+    }
+
+    [Fact]
+    public void EachNpcBelongsToExactlyOneCircle()
+    {
+        TargetedNewsProfileCatalog profiles = TargetedNewsProfileCatalog.FromProfiles(ReadProfiles().Profiles);
+        TargetedNewsAudienceCircleCatalog circles = TargetedNewsAudienceCircleCatalog.FromCircles(ReadCircles().Circles);
+
+        foreach (TargetedNewsNpcProfile profile in profiles.Profiles)
+        {
+            List<TargetedNewsAudienceCircle> containing = circles.Circles
+                .Where(circle => circle.NpcNames.Contains(profile.NpcName, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+            TargetedNewsAudienceCircle circle = Assert.Single(containing);
+            Assert.Equal(profile.PrimaryCircleId, circle.Id, ignoreCase: true);
+        }
+    }
+    [Fact]
+    public void EveryProfileAndCircleReferenceUsesTheApprovedSet()
     {
         TargetedNewsProfileCatalog profiles = TargetedNewsProfileCatalog.FromProfiles(ReadProfiles().Profiles);
         TargetedNewsAudienceCircleCatalog circles = TargetedNewsAudienceCircleCatalog.FromCircles(ReadCircles().Circles);

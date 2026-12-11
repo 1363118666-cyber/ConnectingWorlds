@@ -71,4 +71,19 @@ public sealed class WorldKnowledgeEditorDraftTests
 
         Assert.Equal(new[] { "one", "two", "three", "four", "five" }, values);
     }
+    [Fact]
+    public void EditingPreservesTheSelectedCategory()
+    {
+        WorldKnowledgeEditorDraft draft = WorldKnowledgeEditorDraft.FromEntry(new WorldKnowledgeEntry
+        {
+            Id = "entry",
+            CategoryId = "custom-people",
+            Content = "Fact",
+            Keywords = new List<string> { "fact" }
+        });
+
+        Assert.Equal("custom-people", draft.CategoryId);
+        Assert.True(draft.TryCreateEntry(out WorldKnowledgeEntry? entry));
+        Assert.Equal("custom-people", entry!.CategoryId);
+    }
 }

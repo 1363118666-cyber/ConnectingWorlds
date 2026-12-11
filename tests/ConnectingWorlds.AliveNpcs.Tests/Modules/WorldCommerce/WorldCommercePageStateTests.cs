@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ConnectingWorlds.AliveNpcs.Modules.WorldCommerce;
 using Xunit;
@@ -19,6 +20,46 @@ public sealed class WorldCommercePageStateTests
         ProductOffer product = Assert.Single(state.VisibleProducts);
         Assert.Equal("camera", product.Definition.ProductId);
         Assert.Equal(WorldCommercePage.Browse, state.Page);
+    }
+
+    [Fact]
+    public void SelectCategory_ClearsSelectionWhenProductIsNoLongerVisible()
+    {
+        ProductCatalog catalog = Catalog(
+            Offer("camera", "gift"),
+            Offer("sword", "adventure"));
+        var state = new WorldCommercePageState(catalog, "en");
+        state.PreviewProduct("camera");
+
+        state.SelectCategory("adventure");
+
+        Assert.Null(state.SelectedProduct);
+    }
+
+    [Fact]
+    public void EnsureProductSelectionVisible_ClearsSelectionWhenSearchHidesIt()
+    {
+        var state = new WorldCommercePageState(Catalog(Offer("camera", "gift")), "en");
+        state.PreviewProduct("camera");
+
+        state.EnsureProductSelectionVisible(Array.Empty<ProductOffer>());
+
+        Assert.Null(state.SelectedProduct);
+    }
+
+    [Fact]
+    public void CycleCategory_WrapsAcrossAllAndCatalogCategories()
+    {
+        var state = new WorldCommercePageState(Catalog(Offer("camera", "gift")), "en");
+
+        state.CycleCategory(1);
+        Assert.Equal("gift", state.SelectedCategoryId);
+        state.CycleCategory(1);
+        Assert.Equal("adventure", state.SelectedCategoryId);
+        state.CycleCategory(1);
+        Assert.Equal("", state.SelectedCategoryId);
+        state.CycleCategory(-1);
+        Assert.Equal("adventure", state.SelectedCategoryId);
     }
 
     [Fact]

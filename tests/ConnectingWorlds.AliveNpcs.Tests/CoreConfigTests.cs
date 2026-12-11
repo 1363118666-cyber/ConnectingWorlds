@@ -11,4 +11,12 @@ public sealed class CoreConfigTests
         var config = new ModConfig();
         Assert.True(config.EnableDebugCommands);
     }
+
+    [Fact]
+    public void TravelHotkeysDefaultToD4AndD5()
+    {
+        var config = new ModConfig();
+        Assert.Equal("D4", config.RecordTravelDestinationKey);
+        Assert.Equal("D5", config.ReturnTravelDestinationKey);
+    }
 }

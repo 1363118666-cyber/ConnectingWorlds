@@ -10,5 +10,6 @@ internal interface ITargetedMemorySink
         string memoryId,
         string text,
         string sourceType,
-        int retentionDays);
+        int retentionDays,
+        int priority = 50);
 }

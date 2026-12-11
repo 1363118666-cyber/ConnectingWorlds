@@ -62,6 +62,47 @@ public sealed class WorldCommercePageState
         this.SelectedCategoryId = (categoryId ?? "").Trim();
         if (this.Page is not WorldCommercePage.Browse and not WorldCommercePage.Detail)
             this.Page = WorldCommercePage.Browse;
+        this.EnsureProductSelectionVisible(this.VisibleProducts);
+    }
+
+    public void CycleCategory(int direction)
+    {
+        int step = Math.Sign(direction);
+        if (step == 0)
+            return;
+
+        var categories = new List<string> { "" };
+        categories.AddRange(this.catalog.Categories);
+        int current = categories.FindIndex(category =>
+            string.Equals(category, this.SelectedCategoryId, StringComparison.OrdinalIgnoreCase));
+        if (current < 0)
+            current = 0;
+
+        int next = (current + step) % categories.Count;
+        if (next < 0)
+            next += categories.Count;
+        this.SelectCategory(categories[next]);
+    }
+
+    public void EnsureProductSelectionVisible(IEnumerable<ProductOffer> visibleProducts)
+    {
+        if (this.selectedProduct is null)
+            return;
+
+        if ((visibleProducts ?? Array.Empty<ProductOffer>()).Any(product =>
+                string.Equals(
+                    product.Definition.ProductId,
+                    this.selectedProduct.Definition.ProductId,
+                    StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        this.selectedProduct = null;
+        this.RecipientNpcName = "";
+        this.RecipientDisplayName = "";
+        this.PlayerNote = "";
+        this.LastPurchase = null;
     }
 
     public bool PreviewProduct(string? productId)

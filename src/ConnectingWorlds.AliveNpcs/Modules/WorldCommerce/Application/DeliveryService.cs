@@ -18,6 +18,7 @@ internal static class DeliveryService
 {
     private const int MaxAttempts = 2;
     private const int RetryDelayDays = 1;
+    public const int MemoryPriority = 100;
 
     public static DeliveryRunResult ProcessDueOrders(
         WorldCommerceSaveData state,
@@ -88,7 +89,8 @@ internal static class DeliveryService
                         order.MemoryId,
                         GiftMemoryComposer.Build(order, memoryFallback),
                         "world_commerce.gift_delivery",
-                        order.RetentionDays);
+                        order.RetentionDays,
+                        MemoryPriority);
                     failure = accepted ? "" : "targeted_memory_rejected";
                 }
                 catch (Exception ex)

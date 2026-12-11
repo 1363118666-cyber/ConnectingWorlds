@@ -31,6 +31,7 @@ public sealed class DeliveryServiceTests
         Assert.Equal(1, first.Delivered);
         Assert.Equal(0, second.Attempted);
         Assert.Single(sink.Calls);
+        Assert.Equal(100, sink.Calls[0].Priority);
         Assert.Equal(WorldCommerceOrderStatus.Delivered, state.Orders[0].Status);
         Assert.True(state.Orders[0].MemoryAccepted);
         Assert.Equal("world_commerce.order.order-1", state.Orders[0].MemoryId);
@@ -232,7 +233,7 @@ public sealed class DeliveryServiceTests
     private sealed class FakeSink : ITargetedMemorySink
     {
         public bool Accept { get; init; }
-        public System.Collections.Generic.List<(string Npc, string Id, string Text)> Calls { get; } = new();
+        public System.Collections.Generic.List<(string Npc, string Id, string Text, int Priority)> Calls { get; } = new();
 
         public bool IsAvailable => true;
 
@@ -241,9 +242,9 @@ public sealed class DeliveryServiceTests
             string memoryId,
             string text,
             string sourceType,
-            int retentionDays)
+            int retentionDays, int priority = 50)
         {
-            this.Calls.Add((npcName, memoryId, text));
+            this.Calls.Add((npcName, memoryId, text, priority));
             return this.Accept;
         }
     }

@@ -1,20 +1,18 @@
 # Connecting Worlds
 
-**Connecting Worlds** is an in-development Stardew Valley world-expansion project intended as a companion submod for [AliveNpcs](https://github.com/LucasGatica/AliveNpcsRevamp). The current repository contains source code and tests for four connected systems: **World Channel, World Knowledge, World Commerce, and World Map**.
+**Connecting Worlds** is a Stardew Valley world-expansion submod for [AliveNpcs](https://github.com/LucasGatica/AliveNpcsRevamp). It brings the world beyond Pelican Town into the player's daily life through five connected systems: **World Channel, World Knowledge, World Commerce, World Map, and World Travel**.
 
-> Connecting Worlds is planned as an independent submod for AliveNpcs. It does not redistribute AliveNpcs or any of its assets.
+> Connecting Worlds is an independent submod for AliveNpcs. It does not redistribute AliveNpcs or any of its assets.
 
 ## Compatibility Status
 
-> **Not compatible with AliveNpcs 1.8.6.**
+> **Not compatible with stock AliveNpcs 1.8.6 as an installable release.**
 >
-> AliveNpcs 1.8.6 does not yet provide the targeted NPC memory and conditional dialogue context interfaces required by this project. The required upstream API work is still under review in [AliveNpcsRevamp PR #46](https://github.com/LucasGatica/AliveNpcsRevamp/pull/46) and has **not been merged**.
+> The targeted NPC memory and conditional dialogue context interfaces are still under review in [AliveNpcsRevamp PR #46](https://github.com/LucasGatica/AliveNpcsRevamp/pull/46). The PR has been updated with the targeted-memory v1.1 hardening but has not been merged.
 >
-> This repository is a source preview, not an installable release. Do not install a locally built copy alongside AliveNpcs 1.8.6 and expect it to work. Compatibility cannot be claimed until the upstream interfaces are merged and released, this project is rebuilt against that host version, and the integrated build passes in-game validation.
+> This repository is a source preview. Compatibility requires the upstream APIs to be merged and released, this project to be rebuilt against that host version, and the integrated build to pass in-game validation.
 
-## Four Modules
-
-The capabilities below describe the current source implementation. They are not a promise that every workflow is available in a currently supported runtime build.
+## Five Modules
 
 ### 1. World Channel
 
@@ -55,7 +53,7 @@ Key capabilities:
 
 ### 4. World Map
 
-World Map is a separate computer app within the mod for documenting the wider world. It provides a 64×48 pixel map canvas with place ownership stored by stable IDs rather than raw colors. Each place can be linked to World Knowledge without copying the knowledge text into the map save.
+World Map is a standalone computer app for documenting the wider world. It provides a 64×48 pixel map canvas with place ownership stored by stable IDs rather than raw colors. Each place can be linked to World Knowledge without copying the knowledge text into the map save.
 
 Key capabilities:
 
@@ -65,11 +63,24 @@ Key capabilities:
 - An initial map with five world locations.
 - Optional links to World Knowledge entries.
 
+### 5. World Travel
+
+World Travel is an experimental source module for turning recorded locations into scheduled trips. It records the player's current location and facing direction, offers tickets through the AliveNpcs computer app, and supports up to two NPC companions. The current source includes live travel dialogue context and post-trip memories, but the workflow has not yet completed integrated in-game validation.
+
+Key source capabilities:
+
+- Record a destination with the `D4` shortcut and return home with `D5`.
+- Ticket purchase, cancellation, refunds, scheduled departure, and return handling.
+- Up to two AliveNpcs NPC companions, with availability checks and restoration.
+- Active-trip dialogue context for participating NPCs.
+- Two-day trip memories after returning and fourteen-day memories after a missed departure.
+- Optional links from a destination to World Knowledge.
+
 ## How the Modules Work Together
 
-World Knowledge is the shared memory layer for world facts. World Commerce writes product knowledge into it, World Map links places to it, and World Channel uses it as background context. Stable IDs keep every subsystem separate while allowing the player to move naturally between the TV, computer apps, NPC dialogue, gifts, and map.
+World Knowledge is the shared memory layer for world facts. World Commerce writes product knowledge into it, World Map and World Travel link places to it, and World Channel uses it as background context. Stable IDs keep every subsystem separate while allowing the player to move naturally between the TV, computer apps, NPC dialogue, gifts, map, and travel.
 
-The project follows a simple design rule: **code decides facts; AI only decides wording**. The source implementation keeps money, products, dates, deliveries, prices, effects, and world state independent of AI output. This architecture has not yet completed an integrated in-game validation pass.
+The project follows a simple rule: **code decides facts; AI only decides wording**. Money, products, dates, deliveries, prices, effects, and world state remain deterministic and safe when AI is disabled.
 
 ## Localization
 
@@ -81,13 +92,11 @@ The current source tree includes complete UI and long-content layers for:
 
 A localized product falls back to English if its localized long content is incomplete, rather than displaying blank text. Existing generated text and knowledge snapshots keep the language in which they were created.
 
-## Build Prerequisites
+## Requirements
 
 - Stardew Valley 1.6.15
 - SMAPI 4.5.2
-- An AliveNpcs host build containing both proposed upstream interfaces from PR #46. Stock AliveNpcs 1.8.6 does **not** meet this requirement.
-
-Building against a local host assembly is a development step, not evidence of runtime compatibility. The required host version and the integrated runtime behavior must still be verified after the upstream API is accepted.
+- An AliveNpcs host build containing the two APIs proposed in PR #46. Stock AliveNpcs 1.8.6 does not provide these interfaces.
 
 ## Build and Test
 
@@ -96,7 +105,7 @@ dotnet test tests\ConnectingWorlds.AliveNpcs.Tests\ConnectingWorlds.AliveNpcs.Te
 dotnet build src\ConnectingWorlds.AliveNpcs\ConnectingWorlds.AliveNpcs.csproj -c Release
 ```
 
-The production build references locally installed Stardew Valley and AliveNpcs assemblies. Adjust the `GamePath` and `AliveNpcsAssembly` MSBuild properties for your machine if needed. A successful build does not establish compatibility with AliveNpcs 1.8.6.
+The production build references the locally installed Stardew Valley and AliveNpcs assemblies. Adjust the `GamePath` and `AliveNpcsAssembly` MSBuild properties for your machine if needed.
 
 ## Project Structure
 
@@ -104,7 +113,7 @@ The production build references locally installed Stardew Valley and AliveNpcs a
 src/ConnectingWorlds.AliveNpcs/
   Core/             Shared configuration and language services
   Integrations/     Optional host and game integrations
-  Modules/          World Channel, Knowledge, Commerce, and Map
+  Modules/          World Channel, Knowledge, Commerce, Map, and Travel
   Shared/           Stable cross-module contracts
   assets/           Runtime data, prompts, UI, and localized content
   i18n/             Short UI and system text
@@ -115,17 +124,17 @@ tests/              Automated tests for logic, contracts, layouts, and localizat
 
 Connecting Worlds is a source preview under active development.
 
-- Automated tests: **562/562 passed**.
-- Local Release-configuration build: **0 errors**.
-- AliveNpcs 1.8.6: **incompatible** because the required interfaces are absent.
-- Upstream API PR: **open and awaiting review; not merged**.
+- Automated tests: **713/713 passed**.
+- Local Release-configuration build: **0 errors** (one existing CS9057 analyzer warning).
+- AliveNpcs 1.8.6: **incompatible** because the required upstream interfaces are absent.
+- Upstream API PR #46: **open and awaiting review; not merged**.
 - Installable release or supported runtime package: **none**.
 - Integrated in-game validation: **not complete**.
 - Brazilian Portuguese localization: included in source and build output, but not yet fully validated in game.
 
 ## Acknowledgements
 
-Special thanks to **[LucasGatica](https://github.com/LucasGatica)** for creating AliveNpcs, for his technical support, and for reviewing the proposed host APIs needed by this project. Connecting Worlds is being developed as an AliveNpcs companion submod and would not exist without his help.
+Special thanks to **[LucasGatica](https://github.com/LucasGatica)** for creating AliveNpcs, for the technical support, and for the API work that made Connecting Worlds possible. This project is a submod built on top of his work and would not exist without his help.
 
 ## Disclaimer
 

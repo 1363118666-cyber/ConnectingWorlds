@@ -14,7 +14,7 @@
         "旁轴相机",
         "相机"
       ],
-      "MemoryTemplate": "{player} gave {npc} a {product}, in the {style} finish. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "MemoryTemplate": "{player} gave {npc} the {product}, in the {style} finish. It cost {price}g and arrived on {date}. The gift note: {note}",
       "PreviousKnowledgeSummaries": [
         "The Morrow & Vale M2 is a compact rangefinder camera known for its quiet shutter and warm color rendering. Its brass trim and black leather body make it a popular travel camera in the world beyond the valley."
       ]
@@ -33,7 +33,7 @@
         "胶卷",
         "彩色胶卷"
       ],
-      "MemoryTemplate": "{player} gave {npc} {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
       "PreviousKnowledgeSummaries": [
         "Sunmill Color 400 is a 35mm color negative film with a warm, gently grainy character. It is valued for travel snapshots and must be developed before prints can be made."
       ]
@@ -52,7 +52,7 @@
         "旅行相册",
         "相册"
       ],
-      "MemoryTemplate": "{player} gave {npc} a {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
       "PreviousKnowledgeSummaries": [
         "The Bramble Bay travel album is a cloth-bound keepsake book with thick cream pages. People use it to collect photographs and small mementos from journeys."
       ]
@@ -71,10 +71,200 @@
         "胡桃木相框",
         "相框"
       ],
-      "MemoryTemplate": "{player} gave {npc} a {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
       "PreviousKnowledgeSummaries": [
         "Alder & Ember makes hand-finished walnut frames with cream mats. The simple border is designed to draw attention to the photograph rather than the frame."
       ]
+    },
+    "dagger.violet-vein-a2": {
+      "Name": "Violet Vein A2 Amethyst Dagger",
+      "Description": "A slender amethyst-bladed dagger with a silver guard and dark ebony grip. Its small amethyst pommel makes it feel like a refined adventure keepsake.",
+      "StyleName": "Deep amethyst blade, silver guard, ebony grip",
+      "KnowledgeSummary": "A slender collectible dagger with a faceted amethyst blade, an ornate silver guard, and a dark wooden grip. It is made as a decorative adventure keepsake rather than an everyday tool.",
+      "KnowledgeTitle": "Amethyst Dagger",
+      "Keywords": [
+        "Violet Vein",
+        "A2",
+        "amethyst dagger",
+        "gemstone dagger",
+        "dagger",
+        "紫脉工坊",
+        "紫水晶短刀",
+        "短刀"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "haircomb.nightwing-n1": {
+      "Name": "Nightwing N1 Black-Silver Bat Hair Comb",
+      "Description": "A curved blackened-silver hair comb shaped like a bat wing, with two tiny amethyst accents. Elegant enough for daily wear, with a quiet touch of mystery.",
+      "StyleName": "Blackened silver, two tiny amethysts",
+      "KnowledgeSummary": "A curved hair comb with a bat-wing silhouette, a blackened-silver finish, and two small amethyst accents. It is a decorative accessory made to look elegant, mysterious, and easy to wear.",
+      "KnowledgeTitle": "Black-Silver Bat Hair Comb",
+      "Keywords": [
+        "Nightwing",
+        "N1",
+        "bat hair comb",
+        "bat-wing comb",
+        "hair comb",
+        "夜翼",
+        "黑银蝙蝠发梳",
+        "蝙蝠发梳"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "flute.nightingale-f1": {
+      "Name": "Nightingale F1 Moon-Silver Flute",
+      "Description": "A slender silver flute with dark keys, crescent engravings, and small amethyst accents. Clear-toned and balanced, it feels made for long evenings of music.",
+      "StyleName": "Moon-silver body, dark keys, amethyst accents",
+      "KnowledgeSummary": "A slender transverse flute with a polished silver body, dark keywork, crescent engravings, and small amethyst accents. It is a refined instrument for practice, performance, and quiet evenings.",
+      "KnowledgeTitle": "Moon-Silver Flute",
+      "Keywords": [
+        "Nightingale",
+        "F1",
+        "silver flute",
+        "transverse flute",
+        "flute",
+        "夜莺工坊",
+        "银月长笛",
+        "长笛"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "knifeset.grain-gouge-w3": {
+      "Name": "Grain & Gouge W3 Woodcarving Knife Set",
+      "Description": "A dark leather roll holding three short woodcarving knives with walnut handles and brass ferrules. Compact and balanced for fine shaping and detail work.",
+      "StyleName": "Dark leather roll, walnut handles, brass ferrules",
+      "KnowledgeSummary": "A compact woodcarving set containing three short-bladed knives in a dark leather roll. Walnut handles and brass ferrules give the tools a warm, handcrafted feel for shaping and detail work.",
+      "KnowledgeTitle": "Woodcarving Knife Set",
+      "Keywords": [
+        "Grain & Gouge",
+        "W3",
+        "woodcarving knife set",
+        "carving knives",
+        "woodcarving tools",
+        "木纹工坊",
+        "木雕刻刀套装",
+        "刻刀"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "book.little-lantern-b1": {
+      "Name": "Little Lantern Press B1 First Words Picture Book",
+      "Description": "A sturdy picture book with thick cream pages, a sage-green cover, and gentle illustrations. Made for early words, bedtime reading, and small hands.",
+      "StyleName": "Sage-green hardcover, cream pages, red ribbon",
+      "KnowledgeSummary": "A sturdy first-words picture book with thick cream pages and a sage-green hardcover. Simple illustrations and a small ribbon bookmark make it suited to early reading and quiet bedtime lessons.",
+      "KnowledgeTitle": "First Words Picture Book",
+      "Keywords": [
+        "Little Lantern Press",
+        "B1",
+        "children's picture book",
+        "first words picture book",
+        "literacy book",
+        "小灯出版社",
+        "儿童识字绘本",
+        "识字绘本"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "telescope.starstring-t1": {
+      "Name": "Starstring T1 Mini Telescope",
+      "Description": "A compact tabletop telescope with a navy tube, brass rings, and a pale lens on a small tripod. Made for moon watching and curious evenings.",
+      "StyleName": "Navy tube, brass rings, small tripod",
+      "KnowledgeSummary": "A compact tabletop telescope with a deep navy tube and warm brass rings on a small tripod. It is designed for casual moon watching, balcony stargazing, and quiet curiosity about the night sky.",
+      "KnowledgeTitle": "Mini Telescope",
+      "Keywords": [
+        "Starstring",
+        "T1",
+        "mini telescope",
+        "tabletop telescope",
+        "telescope",
+        "星弦工坊",
+        "小型望远镜",
+        "望远镜"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "beadstrand.tide-tassel-s2": {
+      "Name": "Tide & Tassel S2 Shell Bead Strand",
+      "Description": "A delicate curved strand of small shells, pearl beads, sea-blue accents, and a short coral tassel. A handcrafted piece with a soft coastal charm.",
+      "StyleName": "Shells, pearl beads, coral tassel",
+      "KnowledgeSummary": "A curved handmade strand of small shells and pearl-white beads, accented with sea-blue and coral. A short coral tassel gives it a soft coastal charm for jewelry and decoration.",
+      "KnowledgeTitle": "Shell Bead Strand",
+      "Keywords": [
+        "Tide & Tassel",
+        "S2",
+        "shell bead strand",
+        "shell strand",
+        "bead strand",
+        "潮汐流苏",
+        "贝壳珠串",
+        "珠串"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "barbell.ironfield-b2": {
+      "Name": "Ironfield B2 Training Barbell",
+      "Description": "A compact home training barbell with a dark steel bar, two pairs of iron plates, and warm brass collars. Balanced for strength training and easy to store neatly.",
+      "StyleName": "Dark steel bar, iron plates, brass collars",
+      "KnowledgeSummary": "A compact training barbell with a dark steel bar and two pairs of iron plates. Brass collars and a balanced grip make it practical for home strength training.",
+      "KnowledgeTitle": "Training Barbell",
+      "Keywords": [
+        "Ironfield",
+        "B2",
+        "training barbell",
+        "barbell",
+        "weights",
+        "铁原工坊",
+        "训练杠铃",
+        "杠铃"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "guitar.juniper-string-g1": {
+      "Name": "Juniper & String G1 Acoustic Guitar",
+      "Description": "A warm honey-amber acoustic guitar with a dark fretboard, six strings, a muted teal pickguard, and a star rosette. Made for quiet practice and lively evenings.",
+      "StyleName": "Honey-amber wood, teal pickguard",
+      "KnowledgeSummary": "A honey-amber acoustic guitar with a dark fretboard, six strings, and a muted teal pickguard. Its warm tone suits quiet practice, travel songs, and lively evening gatherings.",
+      "KnowledgeTitle": "Acoustic Guitar",
+      "Keywords": [
+        "Juniper & String",
+        "G1",
+        "acoustic guitar",
+        "six-string guitar",
+        "guitar",
+        "杜松弦音",
+        "原声吉他",
+        "吉他"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
+    },
+    "model.nightshift-m2": {
+      "Name": "Nightshift M2 Motorcycle Model",
+      "Description": "A miniature cruiser motorcycle on a dark display base. Navy and black bodywork, chrome details, and a violet seat accent make it a collectible shelf piece.",
+      "StyleName": "Navy and black, chrome details",
+      "KnowledgeSummary": "A miniature cruiser motorcycle mounted on a small display base. Navy and black bodywork, chrome details, and a violet seat accent give it the look of a collectible scale model.",
+      "KnowledgeTitle": "Motorcycle Model",
+      "Keywords": [
+        "Nightshift",
+        "M2",
+        "motorcycle model",
+        "miniature motorcycle",
+        "scale model",
+        "夜行车房",
+        "摩托车模型",
+        "模型"
+      ],
+      "MemoryTemplate": "{player} gave {npc} the {product}, {style}. It cost {price}g and arrived on {date}. The gift note: {note}",
+      "PreviousKnowledgeSummaries": []
     }
   }
 }

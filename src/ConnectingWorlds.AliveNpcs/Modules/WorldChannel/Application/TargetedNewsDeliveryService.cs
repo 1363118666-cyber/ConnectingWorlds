@@ -68,7 +68,8 @@ internal sealed class TargetedNewsDeliveryService
                     memoryId,
                     text,
                     SourceType,
-                    RetentionDays(episode.Importance));
+                    RetentionDays(episode.Importance),
+                    PriorityForImportance(episode.Importance));
             }
             catch
             {
@@ -161,6 +162,11 @@ internal sealed class TargetedNewsDeliveryService
 
         return (year - 1) * 112 + seasonIndex * 28 + (day - 1);
     }
+    public static int PriorityForImportance(int importance)
+    {
+        return 20 + Math.Clamp(importance, 1, 5) * 10;
+    }
+
     public static int RetentionDays(int importance)
     {
         return Math.Clamp(importance, 1, 5) switch

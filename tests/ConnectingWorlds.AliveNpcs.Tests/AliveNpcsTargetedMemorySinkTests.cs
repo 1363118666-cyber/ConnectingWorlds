@@ -17,7 +17,8 @@ public sealed class AliveNpcsTargetedMemorySinkTests
             "world_news:world_news_1_spring_12:Emily",
             "Zuzu City had a market shift.",
             "world_channel.news_audience",
-            7);
+            7,
+            priority: 80);
 
         Assert.True(accepted);
         Assert.Equal("ConnectingWorlds.AliveNpcs", host.OwnerModId);
@@ -27,6 +28,25 @@ public sealed class AliveNpcsTargetedMemorySinkTests
         Assert.Equal("Zuzu City had a market shift.", host.Memory.Text);
         Assert.Equal("world_channel.news_audience", host.Memory.SourceType);
         Assert.Equal(7, host.Memory.RetentionDays);
+        Assert.Equal(80, host.Memory.Priority);
+    }
+
+    [Fact]
+    public void TryInjectTargetedMemory_StillWorksWhenHostHasNoPriorityProperty()
+    {
+        var sink = new AliveNpcsTargetedMemorySink(
+            new LegacyHostApi(),
+            "ConnectingWorlds.AliveNpcs");
+
+        bool accepted = sink.TryInjectTargetedMemory(
+            "Emily",
+            "id",
+            "text",
+            "world_channel.news_audience",
+            7,
+            priority: 80);
+
+        Assert.True(accepted);
     }
 
     [Fact]
@@ -70,6 +90,24 @@ public sealed class AliveNpcsTargetedMemorySinkTests
     }
 
     private sealed class FakeNpcMemory
+    {
+        public string NpcName { get; init; } = "";
+        public string MemoryId { get; init; } = "";
+        public string Text { get; init; } = "";
+        public string SourceType { get; init; } = "";
+        public int RetentionDays { get; init; } = 7;
+        public int Priority { get; init; } = 50;
+    }
+
+    private sealed class LegacyHostApi
+    {
+        public bool InjectNpcMemory(string ownerModId, LegacyNpcMemory memory)
+        {
+            return true;
+        }
+    }
+
+    private sealed class LegacyNpcMemory
     {
         public string NpcName { get; init; } = "";
         public string MemoryId { get; init; } = "";

@@ -157,6 +157,32 @@ public sealed class WorldKnowledgeCommerceBridgeTests
         Assert.Contains("prompt", preview.PromptBlock);
     }
 
+    [Fact]
+    public void CategoryAssignmentIsPreservedWhenAnotherModuleEditsTheEntry()
+    {
+        var entries = new List<WorldKnowledgeEntry>
+        {
+            new()
+            {
+                Id = "world-commerce.product.camera",
+                CategoryId = "custom-people",
+                Title = "Camera",
+                Content = "Camera background",
+                Keywords = new List<string> { "camera" },
+                SourcePresetId = "world-commerce"
+            }
+        };
+        var bridge = CreateBridge(entries);
+
+        WorldKnowledgeBridgeEntry? before = bridge.GetEntry("world-commerce.product.camera");
+        WorldKnowledgeBridgeEntry payload = Entry("world-commerce.product.camera", "Updated background");
+        payload.CategoryId = "custom-people";
+        WorldKnowledgeBridgeSaveResult result = bridge.SaveEntry(payload);
+
+        Assert.Equal("custom-people", before!.CategoryId);
+        Assert.Equal(WorldKnowledgeBridgeSaveStatus.Saved, result.Status);
+        Assert.Equal("custom-people", Assert.Single(entries).CategoryId);
+    }
     private static WorldKnowledgeCommerceBridge CreateBridge(
         List<WorldKnowledgeEntry> entries,
         Func<bool>? isAvailable = null)

@@ -245,7 +245,42 @@ internal sealed partial class WorldCommerceMenu : IClickableMenu
             return;
         }
 
+        if (this.TryCycleBrowseCategory(
+            key is Keys.Up or Keys.Left ? -1 :
+            key is Keys.Down or Keys.Right ? 1 : 0))
+        {
+            return;
+        }
+
         base.receiveKeyPress(key);
+    }
+
+    public override void receiveGamePadButton(Buttons button)
+    {
+        if (this.TryCycleBrowseCategory(
+            button is Buttons.DPadUp or Buttons.DPadLeft ? -1 :
+            button is Buttons.DPadDown or Buttons.DPadRight ? 1 : 0))
+        {
+            return;
+        }
+
+        base.receiveGamePadButton(button);
+    }
+
+    private bool TryCycleBrowseCategory(int direction)
+    {
+        if (direction == 0
+            || this.state.Page != WorldCommercePage.Browse
+            || this.HasFocusedInput)
+        {
+            return false;
+        }
+
+        this.state.CycleCategory(direction);
+        this.productScroll = 0;
+        this.InvalidateInputs();
+        Game1.playSound("smallSelect");
+        return true;
     }
 
     public override void emergencyShutDown()
@@ -366,6 +401,7 @@ internal sealed partial class WorldCommerceMenu : IClickableMenu
                 {
                     this.productSearch = value;
                     this.productScroll = 0;
+                    this.state.EnsureProductSelectionVisible(this.GetFilteredProducts());
                 });
         }
         else if (this.state.Page == WorldCommercePage.Confirm)

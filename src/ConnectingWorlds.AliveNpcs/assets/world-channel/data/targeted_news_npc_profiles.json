@@ -3,16 +3,27 @@
   "Profiles": [
     {
       "NpcName": "Abigail",
-      "PrimaryCircleId": "solo",
+      "PrimaryCircleId": "band",
       "Enabled": true,
+      "CanAnchor": true,
       "CanReceivePrivateMemory": true,
       "InterestTags": ["adventure", "mining", "mystery", "games"],
       "AffinityLocationIds": ["calico_desert", "ginger_island"]
     },
     {
+      "NpcName": "Alex",
+      "PrimaryCircleId": "family",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["adventure", "social", "family"],
+      "AffinityLocationIds": ["calico_desert"]
+    },
+    {
       "NpcName": "Caroline",
       "PrimaryCircleId": "close_friends",
       "Enabled": true,
+      "CanAnchor": true,
       "CanReceivePrivateMemory": true,
       "InterestTags": ["books", "community", "nature", "tea"],
       "AffinityLocationIds": ["grampleton"]
@@ -21,25 +32,100 @@
       "NpcName": "Emily",
       "PrimaryCircleId": "sisters",
       "Enabled": true,
+      "CanAnchor": true,
       "CanReceivePrivateMemory": true,
       "InterestTags": ["fashion", "art", "sewing", "spirituality"],
       "AffinityLocationIds": ["zuzu_city"]
     },
     {
+      "NpcName": "Evelyn",
+      "PrimaryCircleId": "family",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["cooking", "food", "family", "nature"],
+      "AffinityLocationIds": ["grampleton"]
+    },
+    {
+      "NpcName": "George",
+      "PrimaryCircleId": "family",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["family", "community", "nature"],
+      "AffinityLocationIds": []
+    },
+    {
       "NpcName": "Haley",
       "PrimaryCircleId": "sisters",
       "Enabled": true,
+      "CanAnchor": true,
       "CanReceivePrivateMemory": true,
       "InterestTags": ["photography", "art", "fashion", "social"],
       "AffinityLocationIds": ["zuzu_city"]
     },
     {
+      "NpcName": "Jas",
+      "PrimaryCircleId": "teacher_students",
+      "Enabled": true,
+      "CanAnchor": false,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["books", "nature", "community"],
+      "AffinityLocationIds": []
+    },
+    {
       "NpcName": "Jodi",
       "PrimaryCircleId": "close_friends",
       "Enabled": true,
+      "CanAnchor": true,
       "CanReceivePrivateMemory": true,
       "InterestTags": ["cooking", "food", "family", "community"],
       "AffinityLocationIds": ["grampleton"]
+    },
+    {
+      "NpcName": "Penny",
+      "PrimaryCircleId": "teacher_students",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["books", "community", "family", "nature"],
+      "AffinityLocationIds": ["grampleton"]
+    },
+    {
+      "NpcName": "Robin",
+      "PrimaryCircleId": "close_friends",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["community", "family", "nature"],
+      "AffinityLocationIds": ["fern_islands"]
+    },
+    {
+      "NpcName": "Sam",
+      "PrimaryCircleId": "band",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["social", "community", "games"],
+      "AffinityLocationIds": ["zuzu_city"]
+    },
+    {
+      "NpcName": "Sebastian",
+      "PrimaryCircleId": "band",
+      "Enabled": true,
+      "CanAnchor": true,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["games", "mystery", "books"],
+      "AffinityLocationIds": ["zuzu_city"]
+    },
+    {
+      "NpcName": "Vincent",
+      "PrimaryCircleId": "teacher_students",
+      "Enabled": true,
+      "CanAnchor": false,
+      "CanReceivePrivateMemory": true,
+      "InterestTags": ["games", "adventure", "nature"],
+      "AffinityLocationIds": []
     }
   ]
 }

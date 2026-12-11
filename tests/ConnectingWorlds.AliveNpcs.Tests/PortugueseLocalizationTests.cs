@@ -115,6 +115,44 @@ public sealed class PortugueseLocalizationTests
     }
 
     [Fact]
+    public void PortugueseCommerceMemoryTemplatesUseMatchingProductArticles()
+    {
+        using JsonDocument portuguese = ReadJson("world-commerce", "content", "pt", "world_commerce.json");
+        JsonElement products = portuguese.RootElement.GetProperty("Products");
+
+        foreach (string id in new[]
+        {
+            "film.sunmill-400",
+            "album.bramble-bay-travel",
+            "frame.alder-ember-walnut",
+            "haircomb.nightwing-n1",
+            "knifeset.grain-gouge-w3",
+            "book.little-lantern-b1",
+            "telescope.starstring-t1",
+            "beadstrand.tide-tassel-s2",
+            "guitar.juniper-string-g1",
+            "model.nightshift-m2"
+        })
+        {
+            string template = products.GetProperty(id).GetProperty("MemoryTemplate").GetString() ?? "";
+            Assert.Contains("um {product}", template);
+            Assert.DoesNotContain("uma {product}", template);
+        }
+
+        foreach (string id in new[]
+        {
+            "camera.morrow-vale-m2",
+            "dagger.violet-vein-a2",
+            "flute.nightingale-f1",
+            "barbell.ironfield-b2"
+        })
+        {
+            string template = products.GetProperty(id).GetProperty("MemoryTemplate").GetString() ?? "";
+            Assert.Contains("uma {product}", template);
+        }
+    }
+
+    [Fact]
     public void PortugueseWorldKnowledgePreset_HasSameStructureAndNoBlankValues()
     {
         using JsonDocument english = ReadJson("world-knowledge", "presets", "default", "world_channel_locations.json");

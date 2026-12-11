@@ -45,7 +45,7 @@ internal static class TargetedNewsAudiencePlanner
         List<Candidate> candidates = new();
         foreach (TargetedNewsNpcProfile profile in profilesByName.Values)
         {
-            if (!profile.Enabled || !profile.CanReceivePrivateMemory)
+            if (!profile.Enabled || !profile.CanReceivePrivateMemory || !profile.CanAnchor)
                 continue;
             if (!available.Contains(profile.NpcName) || isNpcDisabled(profile.NpcName))
                 continue;

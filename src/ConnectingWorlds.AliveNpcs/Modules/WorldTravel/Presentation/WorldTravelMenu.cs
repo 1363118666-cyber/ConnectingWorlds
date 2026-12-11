@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
+using ConnectingWorlds.AliveNpcs.Shared.WorldKnowledge;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldTravel;
 
@@ -14,6 +15,13 @@ internal enum WorldTravelTab
 {
     Destinations = 0,
     Tickets = 1
+}
+
+internal enum WorldTravelDialogMode
+{
+    None = 0,
+    Rename = 1,
+    Knowledge = 2
 }
 
 internal sealed class WorldTravelMenu : IClickableMenu
@@ -39,6 +47,16 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private int companionScroll;
     private string status = "";
     private bool statusIsError;
+    private WorldTravelDialogMode dialogMode;
+    private WorldTravelTextInput? companionSearchInput;
+    private string companionSearch = "";
+    private string companionSearchInputKey = "";
+    private WorldTravelTextInput? renameInput;
+    private string renameDraft = "";
+    private string renameInputKey = "";
+    private string dialogStatus = "";
+    private int knowledgeScroll;
+    private IReadOnlyList<WorldKnowledgeBridgeEntry> knowledgeOptions = Array.Empty<WorldKnowledgeBridgeEntry>();
 
     public WorldTravelMenu(ITranslationHelper translation, WorldTravelModule module)
         : base(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height, showUpperRightCloseButton: false)
@@ -56,6 +74,10 @@ internal sealed class WorldTravelMenu : IClickableMenu
     public override void draw(SpriteBatch b)
     {
         Rectangle frame = this.Frame;
+        this.EnsureCompanionSearchInput();
+        this.companionSearchInput?.Update();
+        this.EnsureRenameInput();
+
         this.DrawBackground(b);
         IClickableMenu.drawTextureBox(b, frame.X, frame.Y, frame.Width, frame.Height, Color.White);
         this.DrawHeader(b, frame);
@@ -66,27 +88,35 @@ internal sealed class WorldTravelMenu : IClickableMenu
             this.DrawTicketsTab(b, frame);
         this.DrawBottomBar(b, frame);
         base.draw(b);
+        this.DrawDialog(b, frame);
         this.drawMouse(b);
     }
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
         Rectangle frame = this.Frame;
+        if (this.dialogMode != WorldTravelDialogMode.None)
+        {
+            this.HandleDialogClick(x, y, frame);
+            return;
+        }
+
         if (this.CloseButton(frame).Contains(x, y))
         {
-            Game1.playSound("bigDeSelect");
-            this.exitThisMenu();
+            this.CloseMenu();
             return;
         }
 
         if (this.DestinationsTab(frame).Contains(x, y))
         {
+            this.BlurCompanionSearch();
             this.tab = WorldTravelTab.Destinations;
             Game1.playSound("smallSelect");
             return;
         }
         if (this.TicketsTab(frame).Contains(x, y))
         {
+            this.BlurCompanionSearch();
             this.tab = WorldTravelTab.Tickets;
             Game1.playSound("smallSelect");
             return;
@@ -94,11 +124,21 @@ internal sealed class WorldTravelMenu : IClickableMenu
 
         if (this.tab == WorldTravelTab.Destinations)
         {
+            if (this.TryFocusCompanionSearch(x, y))
+                return;
+            if (this.companionSearchInput?.IsFocused == true)
+                this.BlurCompanionSearch();
+
             if (this.TryClickDestinationRow(x, y, frame))
                 return;
+            if (this.RenameButton(frame).Contains(x, y))
+            {
+                this.OpenRenameDialog();
+                return;
+            }
             if (this.KnowledgeButton(frame).Contains(x, y))
             {
-                this.CycleKnowledge();
+                this.OpenKnowledgeDialog();
                 return;
             }
             if (this.BuyButton(frame).Contains(x, y))
@@ -120,18 +160,32 @@ internal sealed class WorldTravelMenu : IClickableMenu
             }
         }
     }
-
     public override void receiveScrollWheelAction(int direction)
     {
+        if (this.dialogMode == WorldTravelDialogMode.Knowledge)
+        {
+            int rowCount = this.knowledgeOptions.Count;
+            int visible = this.KnowledgeRowsVisible();
+            this.knowledgeScroll = Math.Clamp(
+                this.knowledgeScroll - Math.Sign(direction),
+                0,
+                Math.Max(0, rowCount - visible));
+            return;
+        }
+        if (this.dialogMode == WorldTravelDialogMode.Rename)
+            return;
+
         Rectangle frame = this.Frame;
         if (this.tab == WorldTravelTab.Destinations)
         {
+            IReadOnlyList<TravelCompanionOption> companions = this.FilteredCompanions;
+            int capacity = WorldTravelMenuGeometry.CompanionCapacity(this.Layout.Details, this.Compact);
             if (this.CompanionArea(frame).Contains(Game1.getMouseX(), Game1.getMouseY()))
             {
-                int count = this.module.AvailableNpcs.Count;
                 this.companionScroll = TravelCompanionPaging.ClampScroll(
                     this.companionScroll - Math.Sign(direction),
-                    count);
+                    companions.Count,
+                    capacity);
                 return;
             }
 
@@ -153,11 +207,32 @@ internal sealed class WorldTravelMenu : IClickableMenu
     {
         if (key == Keys.Escape)
         {
-            Game1.playSound("bigDeSelect");
-            this.exitThisMenu();
+            if (this.dialogMode != WorldTravelDialogMode.None)
+            {
+                this.CloseDialog();
+                Game1.playSound("bigDeSelect");
+                return;
+            }
+
+            this.CloseMenu();
         }
     }
 
+    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
+    {
+        this.BlurAllInputs();
+        this.companionSearchInput = null;
+        this.companionSearchInputKey = "";
+        this.renameInput = null;
+        this.renameInputKey = "";
+        base.gameWindowSizeChanged(oldBounds, newBounds);
+    }
+
+    public override void emergencyShutDown()
+    {
+        this.BlurAllInputs();
+        base.emergencyShutDown();
+    }
     private WorldTravelMenuLayout Layout =>
         WorldTravelMenuGeometry.Calculate(Game1.uiViewport.Width, Game1.uiViewport.Height);
 
@@ -178,9 +253,21 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private Rectangle BuyButton(Rectangle frame) => ToRectangle(this.Layout.BuyButton);
     private Rectangle CancelButton(Rectangle frame) => ToRectangle(this.Layout.CancelButton);
     private Rectangle BottomBar(Rectangle frame) => ToRectangle(this.Layout.BottomBar);
+    private Rectangle RenameButton(Rectangle frame) => ToRectangle(this.Layout.RenameButton);
+    private Rectangle KnowledgeButton(Rectangle frame) => ToRectangle(this.Layout.KnowledgeButton);
+    private Rectangle CompanionSearch(Rectangle frame) => ToRectangle(this.Layout.CompanionSearch);
 
     private static Rectangle ToRectangle(WorldTravelRect rect) =>
         new(rect.X, rect.Y, rect.Width, rect.Height);
+
+    private static WorldTravelRect ToWorldTravelRect(Rectangle rect) =>
+        new(rect.X, rect.Y, rect.Width, rect.Height);
+
+    private WorldTravelDialogLayout RenameDialogLayout(Rectangle frame) =>
+        WorldTravelDialogGeometry.Rename(ToWorldTravelRect(frame));
+
+    private WorldTravelDialogLayout KnowledgeDialogLayout(Rectangle frame) =>
+        WorldTravelDialogGeometry.Knowledge(ToWorldTravelRect(frame));
 
     private void DrawBackground(SpriteBatch b)
     {
@@ -262,8 +349,12 @@ internal sealed class WorldTravelMenu : IClickableMenu
         int priceOffset = this.Compact ? 48 : 70;
         int knowledgeOffset = this.Compact ? 68 : 102;
         int knowledgeHeight = this.Compact ? 28 : 74;
-        int companionLabelOffset = this.Compact ? 98 : 186;
-        this.DrawText(b, selectedDestination.DisplayName, new Vector2(details.X + 14, details.Y + titleOffset), Ink, 0.92f);
+        int companionLabelOffset = this.Compact ? 96 : 186;
+        Rectangle rename = this.RenameButton(frame);
+        this.DrawFitText(b, selectedDestination.DisplayName,
+            new Rectangle(details.X + 14, details.Y + titleOffset, Math.Max(1, rename.X - details.X - 22), 24),
+            Ink, 0.92f);
+        this.DrawButton(b, rename, this.T("world-travel.button.rename"), enabled: this.module.CanModifyTravel, accent: false);
         this.DrawFitText(b, this.T("world-travel.label.location") + ": " + selectedDestination.LocationUniqueName,
             new Rectangle(details.X + 14, details.Y + locationOffset, details.Width - 28, 22), MutedInk, 0.72f);
         this.DrawFitText(b, this.T("world-travel.label.price") + ": " + selectedDestination.TicketPrice,
@@ -281,28 +372,35 @@ internal sealed class WorldTravelMenu : IClickableMenu
 
     private void DrawCompanions(SpriteBatch b, Rectangle details)
     {
-        IReadOnlyList<string> names = this.module.AvailableNpcs;
-        if (names.Count == 0)
+        this.companionSearchInput?.Draw(b, this.T("world-travel.search.npcs"));
+
+        IReadOnlyList<TravelCompanionOption> options = this.FilteredCompanions;
+        if (options.Count == 0)
         {
-            this.DrawText(b, this.T("world-travel.label.none"),
-                new Vector2(details.X + 14, details.Y + (this.Compact ? 114 : 214)), MutedInk, 0.70f);
+            string key = this.companionSearch.Trim().Length > 0
+                ? "world-travel.search.no-companions"
+                : "world-travel.label.none";
+            Rectangle list = ToRectangle(this.Layout.CompanionList);
+            this.DrawFitText(b, this.T(key),
+                new Rectangle(list.X, list.Y + 4, list.Width, 22), MutedInk, 0.70f);
             return;
         }
 
-        this.companionScroll = TravelCompanionPaging.ClampScroll(this.companionScroll, names.Count);
-        int visible = TravelCompanionPaging.VisibleCount(this.companionScroll, names.Count);
+        int capacity = WorldTravelMenuGeometry.CompanionCapacity(this.Layout.Details, this.Compact);
+        this.companionScroll = TravelCompanionPaging.ClampScroll(this.companionScroll, options.Count, capacity);
+        int visible = TravelCompanionPaging.VisibleCount(this.companionScroll, options.Count, capacity);
         for (int slot = 0; slot < visible; slot++)
         {
             int index = this.companionScroll + slot;
             Rectangle rect = this.CompanionRect(details, slot);
-            string name = names[index];
-            bool selected = this.selectedCompanions.Contains(name);
+            TravelCompanionOption option = options[index];
+            bool selected = this.selectedCompanions.Contains(option.NpcName);
             b.Draw(Game1.staminaRect, rect, selected ? new Color(204, 229, 218) : new Color(245, 233, 206));
             this.DrawOutline(b, rect, selected ? Accent : new Color(180, 151, 105), 1);
-            this.DrawFitText(b, name, new Rectangle(rect.X + 6, rect.Y + 4, rect.Width - 12, 20), Ink, 0.68f);
+            this.DrawFitText(b, option.DisplayName,
+                new Rectangle(rect.X + 6, rect.Y + 4, rect.Width - 12, 20), Ink, 0.68f);
         }
     }
-
     private void DrawTicketsTab(SpriteBatch b, Rectangle frame)
     {
         Rectangle list = this.LeftList(frame);
@@ -360,7 +458,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
             new Rectangle(details.X + 14, details.Y + nextDayOffset, details.Width - 28, 22), MutedInk, 0.70f);
         string companions = selectedOrder.CompanionNpcNames.Count == 0
             ? this.T("world-travel.label.none")
-            : string.Join(", ", selectedOrder.CompanionNpcNames);
+            : string.Join(", ", selectedOrder.CompanionNpcNames.Select(this.module.GetNpcDisplayName));
         this.DrawWrappedText(b, this.T("world-travel.label.companions") + ": " + companions,
             new Rectangle(details.X + 14, details.Y + companionsOffset, details.Width - 28, companionsHeight),
             Ink, 0.70f, 2);
@@ -453,14 +551,15 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private bool TryClickCompanion(int x, int y, Rectangle frame)
     {
         Rectangle details = this.Details(frame);
-        IReadOnlyList<string> names = this.module.AvailableNpcs;
-        this.companionScroll = TravelCompanionPaging.ClampScroll(this.companionScroll, names.Count);
-        int visible = TravelCompanionPaging.VisibleCount(this.companionScroll, names.Count);
+        IReadOnlyList<TravelCompanionOption> options = this.FilteredCompanions;
+        int capacity = WorldTravelMenuGeometry.CompanionCapacity(this.Layout.Details, this.Compact);
+        this.companionScroll = TravelCompanionPaging.ClampScroll(this.companionScroll, options.Count, capacity);
+        int visible = TravelCompanionPaging.VisibleCount(this.companionScroll, options.Count, capacity);
         for (int slot = 0; slot < visible; slot++)
         {
             if (!this.CompanionRect(details, slot).Contains(x, y))
                 continue;
-            string name = names[this.companionScroll + slot];
+            string name = options[this.companionScroll + slot].NpcName;
             if (this.selectedCompanions.Contains(name))
             {
                 this.selectedCompanions.Remove(name);
@@ -480,9 +579,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
         }
         return false;
     }
-
-
-    private void CycleKnowledge()
+    private void OpenRenameDialog()
     {
         TravelDestination? destination = this.SelectedDestination;
         if (destination is null)
@@ -490,25 +587,291 @@ internal sealed class WorldTravelMenu : IClickableMenu
             this.SetStatus(this.T("world-travel.status.select-destination"), true);
             return;
         }
+        if (!this.module.CanModifyTravel)
+        {
+            this.SetStatus(this.T("world-travel.status.multiplayer-unavailable"), true);
+            return;
+        }
 
-        TravelKnowledgeSelectionResult result = this.module.CycleDestinationKnowledge(destination.DestinationId);
+        this.BlurCompanionSearch();
+        this.renameDraft = destination.DisplayName;
+        this.dialogStatus = "";
+        this.dialogMode = WorldTravelDialogMode.Rename;
+        this.EnsureRenameInput();
+        this.renameInput?.Focus();
+        Game1.playSound("smallSelect");
+    }
+
+    private void EnsureRenameInput()
+    {
+        if (this.dialogMode != WorldTravelDialogMode.Rename)
+        {
+            this.renameInput = null;
+            this.renameInputKey = "";
+            return;
+        }
+
+        Rectangle bounds = this.RenameDialogInput(this.Frame);
+        string key = bounds.X + "," + bounds.Y + "," + bounds.Width + "," + bounds.Height;
+        if (this.renameInput is not null && string.Equals(this.renameInputKey, key, StringComparison.Ordinal))
+            return;
+
+        this.renameInput?.Blur();
+        this.renameInput = new WorldTravelTextInput(
+            bounds,
+            this.renameDraft,
+            value => this.renameDraft = value,
+            TravelDestinationRenameService.MaxDisplayNameLength);
+        this.renameInputKey = key;
+        this.renameInput.Focus();
+    }
+
+    private void SaveRename()
+    {
+        TravelDestination? destination = this.SelectedDestination;
+        if (destination is null)
+        {
+            this.dialogStatus = this.T("world-travel.status.select-destination");
+            return;
+        }
+        if (!this.module.CanModifyTravel)
+        {
+            this.dialogStatus = this.T("world-travel.status.multiplayer-unavailable");
+            return;
+        }
+
+        this.renameInput?.Blur();
+        TravelDestinationRenameResult result = this.module.RenameDestination(destination.DestinationId, this.renameDraft);
+        switch (result.Status)
+        {
+            case TravelDestinationRenameStatus.Success:
+                this.SetStatus(this.T("world-travel.status.renamed")
+                    .Replace("{title}", destination.DisplayName, StringComparison.Ordinal));
+                this.CloseDialog();
+                Game1.playSound("smallSelect");
+                break;
+            case TravelDestinationRenameStatus.EmptyName:
+                this.dialogStatus = this.T("world-travel.rename.empty");
+                Game1.playSound("cancel");
+                break;
+            case TravelDestinationRenameStatus.NameTooLong:
+                this.dialogStatus = this.T("world-travel.rename.too-long");
+                Game1.playSound("cancel");
+                break;
+            default:
+                this.dialogStatus = this.T("world-travel.status.rename-failed");
+                Game1.playSound("cancel");
+                break;
+        }
+    }
+
+    private void OpenKnowledgeDialog()
+    {
+        TravelDestination? destination = this.SelectedDestination;
+        if (destination is null)
+        {
+            this.SetStatus(this.T("world-travel.status.select-destination"), true);
+            return;
+        }
+        if (!this.module.CanModifyTravel)
+        {
+            this.SetStatus(this.T("world-travel.status.multiplayer-unavailable"), true);
+            return;
+        }
+        if (!this.CanChangeKnowledge)
+        {
+            this.SetStatus(this.T("world-travel.status.knowledge-none"), true);
+            return;
+        }
+
+        this.BlurCompanionSearch();
+        this.knowledgeOptions = this.module.GetKnowledgeOptions();
+        this.knowledgeScroll = 0;
+        this.dialogStatus = "";
+        this.dialogMode = WorldTravelDialogMode.Knowledge;
+        Game1.playSound("smallSelect");
+    }
+
+    private void HandleDialogClick(int x, int y, Rectangle frame)
+    {
+        if (this.dialogMode == WorldTravelDialogMode.Rename)
+        {
+            WorldTravelDialogLayout dialog = this.RenameDialogLayout(frame);
+            if (ToRectangle(dialog.Input).Contains(x, y))
+            {
+                this.renameInput?.Focus();
+                return;
+            }
+            if (ToRectangle(dialog.CancelButton).Contains(x, y))
+            {
+                this.CloseDialog();
+                Game1.playSound("bigDeSelect");
+                return;
+            }
+            if (ToRectangle(dialog.SaveButton).Contains(x, y))
+                this.SaveRename();
+            return;
+        }
+
+        if (this.dialogMode == WorldTravelDialogMode.Knowledge)
+        {
+            WorldTravelDialogLayout dialog = this.KnowledgeDialogLayout(frame);
+            if (ToRectangle(dialog.CancelButton).Contains(x, y))
+            {
+                this.CloseDialog();
+                Game1.playSound("bigDeSelect");
+                return;
+            }
+
+            Rectangle list = ToRectangle(dialog.List);
+            int visible = dialog.VisibleRows;
+            for (int row = 0; row < visible; row++)
+            {
+                int index = this.knowledgeScroll + row;
+                if (index >= this.knowledgeOptions.Count)
+                    break;
+                if (!this.KnowledgeRow(list, row).Contains(x, y))
+                    continue;
+                this.SelectKnowledge(this.knowledgeOptions[index]);
+                return;
+            }
+        }
+    }
+
+    private void SelectKnowledge(WorldKnowledgeBridgeEntry entry)
+    {
+        TravelDestination? destination = this.SelectedDestination;
+        if (destination is null)
+            return;
+        if (!this.module.CanModifyTravel)
+        {
+            this.dialogStatus = this.T("world-travel.status.multiplayer-unavailable");
+            return;
+        }
+
+        TravelKnowledgeSelectionResult result = this.module.SelectDestinationKnowledge(
+            destination.DestinationId,
+            entry.Id);
         if (result.Status == TravelKnowledgeSelectionStatus.Success)
         {
-            string title = result.Entry?.Title ?? destination.LocationUniqueName;
+            string title = (result.Entry?.Title ?? "").Trim();
+            if (title.Length == 0)
+                title = (result.Entry?.Content ?? "").Trim();
+            if (title.Length == 0)
+                title = destination.KnowledgeTitle.Trim();
+            if (title.Length == 0)
+                title = destination.LocationUniqueName;
+
             this.SetStatus(this.T("world-travel.status.knowledge-linked")
-                .ToString()
                 .Replace("{title}", title, StringComparison.Ordinal));
+            this.CloseDialog();
             Game1.playSound("smallSelect");
             return;
         }
 
-        string key = result.Status == TravelKnowledgeSelectionStatus.NoKnowledge
-            ? "world-travel.status.knowledge-none"
-            : "world-travel.status.knowledge-failed";
-        this.SetStatus(this.T(key), true);
+        this.dialogStatus = result.Status == TravelKnowledgeSelectionStatus.NoKnowledge
+            ? this.T("world-travel.status.knowledge-none")
+            : this.T("world-travel.status.knowledge-failed");
         Game1.playSound("cancel");
     }
 
+    private void DrawDialog(SpriteBatch b, Rectangle frame)
+    {
+        if (this.dialogMode == WorldTravelDialogMode.None)
+            return;
+
+        b.Draw(Game1.staminaRect,
+            new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height),
+            Color.Black * 0.52f);
+        if (this.dialogMode == WorldTravelDialogMode.Rename)
+            this.DrawRenameDialog(b, frame);
+        else
+            this.DrawKnowledgeDialog(b, frame);
+    }
+
+    private void DrawRenameDialog(SpriteBatch b, Rectangle frame)
+    {
+        WorldTravelDialogLayout dialog = this.RenameDialogLayout(frame);
+        Rectangle panel = ToRectangle(dialog.Panel);
+        IClickableMenu.drawTextureBox(b, panel.X, panel.Y, panel.Width, panel.Height, Color.White);
+        this.DrawText(b, this.T("world-travel.rename.heading"),
+            new Vector2(panel.X + 16, panel.Y + 12), Ink, 0.92f);
+        this.DrawText(b, this.T("world-travel.rename.label"),
+            new Vector2(panel.X + 16, panel.Y + 42), MutedInk, 0.72f);
+        this.renameInput?.Draw(b, this.T("world-travel.rename.label"));
+        this.DrawButton(b, ToRectangle(dialog.CancelButton), this.T("world-travel.dialog.cancel"),
+            enabled: true, accent: false);
+        this.DrawButton(b, ToRectangle(dialog.SaveButton), this.T("world-travel.dialog.save"),
+            enabled: true, accent: true);
+        if (this.dialogStatus.Length > 0)
+        {
+            this.DrawFitText(b, this.dialogStatus,
+                ToRectangle(this.RenameDialogLayout(frame).Status), Danger, 0.68f);
+        }
+    }
+
+    private void DrawKnowledgeDialog(SpriteBatch b, Rectangle frame)
+    {
+        WorldTravelDialogLayout dialog = this.KnowledgeDialogLayout(frame);
+        Rectangle panel = ToRectangle(dialog.Panel);
+        IClickableMenu.drawTextureBox(b, panel.X, panel.Y, panel.Width, panel.Height, Color.White);
+        this.DrawText(b, this.T("world-travel.knowledge.heading"),
+            new Vector2(panel.X + 16, panel.Y + 12), Ink, 0.92f);
+        TravelDestination? destination = this.SelectedDestination;
+        string current = destination?.KnowledgeTitle.Length > 0
+            ? destination.KnowledgeTitle
+            : destination?.LocationUniqueName ?? "";
+        this.DrawFitText(b, this.T("world-travel.knowledge.current").Replace("{title}", current, StringComparison.Ordinal),
+            new Rectangle(panel.X + 16, panel.Y + 34, panel.Width - 32, 20), MutedInk, 0.68f);
+
+        Rectangle list = ToRectangle(dialog.List);
+        if (this.knowledgeOptions.Count == 0)
+        {
+            this.DrawFitText(b, this.T("world-travel.status.knowledge-none"),
+                new Rectangle(list.X, list.Y + 4, list.Width, 22), MutedInk, 0.72f);
+        }
+        else
+        {
+            int visible = this.KnowledgeRowsVisible();
+            this.knowledgeScroll = Math.Clamp(
+                this.knowledgeScroll,
+                0,
+                Math.Max(0, this.knowledgeOptions.Count - visible));
+            for (int row = 0; row < visible; row++)
+            {
+                int index = this.knowledgeScroll + row;
+                if (index >= this.knowledgeOptions.Count)
+                    break;
+                WorldKnowledgeBridgeEntry entry = this.knowledgeOptions[index];
+                Rectangle rowRect = this.KnowledgeRow(list, row);
+                bool selected = destination is not null
+                    && string.Equals(entry.Id, destination.KnowledgeEntryId, StringComparison.OrdinalIgnoreCase);
+                b.Draw(Game1.staminaRect, rowRect,
+                    selected ? new Color(204, 229, 218) : new Color(249, 238, 211));
+                this.DrawOutline(b, rowRect, selected ? Accent : new Color(180, 151, 105), 1);
+                string title = string.IsNullOrWhiteSpace(entry.Title) ? entry.Content : entry.Title;
+                this.DrawFitText(b, title,
+                    new Rectangle(rowRect.X + 8, rowRect.Y + 3, rowRect.Width - 16, 20), Ink, 0.70f);
+            }
+        }
+
+        this.DrawButton(b, ToRectangle(dialog.CancelButton), this.T("world-travel.dialog.cancel"),
+            enabled: true, accent: false);
+        if (this.dialogStatus.Length > 0)
+        {
+            this.DrawFitText(b, this.dialogStatus,
+                ToRectangle(this.KnowledgeDialogLayout(frame).Status), Danger, 0.68f);
+        }
+    }
+
+    private Rectangle RenameDialogInput(Rectangle frame) =>
+        ToRectangle(this.RenameDialogLayout(frame).Input);
+
+    private Rectangle KnowledgeRow(Rectangle list, int row) =>
+        ToRectangle(WorldTravelDialogGeometry.Row(ToWorldTravelRect(list), row));
+
+    private int KnowledgeRowsVisible() =>
+        this.KnowledgeDialogLayout(this.Frame).VisibleRows;
     private void BuySelectedDestination()
     {
         TravelDestination? destination = this.SelectedDestination;
@@ -578,7 +941,8 @@ internal sealed class WorldTravelMenu : IClickableMenu
         && this.module.IsDestinationAvailable(this.SelectedDestination);
 
     private bool CanChangeKnowledge =>
-        this.module.IsKnowledgeAvailable
+        this.module.CanModifyTravel
+        && this.module.IsKnowledgeAvailable
         && this.module.GetKnowledgeOptions().Count > 0;
 
     private TravelDestination? SelectedDestination =>
@@ -596,21 +960,76 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private Rectangle RowRect(Rectangle list, int row) =>
         new(list.X + 8, list.Y + 38 + row * 34, list.Width - 16, 30);
 
-    private Rectangle KnowledgeButton(Rectangle frame)
+    private IReadOnlyList<TravelCompanionOption> FilteredCompanions =>
+        TravelCompanionSearch.Filter(this.module.AvailableNpcs, this.companionSearch);
+
+    private void EnsureCompanionSearchInput()
     {
-        Rectangle details = this.Details(frame);
-        int width = this.Compact ? 92 : 104;
-        return new Rectangle(
-            details.Right - width - 14,
-            details.Y + (this.Compact ? 68 : 102),
-            width,
-            24);
+        Rectangle bounds = this.CompanionSearch(this.Frame);
+        string key = bounds.X + "," + bounds.Y + "," + bounds.Width + "," + bounds.Height;
+        if (this.companionSearchInput is not null
+            && string.Equals(this.companionSearchInputKey, key, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        this.companionSearchInput?.Blur();
+        this.companionSearchInput = new WorldTravelTextInput(
+            bounds,
+            this.companionSearch,
+            value => this.companionSearch = value,
+            maxLength: 100,
+            onChanged: value =>
+            {
+                this.companionSearch = value;
+                this.companionScroll = 0;
+            });
+        this.companionSearchInputKey = key;
+    }
+
+    private bool TryFocusCompanionSearch(int x, int y)
+    {
+        if (this.companionSearchInput?.Contains(x, y) != true)
+            return false;
+
+        if (this.companionSearchInput.IsFocused)
+            return true;
+        this.BlurAllInputs();
+        this.companionSearchInput.Focus();
+        return true;
+    }
+
+    private void BlurCompanionSearch()
+    {
+        this.companionSearchInput?.Blur();
+    }
+
+    private void BlurAllInputs()
+    {
+        this.companionSearchInput?.Blur();
+        this.renameInput?.Blur();
+    }
+
+    private void CloseDialog()
+    {
+        this.renameInput?.Blur();
+        this.renameInput = null;
+        this.renameInputKey = "";
+        this.dialogMode = WorldTravelDialogMode.None;
+        this.dialogStatus = "";
+    }
+
+    private void CloseMenu()
+    {
+        this.BlurAllInputs();
+        Game1.playSound("bigDeSelect");
+        this.exitThisMenu();
     }
 
     private Rectangle CompanionArea(Rectangle frame)
     {
         Rectangle details = this.Details(frame);
-        int start = details.Y + (this.Compact ? 98 : 186);
+        int start = this.CompanionSearch(frame).Y;
         return new Rectangle(details.X, start, details.Width, Math.Max(1, details.Bottom - start));
     }
 
@@ -619,7 +1038,6 @@ internal sealed class WorldTravelMenu : IClickableMenu
         var rect = new WorldTravelRect(details.X, details.Y, details.Width, details.Height);
         return ToRectangle(WorldTravelMenuGeometry.CompanionRect(rect, index, this.Compact));
     }
-
     private string StatusKey(TravelOrderStatus status) => status switch
     {
         TravelOrderStatus.Scheduled => "world-travel.ticket.status.scheduled",

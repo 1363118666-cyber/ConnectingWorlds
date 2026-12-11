@@ -142,16 +142,6 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             this.DrawButton(b, this.saveButton, this.T("world-knowledge.save"));
             this.DrawButton(b, this.cancelButton, this.T("world-knowledge.cancel"));
         }
-        else if (this.mode == Mode.CategoryName)
-        {
-            this.categoryNameInput = new WorldKnowledgeTextInput(
-                this.T("world-knowledge.category.name"),
-                this.categoryNameField,
-                this.categoryName,
-                value => this.categoryName = value,
-                WorldKnowledgeCategoryService.MaxNameChars);
-            this.inputs.Add(this.categoryNameInput);
-        }
         else if (this.mode == Mode.List)
         {
             this.DrawButton(b, this.newButton, this.T("world-knowledge.new"));
@@ -759,9 +749,9 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             (WorldKnowledgeCategoryIds.Other, this.T("world-knowledge.filter.other"), false)
         };
         options.AddRange(this.customCategories.Select(category => (category.Id, category.Name, false)));
-        options.Add(forEditor
-            ? (CreateCategoryAction, this.T("world-knowledge.category.new"), true)
-            : (ManageCategoryAction, this.T("world-knowledge.category.manage"), true));
+        options.Add((CreateCategoryAction, this.T("world-knowledge.category.new"), true));
+        if (!forEditor)
+            options.Add((ManageCategoryAction, this.T("world-knowledge.category.manage"), true));
         return options;
     }
 

@@ -26,6 +26,10 @@ public sealed record WorldTravelMenuLayout(
     WorldTravelRect CancelButton,
     WorldTravelRect DestinationStatus,
     WorldTravelRect TicketStatus,
+    WorldTravelRect RenameButton,
+    WorldTravelRect KnowledgeButton,
+    WorldTravelRect CompanionSearch,
+    WorldTravelRect CompanionList,
     bool Compact);
 
 public static class WorldTravelMenuGeometry
@@ -95,6 +99,27 @@ public static class WorldTravelMenuGeometry
             Math.Max(1, bottomBar.Right - ticketStatusX),
             bottomBar.Height);
 
+        var renameButton = new WorldTravelRect(
+            details.Right - (compact ? 76 : 96) - 14,
+            details.Y + (compact ? 4 : 8),
+            compact ? 76 : 96,
+            compact ? 24 : 28);
+        var knowledgeButton = new WorldTravelRect(
+            details.Right - (compact ? 92 : 104) - 14,
+            details.Y + (compact ? 62 : 98),
+            compact ? 92 : 104,
+            24);
+        var companionSearch = new WorldTravelRect(
+            details.X + 14,
+            details.Y + (compact ? 112 : 204),
+            Math.Max(1, details.Width - 28),
+            compact ? 30 : 32);
+        var companionList = new WorldTravelRect(
+            companionSearch.X,
+            companionSearch.Bottom + 4,
+            companionSearch.Width,
+            Math.Max(1, details.Bottom - companionSearch.Bottom - 8));
+
         return new WorldTravelMenuLayout(
             frame,
             header,
@@ -108,23 +133,43 @@ public static class WorldTravelMenuGeometry
             cancel,
             destinationStatus,
             ticketStatus,
+            renameButton,
+            knowledgeButton,
+            companionSearch,
+            companionList,
             compact);
     }
 
-    public static int CompanionColumns(WorldTravelRect details) => details.Width >= 260 ? 2 : 1;
+    public static int CompanionColumns(WorldTravelRect list) => list.Width >= 260 ? 2 : 1;
+
+    public static int CompanionCapacity(WorldTravelRect details, bool compact)
+    {
+        var list = new WorldTravelRect(
+            details.X + 14,
+            details.Y + (compact ? 146 : 240),
+            Math.Max(1, details.Width - 28),
+            Math.Max(1, details.Bottom - (details.Y + (compact ? 146 : 240)) - 4));
+        int rowHeight = compact ? 24 : 32;
+        int rows = Math.Max(1, list.Height / rowHeight);
+        return Math.Clamp(rows * CompanionColumns(list), 1, TravelCompanionPaging.PageSize);
+    }
 
     public static WorldTravelRect CompanionRect(WorldTravelRect details, int index, bool compact)
     {
-        int columns = CompanionColumns(details);
+        var list = new WorldTravelRect(
+            details.X + 14,
+            details.Y + (compact ? 146 : 240),
+            Math.Max(1, details.Width - 28),
+            Math.Max(1, details.Bottom - (details.Y + (compact ? 146 : 240)) - 4));
+        int columns = CompanionColumns(list);
         int gap = 8;
-        int width = Math.Max(1, (details.Width - 28 - (columns - 1) * gap) / columns);
+        int width = Math.Max(1, (list.Width - (columns - 1) * gap) / columns);
         int rowHeight = compact ? 24 : 32;
-        int startY = details.Y + (compact ? 114 : 214);
         int column = index % columns;
         int row = index / columns;
         return new WorldTravelRect(
-            details.X + 14 + column * (width + gap),
-            startY + row * rowHeight,
+            list.X + column * (width + gap),
+            list.Y + row * rowHeight,
             width,
             Math.Max(1, rowHeight - 4));
     }

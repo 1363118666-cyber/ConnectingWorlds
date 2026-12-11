@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using ConnectingWorlds.AliveNpcs.Core.Config;
 using ConnectingWorlds.AliveNpcs.Integrations.AliveNpcs;
+using ConnectingWorlds.AliveNpcs.Shared.World;
 using ConnectingWorlds.AliveNpcs.Shared.WorldKnowledge;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -23,7 +24,7 @@ internal sealed class WorldTravelModule
     private readonly IMonitor monitor;
     private readonly ModConfig config;
     private readonly IWorldKnowledgeEntryCatalog knowledge;
-    private readonly List<string> availableNpcs = new();
+    private readonly List<TravelCompanionOption> availableNpcs = new();
 
     private GlobalDestinationStore? destinationStore;
     private WorldTravelSaveData saveData = new();
@@ -66,7 +67,7 @@ internal sealed class WorldTravelModule
         this.destinationStore?.Catalog ?? new WorldTravelDestinationCatalog();
 
     public WorldTravelSaveData SaveData => this.saveData;
-    public IReadOnlyList<string> AvailableNpcs => this.availableNpcs;
+    public IReadOnlyList<TravelCompanionOption> AvailableNpcs => this.availableNpcs;
     public string LoadError => this.loadError;
     public bool IsSaveLoaded => this.saveLoaded;
     public bool CanModifyTravel => Game1.IsMasterGame;
@@ -204,53 +205,58 @@ internal sealed class WorldTravelModule
             return Array.Empty<WorldKnowledgeBridgeEntry>();
 
         return this.knowledge.GetEntries()
-            .Where(entry => TravelKnowledgeMatcher.IsLocationCandidate(entry)
-                && entry!.Enabled
+            .Where(entry => entry is not null
+                && entry.Enabled
                 && !string.IsNullOrWhiteSpace(entry.Id)
                 && !string.IsNullOrWhiteSpace(entry.Content))
-            .OrderByDescending(entry =>
+            .OrderByDescending(entry => TravelKnowledgeMatcher.IsLocationCandidate(entry))
+            .ThenBy(entry =>
                 string.Equals(entry.SourcePresetId, WorldKnowledgeBridgeSources.LocationChannel, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(entry.SourcePresetId, WorldKnowledgeBridgeSources.WorldMap, StringComparison.OrdinalIgnoreCase))
+                || string.Equals(entry.SourcePresetId, WorldKnowledgeBridgeSources.WorldMap, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
             .ThenBy(entry => entry.Title, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
     }
 
-    public TravelKnowledgeSelectionResult CycleDestinationKnowledge(string destinationId)
+    public TravelKnowledgeSelectionResult SelectDestinationKnowledge(string destinationId, string knowledgeId)
     {
         TravelDestination? destination = this.Catalog.Destinations.FirstOrDefault(candidate =>
             string.Equals(candidate.DestinationId, destinationId, StringComparison.Ordinal));
         if (destination is null)
             return new TravelKnowledgeSelectionResult { Status = TravelKnowledgeSelectionStatus.DestinationMissing };
 
-        IReadOnlyList<WorldKnowledgeBridgeEntry> options = this.GetKnowledgeOptions();
-        if (options.Count == 0)
+        WorldKnowledgeBridgeEntry? entry = this.GetKnowledgeOptions()
+            .FirstOrDefault(candidate => string.Equals(candidate.Id, knowledgeId, StringComparison.OrdinalIgnoreCase));
+        if (entry is null)
             return new TravelKnowledgeSelectionResult { Status = TravelKnowledgeSelectionStatus.NoKnowledge };
 
-        int current = -1;
-        for (int index = 0; index < options.Count; index++)
-        {
-            if (string.Equals(options[index].Id, destination.KnowledgeEntryId, StringComparison.OrdinalIgnoreCase))
-            {
-                current = index;
-                break;
-            }
-        }
-
-        int nextIndex = current >= 0 ? (current + 1) % options.Count : 0;
-        WorldKnowledgeBridgeEntry selected = options[nextIndex];
-        TravelKnowledgeState before = TravelKnowledgeSnapshot.Capture(destination);
-        TravelKnowledgeSnapshot.Apply(
+        TravelKnowledgeSelectionResult result = TravelKnowledgeSelectionService.TrySelect(
             destination,
-            selected,
-            destination.LocationUniqueName,
-            this.T("world-travel.default-knowledge"),
-            destination.LocationUniqueName);
-        if (this.SaveCatalog(out string saveError))
-            return new TravelKnowledgeSelectionResult { Status = TravelKnowledgeSelectionStatus.Success, Entry = selected };
+            entry,
+            () => this.SaveCatalog(out _));
+        if (result.Status == TravelKnowledgeSelectionStatus.SaveFailed)
+            this.monitor.Log($"Could not save the selected travel knowledge for destination {destinationId}.", LogLevel.Warn);
+        return result;
+    }
 
-        TravelKnowledgeSnapshot.Restore(destination, before);
-        this.monitor.Log($"Could not save the selected travel knowledge: {saveError}", LogLevel.Warn);
-        return new TravelKnowledgeSelectionResult { Status = TravelKnowledgeSelectionStatus.SaveFailed };
+    public TravelDestinationRenameResult RenameDestination(string destinationId, string displayName)
+    {
+        TravelDestination? destination = this.Catalog.Destinations.FirstOrDefault(candidate =>
+            string.Equals(candidate.DestinationId, destinationId, StringComparison.Ordinal));
+        TravelDestinationRenameResult result = TravelDestinationRenameService.TryRename(
+            destination,
+            displayName,
+            () => this.SaveCatalog(out _));
+        if (result.Status == TravelDestinationRenameStatus.SaveFailed)
+            this.monitor.Log($"Could not save the renamed travel destination {destinationId}.", LogLevel.Warn);
+        return result;
+    }
+
+    public string GetNpcDisplayName(string npcName)
+    {
+        string internalName = (npcName ?? "").Trim();
+        TravelCompanionOption? option = this.availableNpcs.FirstOrDefault(candidate =>
+            string.Equals(candidate.NpcName, internalName, StringComparison.OrdinalIgnoreCase));
+        return option?.DisplayName ?? NpcDisplayNameResolver.Resolve(internalName);
     }
 
     public TravelPurchaseResult TryPurchase(string destinationId, IReadOnlyList<string> companionNpcNames)
@@ -1021,7 +1027,10 @@ internal sealed class WorldTravelModule
             });
         }
 
-        this.availableNpcs.AddRange(names.OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
+        this.availableNpcs.AddRange(names
+            .Select(name => new TravelCompanionOption(name, NpcDisplayNameResolver.Resolve(name)))
+            .OrderBy(option => option.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(option => option.NpcName, StringComparer.OrdinalIgnoreCase));
     }
 
     private string T(string key) => this.helper.Translation.Get(key).ToString();

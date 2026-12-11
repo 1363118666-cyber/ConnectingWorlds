@@ -1,6 +1,6 @@
 using StardewValley;
 
-namespace ConnectingWorlds.AliveNpcs.Modules.WorldChannel;
+namespace ConnectingWorlds.AliveNpcs.Shared.World;
 
 /// <summary>Resolves an NPC internal name to the current game display name without leaking localization tokens.</summary>
 internal static class NpcDisplayNameResolver

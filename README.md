@@ -71,10 +71,10 @@ Key source capabilities:
 
 - Record a destination with the `D4` shortcut and return home with `D5`.
 - Ticket purchase, cancellation, refunds, scheduled departure, and return handling.
-- Up to two AliveNpcs NPC companions, with availability checks and restoration.
+- Searchable companion selection for up to two AliveNpcs NPCs, with availability checks and restoration.
 - Active-trip dialogue context for participating NPCs.
 - Two-day trip memories after returning and fourteen-day memories after a missed departure.
-- Optional links from a destination to World Knowledge.
+- Rename recorded destinations and choose their linked World Knowledge entry.
 
 ## How the Modules Work Together
 
@@ -124,7 +124,7 @@ tests/              Automated tests for logic, contracts, layouts, and localizat
 
 Connecting Worlds is a source preview under active development.
 
-- Automated tests: **713/713 passed**.
+- Automated tests: **732/732 passed**.
 - Local Release-configuration build: **0 errors** (one existing CS9057 analyzer warning).
 - AliveNpcs 1.8.6: **incompatible** because the required upstream interfaces are absent.
 - Upstream API PR #46: **open and awaiting review; not merged**.

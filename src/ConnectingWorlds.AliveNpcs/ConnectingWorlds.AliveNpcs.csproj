@@ -13,7 +13,7 @@
     <EnableHarmony>true</EnableHarmony>
     <EnableModDeploy>false</EnableModDeploy>
     <EnableModZip>false</EnableModZip>
-    <AliveNpcsAssembly Condition="'$(AliveNpcsAssembly)' == ''">$(GamePath)\Mods\AliveNpcs\AliveNpcs\AliveNpcs.dll</AliveNpcsAssembly>
+    <AliveNpcsAssembly Condition="'$(AliveNpcsAssembly)' == ''">$(GamePath)\Mods\AliveNpcs\AliveNpcs.dll</AliveNpcsAssembly>
   </PropertyGroup>
 
   <ItemGroup>

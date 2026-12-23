@@ -37,6 +37,38 @@ internal sealed partial class WorldMapMenu
         this.DrawText(b, "X", new Vector2(close.Center.X - 7, close.Center.Y - 13), Color.White, 0.95f);
     }
 
+    private void DrawLayerBar(SpriteBatch b)
+    {
+        Rectangle bar = ToXna(this.layout.LayerBar);
+        b.Draw(Game1.staminaRect, bar, new Color(231, 216, 184));
+        for (int index = 0; index < 3; index++)
+        {
+            var value = (WorldMapLayer)index;
+            Rectangle button = this.LayerButton(index);
+            bool active = this.layer == value;
+            bool hover = button.Contains(Game1.getMouseX(), Game1.getMouseY());
+            b.Draw(Game1.staminaRect, button,
+                active ? Highlight : hover ? new Color(252, 245, 225) : Panel);
+            b.Draw(Game1.staminaRect, new Rectangle(button.X, button.Y, button.Width, 2),
+                active ? new Color(117, 76, 38) : new Color(188, 155, 94));
+            float scale = button.Height >= 26 ? 0.70f : 0.58f;
+            int textHeight = button.Height >= 26 ? 18 : 14;
+            this.DrawFitText(b, this.LayerLabel(value),
+                new Rectangle(button.X + 4, button.Y + Math.Max(2, (button.Height - textHeight) / 2), button.Width - 8, textHeight),
+                Ink, scale);
+        }
+    }
+
+    private string LayerLabel(WorldMapLayer value)
+    {
+        return this.T(value switch
+        {
+            WorldMapLayer.Background => "world-map.layer.background",
+            WorldMapLayer.Decoration => "world-map.layer.decoration",
+            _ => "world-map.layer.places"
+        });
+    }
+
     private void DrawToolbar(SpriteBatch b)
     {
         Rectangle toolbar = ToXna(this.layout.Toolbar);
@@ -44,25 +76,23 @@ internal sealed partial class WorldMapMenu
         string[] keys =
         {
             "world-map.tool.brush", "world-map.tool.eraser", "world-map.tool.fill",
+            "world-map.tool.line", "world-map.tool.rectangle",
             "world-map.action.undo", "world-map.action.redo", "world-map.action.zoom-in",
             "world-map.action.zoom-out", "world-map.action.fit"
         };
         for (int index = 0; index < keys.Length; index++)
         {
             Rectangle button = this.ToolbarButton(index);
-            bool active = (index == 0 && this.tool == WorldMapTool.Brush)
-                || (index == 1 && this.tool == WorldMapTool.Eraser)
-                || (index == 2 && this.tool == WorldMapTool.Fill);
-            bool enabled = index >= 3 || index == 0 || index == 1 || index == 2;
-            if (index == 3) enabled = this.module.Editor.CanUndo;
-            if (index == 4) enabled = this.module.Editor.CanRedo;
+            bool active = index <= 4 && (int)this.tool == index;
+            bool enabled = true;
+            if (index == 5) enabled = this.module.Editor.CanUndo;
+            if (index == 6) enabled = this.module.Editor.CanRedo;
             bool hover = button.Contains(Game1.getMouseX(), Game1.getMouseY());
             b.Draw(Game1.staminaRect, button, active ? Highlight : hover ? new Color(252, 245, 225) : enabled ? Panel : Disabled);
             b.Draw(Game1.staminaRect, new Rectangle(button.X, button.Y, button.Width, 2), active ? new Color(117, 76, 38) : new Color(188, 155, 94));
             this.DrawToolbarIcon(b, index, Inset(button, 8, 8), enabled ? Ink : MutedInk);
         }
     }
-
     private void DrawToolbarIcon(SpriteBatch b, int index, Rectangle bounds, Color color)
     {
         int cx = bounds.Center.X;
@@ -84,20 +114,30 @@ internal sealed partial class WorldMapMenu
                 b.Draw(Game1.staminaRect, new Rectangle(cx + 9, cy - 4, 4, 6), color);
                 break;
             case 3:
+                for (int i = 0; i < 6; i++)
+                    b.Draw(Game1.staminaRect, new Rectangle(cx - 10 + i * 4, cy + 8 - i * 3, 4, 4), color);
+                break;
+            case 4:
+                b.Draw(Game1.staminaRect, new Rectangle(cx - 10, cy - 8, 20, 3), color);
+                b.Draw(Game1.staminaRect, new Rectangle(cx - 10, cy + 5, 20, 3), color);
+                b.Draw(Game1.staminaRect, new Rectangle(cx - 10, cy - 8, 3, 16), color);
+                b.Draw(Game1.staminaRect, new Rectangle(cx + 7, cy - 8, 3, 16), color);
+                break;
+            case 5:
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 8, cy - 7, 3, 12), color);
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 5, cy, 8, 4), color);
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 1, cy - 8, 8, 4), color);
                 break;
-            case 4:
+            case 6:
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 4, cy - 8, 8, 4), color);
                 b.Draw(Game1.staminaRect, new Rectangle(cx, cy - 5, 3, 12), color);
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 4, cy + 4, 8, 4), color);
                 break;
-            case 5:
+            case 7:
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 10, cy - 2, 20, 4), color);
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 2, cy - 10, 4, 20), color);
                 break;
-            case 6:
+            case 8:
                 b.Draw(Game1.staminaRect, new Rectangle(cx - 10, cy - 2, 20, 4), color);
                 break;
             default:
@@ -108,7 +148,6 @@ internal sealed partial class WorldMapMenu
                 break;
         }
     }
-
     private void DrawCanvas(SpriteBatch b)
     {
         Rectangle canvas = ToXna(this.layout.Canvas);
@@ -116,8 +155,33 @@ internal sealed partial class WorldMapMenu
         var inner = Inset(canvas, 2, 2);
         b.Draw(Game1.staminaRect, inner, Paper);
 
-        WorldMapPlace? selected = this.SelectedPlace;
+        WorldMapPlace? selected = this.layer == WorldMapLayer.Places ? this.SelectedPlace : null;
         int size = this.camera.CellSize;
+        for (int y = 0; y < this.module.Map.Height; y++)
+        {
+            for (int x = 0; x < this.module.Map.Width; x++)
+            {
+                var cell = new WorldMapCell(x, y);
+                string? colorId = this.module.Map.GetBackgroundColor(cell);
+                if (colorId is null) continue;
+                WorldMapScreenPoint origin = this.camera.CellOrigin(cell);
+                Rectangle visible = Rectangle.Intersect(new Rectangle(origin.X, origin.Y, size, size), inner);
+                if (visible.Width <= 0 || visible.Height <= 0) continue;
+                b.Draw(Game1.staminaRect, visible, this.PaletteColor(colorId));
+            }
+        }
+
+        for (int y = 0; y < this.module.Map.Height; y++)
+        {
+            for (int x = 0; x < this.module.Map.Width; x++)
+            {
+                var cell = new WorldMapCell(x, y);
+                if (this.module.Map.GetDecoration(cell) is not WorldMapDecoration decoration)
+                    continue;
+                this.DrawDecoration(b, inner, cell, decoration, size);
+            }
+        }
+
         for (int y = 0; y < this.module.Map.Height; y++)
         {
             for (int x = 0; x < this.module.Map.Width; x++)
@@ -138,6 +202,9 @@ internal sealed partial class WorldMapMenu
         if (size >= 8)
             this.DrawGrid(b, inner);
 
+        if (this.painting && (this.shapeStart is not null || this.shapeEnd is not null))
+            this.DrawShapePreview(b, inner, size);
+
         if (selected is not null)
             this.DrawSelectedPlaceOutline(b, inner, selected);
 
@@ -151,6 +218,76 @@ internal sealed partial class WorldMapMenu
         b.Draw(Game1.staminaRect, new Rectangle(canvas.X, canvas.Bottom - 2, canvas.Width, 2), new Color(148, 112, 70));
     }
 
+    private void DrawDecoration(
+        SpriteBatch b,
+        Rectangle clip,
+        WorldMapCell cell,
+        WorldMapDecoration decoration,
+        int size)
+    {
+        WorldMapScreenPoint origin = this.camera.CellOrigin(cell);
+        var rect = new Rectangle(origin.X, origin.Y, size, size);
+        Rectangle visible = Rectangle.Intersect(rect, clip);
+        if (visible.Width <= 0 || visible.Height <= 0) return;
+
+        Color baseColor = this.PaletteColor(decoration.ColorId);
+        Color fill = decoration.Kind == WorldMapDecorationKind.District
+            ? new Color(baseColor.R, baseColor.G, baseColor.B, (byte)150)
+            : baseColor;
+        b.Draw(Game1.staminaRect, visible, fill);
+
+        int lineWidth = decoration.Kind == WorldMapDecorationKind.Route
+            ? Math.Max(1, Math.Min(2, size / 10))
+            : 1;
+        byte alpha = decoration.Kind == WorldMapDecorationKind.District ? (byte)185 : (byte)255;
+        var edge = new Color(
+            (byte)(baseColor.R * 0.42f),
+            (byte)(baseColor.G * 0.42f),
+            (byte)(baseColor.B * 0.42f),
+            alpha);
+        WorldMapDecoration? current = decoration;
+        if (this.module.Map.GetDecoration(new WorldMapCell(cell.X, cell.Y - 1)) != current)
+            this.DrawClippedLine(b, clip, new Rectangle(rect.X, rect.Y, rect.Width, lineWidth), edge);
+        if (this.module.Map.GetDecoration(new WorldMapCell(cell.X, cell.Y + 1)) != current)
+            this.DrawClippedLine(b, clip, new Rectangle(rect.X, rect.Bottom - lineWidth, rect.Width, lineWidth), edge);
+        if (this.module.Map.GetDecoration(new WorldMapCell(cell.X - 1, cell.Y)) != current)
+            this.DrawClippedLine(b, clip, new Rectangle(rect.X, rect.Y, lineWidth, rect.Height), edge);
+        if (this.module.Map.GetDecoration(new WorldMapCell(cell.X + 1, cell.Y)) != current)
+            this.DrawClippedLine(b, clip, new Rectangle(rect.Right - lineWidth, rect.Y, lineWidth, rect.Height), edge);
+    }
+
+    private void DrawShapePreview(SpriteBatch b, Rectangle clip, int size)
+    {
+        if (this.shapeStart is not WorldMapCell start || this.shapeEnd is not WorldMapCell end)
+            return;
+
+        IReadOnlyList<WorldMapCell> cells = this.tool == WorldMapTool.Rectangle
+            ? WorldMapStroke.Rectangle(start, end)
+            : WorldMapStroke.Interpolate(start, end);
+        Color color = this.ShapePreviewColor();
+        var fill = new Color(color.R, color.G, color.B, (byte)155);
+        foreach (WorldMapCell cell in cells)
+        {
+            if (!this.module.Map.IsInside(cell)) continue;
+            WorldMapScreenPoint origin = this.camera.CellOrigin(cell);
+            Rectangle visible = Rectangle.Intersect(new Rectangle(origin.X, origin.Y, size, size), clip);
+            if (visible.Width > 0 && visible.Height > 0)
+                b.Draw(Game1.staminaRect, visible, fill);
+        }
+    }
+
+    private Color ShapePreviewColor()
+    {
+        if (this.tool == WorldMapTool.Eraser)
+            return new Color(255, 250, 235);
+        if (this.layer == WorldMapLayer.Background)
+            return this.PaletteColor(this.backgroundColor);
+        if (this.layer == WorldMapLayer.Decoration)
+            return this.PaletteColor(this.decorationColor);
+        return this.SelectedPlace is WorldMapPlace place
+            ? this.PlaceColor(place)
+            : new Color(255, 250, 235);
+    }
     private void DrawGrid(SpriteBatch b, Rectangle clip)
     {
         int size = this.camera.CellSize;
@@ -282,6 +419,11 @@ internal sealed partial class WorldMapMenu
     {
         Rectangle details = ToXna(this.layout.Details);
         b.Draw(Game1.staminaRect, details, new Color(247, 235, 207));
+        if (this.layer != WorldMapLayer.Places)
+        {
+            this.DrawLayerDetails(b, details);
+            return;
+        }
         WorldMapPlace? place = this.SelectedPlace;
         if (place is null)
         {
@@ -326,27 +468,56 @@ internal sealed partial class WorldMapMenu
         this.DrawDetailsPalette(b, palette, place.ColorId);
     }
 
-    private void DrawDetailsPalette(SpriteBatch b, Rectangle bounds, string selectedColor)
+    private void DrawLayerDetails(SpriteBatch b, Rectangle details)
     {
-        const int columns = 6;
-        int size = WorldMapPaletteGrid.CellSize(
-            new WorldMapRect(bounds.X, bounds.Y, bounds.Width, bounds.Height));
-        int totalWidth = WorldMapPaletteGrid.TotalWidth(size);
-        int startX = bounds.X + (bounds.Width - totalWidth) / 2;
-        int startY = bounds.Y;
-        for (int index = 0; index < WorldMapPalette.All.Count; index++)
+        this.DrawFitText(b, this.LayerLabel(this.layer),
+            new Rectangle(details.X + 10, details.Y + 6, details.Width - 20, 20), Ink, 0.78f);
+        string helpKey = this.layer == WorldMapLayer.Background
+            ? "world-map.layer.background-help"
+            : "world-map.layer.decoration-help";
+        Rectangle palette = ToXna(this.layout.Palette);
+        int reserved = this.layer == WorldMapLayer.Decoration ? 40 : 6;
+        int helpHeight = Math.Max(15, palette.Y - details.Y - 36 - reserved);
+        this.DrawWrappedText(b, this.T(helpKey),
+            new Rectangle(details.X + 10, details.Y + 30, details.Width - 20, helpHeight),
+            MutedInk, 0.62f, 2);
+
+        if (this.layer == WorldMapLayer.Decoration)
+        {
+            this.DrawToggle(b, this.DecorationKindButton(false),
+                this.T("world-map.decoration.route"),
+                this.decorationKind == WorldMapDecorationKind.Route);
+            this.DrawToggle(b, this.DecorationKindButton(true),
+                this.T("world-map.decoration.district"),
+                this.decorationKind == WorldMapDecorationKind.District);
+        }
+
+        string selected = this.layer == WorldMapLayer.Background
+            ? this.backgroundColor
+            : this.decorationColor;
+        IReadOnlyList<Rectangle> swatches = this.DetailsPaletteSwatches();
+        for (int index = 0; index < swatches.Count; index++)
         {
             WorldMapPaletteColor color = WorldMapPalette.All[index];
-            var rect = new Rectangle(
-                startX + (index % columns) * (size + WorldMapPaletteGrid.Gap),
-                startY + (index / columns) * (size + WorldMapPaletteGrid.Gap),
-                size, size);
-            b.Draw(Game1.staminaRect, rect, new Color(color.Red, color.Green, color.Blue));
-            if (string.Equals(color.Id, selectedColor, StringComparison.Ordinal))
-                this.DrawOutline(b, rect, new Color(39, 28, 19), 2);
+            b.Draw(Game1.staminaRect, swatches[index], new Color(color.Red, color.Green, color.Blue));
+            if (string.Equals(color.Id, selected, StringComparison.Ordinal))
+                this.DrawOutline(b, swatches[index], new Color(39, 28, 19), 2);
+            else
+                this.DrawOutline(b, swatches[index], new Color(102, 78, 51), 1);
         }
     }
 
+    private void DrawDetailsPalette(SpriteBatch b, Rectangle bounds, string selectedColor)
+    {
+        IReadOnlyList<Rectangle> swatches = this.DetailsPaletteSwatches();
+        for (int index = 0; index < swatches.Count; index++)
+        {
+            WorldMapPaletteColor color = WorldMapPalette.All[index];
+            b.Draw(Game1.staminaRect, swatches[index], new Color(color.Red, color.Green, color.Blue));
+            if (string.Equals(color.Id, selectedColor, StringComparison.Ordinal))
+                this.DrawOutline(b, swatches[index], new Color(39, 28, 19), 2);
+        }
+    }
     private void DrawStatusBar(SpriteBatch b)
     {
         Rectangle statusBar = ToXna(this.layout.StatusBar);
@@ -356,8 +527,9 @@ internal sealed partial class WorldMapMenu
                 .Replace("{{y}}", this.hoverCellY.ToString(), StringComparison.Ordinal)
             : this.T("world-map.status.outside");
         string zoom = this.Format("world-map.status.zoom", "size", this.camera.CellSize.ToString());
+        string layerText = this.Format("world-map.status.layer", "layer", this.LayerLabel(this.layer));
         string hint = this.ToolbarHint();
-        string message = cellText + "  ·  " + zoom + "  ·  " +
+        string message = cellText + "  ·  " + layerText + "  ·  " + zoom + "  ·  " +
             (this.status.Length > 0 ? this.status : this.T("world-map.status.saved"));
         if (hint.Length > 0)
             message += "  ·  " + hint;
@@ -371,6 +543,7 @@ internal sealed partial class WorldMapMenu
         string[] keys =
         {
             "world-map.tool.brush", "world-map.tool.eraser", "world-map.tool.fill",
+            "world-map.tool.line", "world-map.tool.rectangle",
             "world-map.action.undo", "world-map.action.redo", "world-map.action.zoom-in",
             "world-map.action.zoom-out", "world-map.action.fit"
         };
@@ -381,13 +554,15 @@ internal sealed partial class WorldMapMenu
         }
         return "";
     }
-    private Color PlaceColor(WorldMapPlace place)
+    private Color PaletteColor(string? colorId)
     {
-        WorldMapPaletteColor? color = WorldMapPalette.Find(place.ColorId);
+        WorldMapPaletteColor? color = WorldMapPalette.Find(colorId);
         return color is WorldMapPaletteColor value
             ? new Color(value.Red, value.Green, value.Blue)
             : new Color(151, 141, 123);
     }
+
+    private Color PlaceColor(WorldMapPlace place) => this.PaletteColor(place.ColorId);
 
     private void DrawButton(SpriteBatch b, Rectangle rect, string label, bool enabled)
     {

@@ -14,14 +14,16 @@ namespace ConnectingWorlds.AliveNpcs.Modules.WorldTravel;
 internal enum WorldTravelTab
 {
     Destinations = 0,
-    Tickets = 1
+    Tickets = 1,
+    Places = 2
 }
 
 internal enum WorldTravelDialogMode
 {
     None = 0,
     Rename = 1,
-    Knowledge = 2
+    Knowledge = 2,
+    PurchaseConfirmation = 3
 }
 
 internal sealed class WorldTravelMenu : IClickableMenu
@@ -42,8 +44,14 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private WorldTravelTab tab;
     private int selectedDestinationIndex = -1;
     private int selectedTicketIndex = -1;
+    private int selectedPlaceIndex = -1;
     private int destinationScroll;
     private int ticketScroll;
+    private int placeScroll;
+    private int placeKnowledgeScroll;
+    private readonly PlaceDeleteConfirmation placeDeleteConfirmation = new();
+    private string placeStatus = "";
+    private bool placeStatusIsError;
     private int companionScroll;
     private string status = "";
     private bool statusIsError;
@@ -57,6 +65,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private string dialogStatus = "";
     private int knowledgeScroll;
     private IReadOnlyList<WorldKnowledgeBridgeEntry> knowledgeOptions = Array.Empty<WorldKnowledgeBridgeEntry>();
+    private TravelDepartureSelection? purchaseSelection;
 
     public WorldTravelMenu(ITranslationHelper translation, WorldTravelModule module)
         : base(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height, showUpperRightCloseButton: false)
@@ -65,6 +74,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
         this.module = module;
         this.selectedDestinationIndex = this.module.Catalog.Destinations.Count > 0 ? 0 : -1;
         this.selectedTicketIndex = this.module.SaveData.Orders.Count > 0 ? 0 : -1;
+        this.selectedPlaceIndex = this.Places.Count > 0 ? 0 : -1;
         if (this.module.LoadError.Length > 0)
             this.SetStatus(this.T("world-travel.status.load-failed"), true);
         else if (this.module.Catalog.Destinations.Count == 0)
@@ -84,8 +94,10 @@ internal sealed class WorldTravelMenu : IClickableMenu
         this.DrawTabs(b, frame);
         if (this.tab == WorldTravelTab.Destinations)
             this.DrawDestinationsTab(b, frame);
-        else
+        else if (this.tab == WorldTravelTab.Tickets)
             this.DrawTicketsTab(b, frame);
+        else
+            this.DrawPlacesTab(b, frame);
         this.DrawBottomBar(b, frame);
         base.draw(b);
         this.DrawDialog(b, frame);
@@ -99,6 +111,15 @@ internal sealed class WorldTravelMenu : IClickableMenu
         {
             this.HandleDialogClick(x, y, frame);
             return;
+        }
+
+        if (this.tab == WorldTravelTab.Places
+            && this.placeDeleteConfirmation.IsPending
+            && !this.PlaceDeleteButton(frame).Contains(x, y))
+        {
+            this.placeDeleteConfirmation.Click(onDeleteButton: false);
+            this.placeStatus = "";
+            this.placeStatusIsError = false;
         }
 
         if (this.CloseButton(frame).Contains(x, y))
@@ -118,6 +139,14 @@ internal sealed class WorldTravelMenu : IClickableMenu
         {
             this.BlurCompanionSearch();
             this.tab = WorldTravelTab.Tickets;
+            Game1.playSound("smallSelect");
+            return;
+        }
+        if (this.PlacesTab(frame).Contains(x, y))
+        {
+            this.BlurCompanionSearch();
+            this.tab = WorldTravelTab.Places;
+            this.placeKnowledgeScroll = 0;
             Game1.playSound("smallSelect");
             return;
         }
@@ -143,19 +172,33 @@ internal sealed class WorldTravelMenu : IClickableMenu
             }
             if (this.BuyButton(frame).Contains(x, y))
             {
-                this.BuySelectedDestination();
+                this.OpenPurchaseDialog();
                 return;
             }
             if (this.TryClickCompanion(x, y, frame))
                 return;
         }
-        else
+        else if (this.tab == WorldTravelTab.Tickets)
         {
             if (this.TryClickTicketRow(x, y, frame))
                 return;
             if (this.CancelButton(frame).Contains(x, y))
             {
                 this.CancelSelectedTicket();
+                return;
+            }
+        }
+        else
+        {
+            if (this.PlaceDeleteButton(frame).Contains(x, y))
+            {
+                this.HandlePlaceDeleteClick();
+                return;
+            }
+            if (this.TryClickPlaceRow(x, y, frame))
+            {
+                this.placeStatus = "";
+                this.placeStatusIsError = false;
                 return;
             }
         }
@@ -172,7 +215,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
                 Math.Max(0, rowCount - visible));
             return;
         }
-        if (this.dialogMode == WorldTravelDialogMode.Rename)
+        if (this.dialogMode is WorldTravelDialogMode.Rename or WorldTravelDialogMode.PurchaseConfirmation)
             return;
 
         Rectangle frame = this.Frame;
@@ -194,12 +237,22 @@ internal sealed class WorldTravelMenu : IClickableMenu
                 0,
                 Math.Max(0, this.module.Catalog.Destinations.Count - this.VisibleRows(frame)));
         }
-        else
+        else if (this.tab == WorldTravelTab.Tickets)
         {
             this.ticketScroll = Math.Clamp(
                 this.ticketScroll - Math.Sign(direction) * 2,
                 0,
                 Math.Max(0, this.module.SaveData.Orders.Count - this.VisibleRows(frame)));
+        }
+        else
+        {
+            if (this.placeDeleteConfirmation.IsPending)
+            {
+                this.placeDeleteConfirmation.Click(onDeleteButton: false);
+                this.placeStatus = "";
+                this.placeStatusIsError = false;
+            }
+            this.ScrollPlacesTab(direction);
         }
     }
 
@@ -207,6 +260,14 @@ internal sealed class WorldTravelMenu : IClickableMenu
     {
         if (key == Keys.Escape)
         {
+            if (this.tab == WorldTravelTab.Places && this.placeDeleteConfirmation.IsPending)
+            {
+                this.placeDeleteConfirmation.Click(onDeleteButton: false);
+                this.placeStatus = "";
+                this.placeStatusIsError = false;
+                Game1.playSound("bigDeSelect");
+                return;
+            }
             if (this.dialogMode != WorldTravelDialogMode.None)
             {
                 this.CloseDialog();
@@ -247,10 +308,12 @@ internal sealed class WorldTravelMenu : IClickableMenu
     }
     private Rectangle DestinationsTab(Rectangle frame) => ToRectangle(this.Layout.DestinationsTab);
     private Rectangle TicketsTab(Rectangle frame) => ToRectangle(this.Layout.TicketsTab);
+    private Rectangle PlacesTab(Rectangle frame) => ToRectangle(this.Layout.PlacesTab);
     private Rectangle LeftList(Rectangle frame) => ToRectangle(this.Layout.LeftList);
     private Rectangle Details(Rectangle frame) => ToRectangle(this.Layout.Details);
     private Rectangle RecordButton(Rectangle frame) => ToRectangle(this.Layout.RecordButton);
     private Rectangle BuyButton(Rectangle frame) => ToRectangle(this.Layout.BuyButton);
+    private Rectangle PlaceDeleteButton(Rectangle frame) => this.BuyButton(frame);
     private Rectangle CancelButton(Rectangle frame) => ToRectangle(this.Layout.CancelButton);
     private Rectangle BottomBar(Rectangle frame) => ToRectangle(this.Layout.BottomBar);
     private Rectangle RenameButton(Rectangle frame) => ToRectangle(this.Layout.RenameButton);
@@ -263,11 +326,19 @@ internal sealed class WorldTravelMenu : IClickableMenu
     private static WorldTravelRect ToWorldTravelRect(Rectangle rect) =>
         new(rect.X, rect.Y, rect.Width, rect.Height);
 
+    private static Color ToXnaColor(uint rgb) => new(
+        (byte)((rgb >> 16) & 0xFF),
+        (byte)((rgb >> 8) & 0xFF),
+        (byte)(rgb & 0xFF));
+
     private WorldTravelDialogLayout RenameDialogLayout(Rectangle frame) =>
         WorldTravelDialogGeometry.Rename(ToWorldTravelRect(frame));
 
     private WorldTravelDialogLayout KnowledgeDialogLayout(Rectangle frame) =>
         WorldTravelDialogGeometry.Knowledge(ToWorldTravelRect(frame));
+
+    private WorldTravelPurchaseDialogLayout PurchaseDialogLayout(Rectangle frame) =>
+        WorldTravelPurchaseDialogGeometry.Calculate(ToWorldTravelRect(frame));
 
     private void DrawBackground(SpriteBatch b)
     {
@@ -291,6 +362,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
     {
         this.DrawTab(b, this.DestinationsTab(frame), this.T("world-travel.tab.destinations"), this.tab == WorldTravelTab.Destinations);
         this.DrawTab(b, this.TicketsTab(frame), this.T("world-travel.tab.tickets"), this.tab == WorldTravelTab.Tickets);
+        this.DrawTab(b, this.PlacesTab(frame), this.T("world-travel.tab.places"), this.tab == WorldTravelTab.Places);
     }
 
     private void DrawTab(SpriteBatch b, Rectangle rect, string text, bool active)
@@ -466,6 +538,218 @@ internal sealed class WorldTravelMenu : IClickableMenu
             new Rectangle(details.X + 14, details.Y + statusOffset, details.Width - 28, 22), AccentDark, 0.74f);
     }
 
+    private void DrawPlacesTab(SpriteBatch b, Rectangle frame)
+    {
+        Rectangle list = this.LeftList(frame);
+        Rectangle details = this.Details(frame);
+        b.Draw(Game1.staminaRect, list, new Color(249, 238, 211));
+        b.Draw(Game1.staminaRect, details, new Color(249, 238, 211));
+        this.DrawOutline(b, list, new Color(170, 140, 93), 1);
+        this.DrawOutline(b, details, new Color(170, 140, 93), 1);
+        this.DrawText(b, this.T("world-travel.places.heading"), new Vector2(list.X + 12, list.Y + 8), Ink, 0.76f);
+
+        IReadOnlyList<WorldPlaceBinding> places = this.Places;
+        int visible = this.VisibleRows(frame);
+        this.placeScroll = Math.Clamp(this.placeScroll, 0, Math.Max(0, places.Count - visible));
+        if (places.Count == 0)
+        {
+            this.DrawWrappedText(
+                b,
+                this.T("world-travel.places.empty"),
+                new Rectangle(list.X + 12, list.Y + 44, list.Width - 24, 90),
+                MutedInk,
+                0.74f,
+                4);
+            return;
+        }
+
+        for (int row = 0; row < visible; row++)
+        {
+            int index = this.placeScroll + row;
+            if (index >= places.Count)
+                break;
+            WorldPlaceBinding place = places[index];
+            Rectangle rowRect = this.RowRect(list, row);
+            bool selected = index == this.selectedPlaceIndex;
+            b.Draw(Game1.staminaRect, rowRect, selected ? new Color(243, 215, 153) : new Color(252, 244, 224));
+            Rectangle swatch = new Rectangle(rowRect.X + 8, rowRect.Y + 8, 10, 10);
+            Color swatchColor = ToXnaColor(WorldPlaceColors.Get(place.ColorId).Rgb);
+            b.Draw(Game1.staminaRect, swatch, swatchColor);
+            this.DrawOutline(b, swatch, Ink, 1);
+            this.DrawFitText(
+                b,
+                place.DisplayName,
+                new Rectangle(rowRect.X + 24, rowRect.Y + 4, rowRect.Width - 32, 22),
+                Ink,
+                0.76f);
+        }
+
+        WorldPlaceBinding? selectedPlace = this.SelectedPlace;
+        if (selectedPlace is null)
+        {
+            this.DrawWrappedText(
+                b,
+                this.T("world-travel.places.select"),
+                new Rectangle(details.X + 14, details.Y + 18, details.Width - 28, 80),
+                MutedInk,
+                0.76f,
+                3);
+            return;
+        }
+
+        int titleOffset = this.Compact ? 8 : 12;
+        int mapOffset = this.Compact ? 31 : 44;
+        int knowledgeLabelOffset = this.Compact ? 54 : 74;
+        this.DrawFitText(
+            b,
+            selectedPlace.DisplayName,
+            new Rectangle(details.X + 14, details.Y + titleOffset, details.Width - 28, 24),
+            Ink,
+            0.90f);
+        string mapName = this.module.GetPlaceLocationDisplayName(selectedPlace);
+        this.DrawFitText(
+            b,
+            this.T("world-travel.places.map") + ": " + mapName,
+            new Rectangle(details.X + 14, details.Y + mapOffset, details.Width - 28, 22),
+            MutedInk,
+            0.70f);
+        this.DrawFitText(
+            b,
+            this.T("world-travel.places.knowledge") + ":",
+            new Rectangle(details.X + 14, details.Y + knowledgeLabelOffset, details.Width - 28, 22),
+            Ink,
+            0.72f);
+
+        IReadOnlyList<WorldKnowledgeBridgeEntry> catalog = this.module.GetKnowledgeOptionsForPlaces();
+        string[] knowledgeNames = selectedPlace.KnowledgeEntryIds
+            .Select(id => catalog.FirstOrDefault(entry =>
+                string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase)))
+            .Select(entry =>
+            {
+                if (entry is null)
+                    return this.T("world-travel.places.missing-knowledge");
+                return string.IsNullOrWhiteSpace(entry.Title) ? entry.Content : entry.Title;
+            })
+            .ToArray();
+        int namesTop = details.Y + knowledgeLabelOffset + 22;
+        int namesHeight = Math.Max(20, details.Bottom - namesTop - 6);
+        int visibleNames = Math.Max(1, namesHeight / 20);
+        this.placeKnowledgeScroll = Math.Clamp(
+            this.placeKnowledgeScroll,
+            0,
+            Math.Max(0, knowledgeNames.Length - visibleNames));
+        for (int row = 0; row < visibleNames; row++)
+        {
+            int index = this.placeKnowledgeScroll + row;
+            if (index >= knowledgeNames.Length)
+                break;
+            this.DrawFitText(
+                b,
+                knowledgeNames[index],
+                new Rectangle(details.X + 18, namesTop + row * 20, details.Width - 36, 20),
+                MutedInk,
+                0.68f);
+        }
+    }
+
+    private IReadOnlyList<WorldPlaceBinding> Places => this.module.PlaceBindings
+        .OrderBy(place => place.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+        .ThenBy(place => place.PlaceId, StringComparer.OrdinalIgnoreCase)
+        .ToArray();
+
+    private WorldPlaceBinding? SelectedPlace =>
+        this.selectedPlaceIndex >= 0 && this.selectedPlaceIndex < this.Places.Count
+            ? this.Places[this.selectedPlaceIndex]
+            : null;
+
+    private bool TryClickPlaceRow(int x, int y, Rectangle frame)
+    {
+        Rectangle list = this.LeftList(frame);
+        IReadOnlyList<WorldPlaceBinding> places = this.Places;
+        int visible = this.VisibleRows(frame);
+        for (int row = 0; row < visible; row++)
+        {
+            int index = this.placeScroll + row;
+            if (index >= places.Count)
+                break;
+            if (!this.RowRect(list, row).Contains(x, y))
+                continue;
+            this.selectedPlaceIndex = index;
+            this.placeKnowledgeScroll = 0;
+            Game1.playSound("smallSelect");
+            return true;
+        }
+        return false;
+    }
+
+    private void HandlePlaceDeleteClick()
+    {
+        if (this.SelectedPlace is null)
+            return;
+        PlaceDeleteClickResult result = this.placeDeleteConfirmation.Click(onDeleteButton: true);
+        if (result == PlaceDeleteClickResult.Confirmed)
+        {
+            this.DeleteSelectedPlace();
+            return;
+        }
+        if (result == PlaceDeleteClickResult.RequestConfirmation)
+        {
+            this.placeStatus = "";
+            this.placeStatusIsError = false;
+            Game1.playSound("smallSelect");
+        }
+    }
+
+    private void DeleteSelectedPlace()
+    {
+        WorldPlaceBinding? selected = this.SelectedPlace;
+        if (selected is null)
+            return;
+        if (!this.module.TryRemovePlace(selected.PlaceId))
+        {
+            this.placeStatus = this.T("world-travel.place.delete-failed");
+            this.placeStatusIsError = true;
+            Game1.playSound("cancel");
+            return;
+        }
+
+        int remaining = this.module.PlaceBindings.Count;
+        this.selectedPlaceIndex = WorldTravelPlaceListNavigation.IndexAfterRemoval(
+            this.selectedPlaceIndex,
+            remaining);
+        this.placeScroll = WorldTravelPlaceListNavigation.ScrollAfterRemoval(
+            this.placeScroll,
+            remaining,
+            this.VisibleRows(this.Frame));
+        this.placeKnowledgeScroll = 0;
+        this.placeStatus = this.T("world-travel.place.deleted");
+        this.placeStatusIsError = false;
+        Game1.playSound("trashcan");
+    }
+
+    private void ScrollPlacesTab(int direction)
+    {
+        Rectangle frame = this.Frame;
+        int delta = Math.Sign(direction);
+        if (this.Details(frame).Contains(Game1.getMouseX(), Game1.getMouseY()))
+        {
+            WorldPlaceBinding? selected = this.SelectedPlace;
+            int total = selected?.KnowledgeEntryIds.Count ?? 0;
+            int top = this.Details(frame).Y + (this.Compact ? 76 : 96);
+            int visible = Math.Max(1, Math.Max(20, this.Details(frame).Bottom - top - 6) / 20);
+            this.placeKnowledgeScroll = Math.Clamp(
+                this.placeKnowledgeScroll - delta,
+                0,
+                Math.Max(0, total - visible));
+            return;
+        }
+
+        this.placeScroll = Math.Clamp(
+            this.placeScroll - delta * 2,
+            0,
+            Math.Max(0, this.Places.Count - this.VisibleRows(frame)));
+    }
+
     private void DrawBottomBar(SpriteBatch b, Rectangle frame)
     {
         WorldTravelMenuLayout layout = this.Layout;
@@ -482,7 +766,44 @@ internal sealed class WorldTravelMenu : IClickableMenu
             this.DrawStatus(b, layout.DestinationStatus);
             return;
         }
-
+        if (this.tab == WorldTravelTab.Places)
+        {
+            this.DrawButton(
+                b,
+                this.PlaceDeleteButton(frame),
+                this.T("world-travel.place.delete"),
+                enabled: this.SelectedPlace is not null,
+                accent: false,
+                danger: true);
+            Rectangle status = ToRectangle(layout.DestinationStatus);
+            b.Draw(Game1.staminaRect, status, new Color(245, 232, 203));
+            this.DrawOutline(b, status, new Color(170, 140, 93), 1);
+            string text;
+            Color textColor;
+            if (this.placeDeleteConfirmation.IsPending)
+            {
+                text = this.T("world-travel.place.confirm-delete");
+                textColor = Danger;
+            }
+            else if (this.placeStatus.Length > 0)
+            {
+                text = this.placeStatus;
+                textColor = this.placeStatusIsError ? Danger : AccentDark;
+            }
+            else
+            {
+                text = this.T("world-travel.places.hint")
+                    .Replace("{key}", this.module.SelectPlaceAreaKeyName, StringComparison.Ordinal);
+                textColor = MutedInk;
+            }
+            this.DrawFitText(
+                b,
+                text,
+                new Rectangle(status.X + 10, status.Y + 9, status.Width - 20, 22),
+                textColor,
+                0.68f);
+            return;
+        }
         TravelOrder? selectedOrder = this.SelectedOrder;
         bool canCancel = selectedOrder?.Status is TravelOrderStatus.Scheduled or TravelOrderStatus.WaitingForDeparture;
         this.DrawButton(b, this.CancelButton(frame), this.T("world-travel.button.cancel"),
@@ -499,15 +820,43 @@ internal sealed class WorldTravelMenu : IClickableMenu
             this.statusIsError ? Danger : MutedInk, 0.70f);
     }
 
-    private void DrawButton(SpriteBatch b, Rectangle rect, string label, bool enabled, bool accent)
+    private void DrawButton(
+        SpriteBatch b,
+        Rectangle rect,
+        string label,
+        bool enabled,
+        bool accent,
+        bool danger = false)
     {
         bool hover = rect.Contains(Game1.getMouseX(), Game1.getMouseY());
-        Color fill = !enabled ? Disabled : accent ? Accent : hover ? new Color(252, 245, 225) : Panel;
+        Color fill = !enabled
+            ? Disabled
+            : danger
+                ? (hover ? new Color(184, 78, 58) : Danger)
+                : accent
+                    ? Accent
+                    : hover
+                        ? new Color(252, 245, 225)
+                        : Panel;
         b.Draw(Game1.staminaRect, rect, fill);
-        this.DrawOutline(b, rect, enabled ? (accent ? AccentDark : new Color(170, 140, 93)) : new Color(185, 175, 155), 1);
-        this.DrawCenteredText(b, label, rect, enabled ? (accent ? Color.White : Ink) : MutedInk, 0.72f);
+        this.DrawOutline(
+            b,
+            rect,
+            enabled
+                ? (danger
+                    ? new Color(116, 41, 30)
+                    : accent
+                        ? AccentDark
+                        : new Color(170, 140, 93))
+                : new Color(185, 175, 155),
+            1);
+        this.DrawCenteredText(
+            b,
+            label,
+            rect,
+            enabled ? ((accent || danger) ? Color.White : Ink) : MutedInk,
+            0.72f);
     }
-
     private bool TryClickDestinationRow(int x, int y, Rectangle frame)
     {
         Rectangle list = this.LeftList(frame);
@@ -713,6 +1062,54 @@ internal sealed class WorldTravelMenu : IClickableMenu
             return;
         }
 
+        if (this.dialogMode == WorldTravelDialogMode.PurchaseConfirmation)
+        {
+            WorldTravelPurchaseDialogLayout dialog = this.PurchaseDialogLayout(frame);
+            if (ToRectangle(dialog.CancelButton).Contains(x, y))
+            {
+                this.CloseDialog();
+                Game1.playSound("bigDeSelect");
+                return;
+            }
+            if (ToRectangle(dialog.ConfirmButton).Contains(x, y))
+            {
+                this.ConfirmPurchase();
+                return;
+            }
+
+            TravelDepartureSelection? selection = this.purchaseSelection;
+            if (selection is null)
+                return;
+
+            if (ToRectangle(dialog.PreviousDayButton).Contains(x, y))
+            {
+                selection.PreviousDay();
+                this.ClearPurchaseDialogStatus();
+                Game1.playSound("smallSelect");
+                return;
+            }
+            if (ToRectangle(dialog.NextDayButton).Contains(x, y))
+            {
+                selection.NextDay();
+                this.ClearPurchaseDialogStatus();
+                Game1.playSound("smallSelect");
+                return;
+            }
+            if (ToRectangle(dialog.PreviousTimeButton).Contains(x, y))
+            {
+                selection.PreviousTime();
+                this.ClearPurchaseDialogStatus();
+                Game1.playSound("smallSelect");
+                return;
+            }
+            if (ToRectangle(dialog.NextTimeButton).Contains(x, y))
+            {
+                selection.NextTime();
+                this.ClearPurchaseDialogStatus();
+                Game1.playSound("smallSelect");
+            }
+            return;
+        }
         if (this.dialogMode == WorldTravelDialogMode.Knowledge)
         {
             WorldTravelDialogLayout dialog = this.KnowledgeDialogLayout(frame);
@@ -785,8 +1182,10 @@ internal sealed class WorldTravelMenu : IClickableMenu
             Color.Black * 0.52f);
         if (this.dialogMode == WorldTravelDialogMode.Rename)
             this.DrawRenameDialog(b, frame);
-        else
+        else if (this.dialogMode == WorldTravelDialogMode.Knowledge)
             this.DrawKnowledgeDialog(b, frame);
+        else
+            this.DrawPurchaseDialog(b, frame);
     }
 
     private void DrawRenameDialog(SpriteBatch b, Rectangle frame)
@@ -872,7 +1271,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
 
     private int KnowledgeRowsVisible() =>
         this.KnowledgeDialogLayout(this.Frame).VisibleRows;
-    private void BuySelectedDestination()
+    private void OpenPurchaseDialog()
     {
         TravelDestination? destination = this.SelectedDestination;
         if (destination is null)
@@ -880,7 +1279,6 @@ internal sealed class WorldTravelMenu : IClickableMenu
             this.SetStatus(this.T("world-travel.status.select-destination"), true);
             return;
         }
-
         if (!this.module.CanModifyTravel)
         {
             this.SetStatus(this.T("world-travel.status.multiplayer-unavailable"), true);
@@ -897,26 +1295,171 @@ internal sealed class WorldTravelMenu : IClickableMenu
             return;
         }
 
-        TravelPurchaseResult result = this.module.TryPurchase(destination.DestinationId, this.selectedCompanions.ToList());
+        this.BlurCompanionSearch();
+        this.purchaseSelection = new TravelDepartureSelection(Game1.Date.TotalDays);
+        this.dialogStatus = "";
+        this.dialogMode = WorldTravelDialogMode.PurchaseConfirmation;
+        Game1.playSound("smallSelect");
+    }
+
+    private void ConfirmPurchase()
+    {
+        TravelDestination? destination = this.SelectedDestination;
+        TravelDepartureSelection? selection = this.purchaseSelection;
+        if (destination is null || selection is null)
+            return;
+        if (!this.module.CanModifyTravel)
+        {
+            this.dialogStatus = this.T("world-travel.status.multiplayer-unavailable");
+            Game1.playSound("cancel");
+            return;
+        }
+        if (!this.module.IsTravelMemoryAvailable)
+        {
+            this.dialogStatus = this.T("world-travel.status.host-unavailable");
+            Game1.playSound("cancel");
+            return;
+        }
+        if (!this.module.IsDestinationAvailable(destination))
+        {
+            this.dialogStatus = this.T("world-travel.status.trip-invalid");
+            Game1.playSound("cancel");
+            return;
+        }
+        if (!selection.IsValidForCurrentDay(Game1.Date.TotalDays))
+        {
+            this.dialogStatus = this.T("world-travel.status.departure-expired");
+            Game1.playSound("cancel");
+            return;
+        }
+
+        TravelPurchaseResult result = this.module.TryPurchase(
+            destination.DestinationId,
+            this.selectedCompanions.ToList(),
+            selection.DepartureDay,
+            selection.DepartureTime);
         if (result.Status == TravelPurchaseStatus.Success)
         {
             this.tab = WorldTravelTab.Tickets;
             this.selectedTicketIndex = this.module.SaveData.Orders.Count - 1;
             this.SetStatus(this.T("world-travel.status.purchase-success"));
+            this.CloseDialog();
             Game1.playSound("purchase");
+            return;
         }
-        else if (result.Status == TravelPurchaseStatus.HostUnavailable)
-        {
-            this.SetStatus(this.T("world-travel.status.host-unavailable"), true);
-            Game1.playSound("cancel");
-        }
-        else
-        {
-            this.SetStatus(this.T("world-travel.status.purchase-failed"), true);
-            Game1.playSound("cancel");
-        }
+
+        this.dialogStatus = this.PurchaseFailureMessage(result.Status);
+        Game1.playSound("cancel");
     }
 
+    private string PurchaseFailureMessage(TravelPurchaseStatus status) => status switch
+    {
+        TravelPurchaseStatus.DuplicateDeparture => this.T("world-travel.status.departure-conflict"),
+        TravelPurchaseStatus.TooManyIncomplete => this.T("world-travel.status.too-many-tickets"),
+        TravelPurchaseStatus.InsufficientFunds => this.T("world-travel.status.insufficient-funds"),
+        TravelPurchaseStatus.DestinationUnavailable => this.T("world-travel.status.trip-invalid"),
+        TravelPurchaseStatus.HostUnavailable => this.T("world-travel.status.host-unavailable"),
+        TravelPurchaseStatus.MultiplayerUnavailable => this.T("world-travel.status.multiplayer-unavailable"),
+        TravelPurchaseStatus.InvalidRequest => this.T("world-travel.status.purchase-failed"),
+        _ => this.T("world-travel.status.purchase-failed")
+    };
+
+    private string SelectedCompanionSummary()
+    {
+        string[] names = this.selectedCompanions
+            .Select(this.module.GetNpcDisplayName)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+        return names.Length == 0
+            ? this.T("world-travel.label.none")
+            : string.Join(", ", names);
+    }
+
+    private void ClearPurchaseDialogStatus()
+    {
+        if (this.dialogMode == WorldTravelDialogMode.PurchaseConfirmation)
+            this.dialogStatus = "";
+    }
+
+    private void DrawPurchaseDialog(SpriteBatch b, Rectangle frame)
+    {
+        TravelDestination? destination = this.SelectedDestination;
+        if (destination is null)
+            return;
+        TravelDepartureSelection selection = this.purchaseSelection
+            ??= new TravelDepartureSelection(Game1.Date.TotalDays);
+        WorldTravelPurchaseDialogLayout dialog = this.PurchaseDialogLayout(frame);
+        Rectangle panel = ToRectangle(dialog.Panel);
+        IClickableMenu.drawTextureBox(b, panel.X, panel.Y, panel.Width, panel.Height, Color.White);
+
+        this.DrawText(b, this.T("world-travel.purchase.heading"),
+            new Vector2(panel.X + 16, panel.Y + 12), Ink, 0.92f);
+        this.DrawFitText(b,
+            this.T("world-travel.purchase.destination") + ": " + destination.DisplayName,
+            ToRectangle(dialog.Destination), Ink, 0.72f);
+
+        this.DrawDepartureStepRow(
+            b,
+            dialog.DateRow,
+            dialog.PreviousDayButton,
+            dialog.DateValue,
+            dialog.NextDayButton,
+            this.T("world-travel.purchase.date-label"),
+            new WorldDate { TotalDays = selection.DepartureDay }.Localize());
+        this.DrawDepartureStepRow(
+            b,
+            dialog.TimeRow,
+            dialog.PreviousTimeButton,
+            dialog.TimeValue,
+            dialog.NextTimeButton,
+            this.T("world-travel.purchase.time-label"),
+            Game1.getTimeOfDayString(selection.DepartureTime));
+
+        this.DrawFitText(b,
+            this.T("world-travel.label.companions") + ": " + this.SelectedCompanionSummary(),
+            ToRectangle(dialog.Companions), Ink, 0.70f);
+        string priceSummary = this.T("world-travel.label.price") + ": " + destination.TicketPrice
+            + "    " + this.T("world-travel.purchase.current-gold") + ": " + (Game1.player?.Money ?? 0);
+        this.DrawFitText(b, priceSummary, ToRectangle(dialog.Price), Ink, 0.70f);
+
+        Rectangle warning = ToRectangle(dialog.Warning);
+        b.Draw(Game1.staminaRect, warning, new Color(252, 232, 198));
+        this.DrawOutline(b, warning, Danger, 1);
+        this.DrawWrappedText(b, this.T("world-travel.purchase.warning"),
+            new Rectangle(warning.X + 8, warning.Y + 6, Math.Max(1, warning.Width - 16), Math.Max(1, warning.Height - 12)),
+            Danger, 0.66f, 3);
+
+        if (this.dialogStatus.Length > 0)
+        {
+            this.DrawFitText(b, this.dialogStatus,
+                ToRectangle(dialog.Status), Danger, 0.68f);
+        }
+
+        this.DrawButton(b, ToRectangle(dialog.CancelButton), this.T("world-travel.dialog.cancel"),
+            enabled: true, accent: false);
+        this.DrawButton(b, ToRectangle(dialog.ConfirmButton), this.T("world-travel.button.confirm-purchase"),
+            enabled: true, accent: true);
+    }
+
+    private void DrawDepartureStepRow(
+        SpriteBatch b,
+        WorldTravelRect row,
+        WorldTravelRect previousButton,
+        WorldTravelRect value,
+        WorldTravelRect nextButton,
+        string label,
+        string valueText)
+    {
+        Rectangle rowRect = ToRectangle(row);
+        Rectangle previous = ToRectangle(previousButton);
+        this.DrawFitText(b, label,
+            new Rectangle(rowRect.X, rowRect.Y + 6, Math.Max(1, previous.X - rowRect.X - 4), 20),
+            MutedInk, 0.68f);
+        this.DrawButton(b, previous, "<", enabled: true, accent: false);
+        this.DrawCenteredText(b, valueText, ToRectangle(value), Ink, 0.72f);
+        this.DrawButton(b, ToRectangle(nextButton), ">", enabled: true, accent: false);
+    }
     private void CancelSelectedTicket()
     {
         TravelOrder? order = this.SelectedOrder;
@@ -1015,6 +1558,7 @@ internal sealed class WorldTravelMenu : IClickableMenu
         this.renameInput?.Blur();
         this.renameInput = null;
         this.renameInputKey = "";
+        this.purchaseSelection = null;
         this.dialogMode = WorldTravelDialogMode.None;
         this.dialogStatus = "";
     }

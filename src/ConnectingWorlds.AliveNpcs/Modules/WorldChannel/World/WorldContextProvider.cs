@@ -17,7 +17,7 @@ namespace ConnectingWorlds.AliveNpcs.Modules.WorldChannel;
 /// </summary>
 internal sealed class WorldContextProvider
 {
-    private const int MaxChars = 1800;
+    private const int MaxChars = 4096;
     private const int MaxFactChars = 900;
     private const int MaxFacts = 4;
 

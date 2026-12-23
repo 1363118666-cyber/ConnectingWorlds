@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using StardewModdingAPI;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
 
@@ -9,31 +8,66 @@ namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
 internal sealed class WorldKnowledgeStore
 {
     private readonly object gate = new();
-    private readonly IModHelper helper;
-    private readonly IMonitor monitor;
+    private readonly IWorldKnowledgePersistence persistence;
     private WorldKnowledgeSaveData state = new();
+    private WorldKnowledgeUnsavedCacheData recoveryCache = new();
+    private string saveKey = "";
 
-    public WorldKnowledgeStore(IModHelper helper, IMonitor monitor)
+
+    internal WorldKnowledgeStore(IWorldKnowledgePersistence persistence)
     {
-        this.helper = helper;
-        this.monitor = monitor;
+        this.persistence = persistence;
     }
 
     public void Load()
     {
+        this.Load("");
+    }
+
+    public void Load(string? saveKey)
+    {
+        this.saveKey = (saveKey ?? "").Trim();
+        this.recoveryCache = new WorldKnowledgeUnsavedCacheData();
         WorldKnowledgeSaveData loaded;
         try
         {
-            loaded = this.helper.Data.ReadSaveData<WorldKnowledgeSaveData>(WorldKnowledgeSaveKeys.Library)
+            loaded = this.persistence.ReadSaveData(WorldKnowledgeSaveKeys.Library)
                 ?? new WorldKnowledgeSaveData();
         }
         catch (Exception ex)
         {
-            this.monitor.Log($"Could not read World Knowledge save data: {ex.Message}", LogLevel.Error);
+            this.persistence.LogError($"Could not read World Knowledge save data: {ex.Message}");
             loaded = new WorldKnowledgeSaveData();
         }
 
         loaded.Normalize();
+        try
+        {
+            this.recoveryCache =
+                this.persistence.ReadUnsavedCache(WorldKnowledgeSaveKeys.UnsavedCache)
+                    ?? new WorldKnowledgeUnsavedCacheData();
+            this.recoveryCache.Normalize();
+            WorldKnowledgeSaveData? recovered = this.recoveryCache.Select(this.saveKey);
+            if (recovered != null)
+            {
+                loaded = CloneState(recovered);
+                loaded.Normalize();
+                try
+                {
+                    this.persistence.WriteSaveData(WorldKnowledgeSaveKeys.Library, loaded);
+                }
+                catch (Exception ex)
+                {
+                    this.persistence.LogError(
+                        $"Could not restore recovered World Knowledge save data: {ex.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            this.persistence.LogError($"Could not read the World Knowledge recovery cache: {ex.Message}");
+        }
+
         lock (this.gate)
             this.state = loaded;
     }
@@ -57,6 +91,7 @@ internal sealed class WorldKnowledgeStore
         string? locale)
     {
         int added = 0;
+        int updated = 0;
         int skipped = 0;
         lock (this.gate)
         {
@@ -65,6 +100,7 @@ internal sealed class WorldKnowledgeStore
                 WorldKnowledgePresetImportResult result =
                     WorldKnowledgePresetImporter.Import(this.state, pack, locale);
                 added += result.Added;
+                updated += result.Updated;
                 skipped += result.Skipped;
             }
         }
@@ -72,6 +108,7 @@ internal sealed class WorldKnowledgeStore
         return new WorldKnowledgePresetImportResult
         {
             Added = added,
+            Updated = updated,
             Skipped = skipped
         };
     }
@@ -103,6 +140,19 @@ internal sealed class WorldKnowledgeStore
         }
     }
 
+    public bool ReplaceEntriesAndSave(IEnumerable<WorldKnowledgeEntry>? entries)
+    {
+        lock (this.gate)
+        {
+            WorldKnowledgeSaveData backup = CloneState(this.state);
+            this.ReplaceEntries(entries);
+            if (this.TrySaveLocked())
+                return true;
+
+            this.state = backup;
+            return false;
+        }
+    }
     public void ReplaceCategories(IEnumerable<WorldKnowledgeCategoryDefinition>? categories)
     {
         lock (this.gate)
@@ -128,10 +178,35 @@ internal sealed class WorldKnowledgeStore
         return this.MutateCategory(() => WorldKnowledgeCategoryService.Delete(this.state, categoryId));
     }
 
+    public void ClearRecoveryCacheAfterSuccessfulSave()
+    {
+        lock (this.gate)
+        {
+            if (this.saveKey.Length == 0 || !this.recoveryCache.Forget(this.saveKey))
+                return;
+
+            try
+            {
+                this.recoveryCache.Normalize();
+                this.persistence.WriteUnsavedCache(
+                    WorldKnowledgeSaveKeys.UnsavedCache,
+                    this.recoveryCache);
+            }
+            catch (Exception ex)
+            {
+                this.persistence.LogError(
+                    $"Could not clear the World Knowledge recovery cache: {ex.Message}");
+            }
+        }
+    }
     public void Reset()
     {
         lock (this.gate)
+        {
             this.state = new WorldKnowledgeSaveData();
+            this.recoveryCache = new WorldKnowledgeUnsavedCacheData();
+            this.saveKey = "";
+        }
     }
 
     private WorldKnowledgeCategoryMutationResult MutateCategory(
@@ -159,12 +234,29 @@ internal sealed class WorldKnowledgeStore
         try
         {
             this.state.Normalize();
-            this.helper.Data.WriteSaveData(WorldKnowledgeSaveKeys.Library, this.state);
+            this.persistence.WriteSaveData(WorldKnowledgeSaveKeys.Library, this.state);
+            if (this.saveKey.Length > 0)
+            {
+                this.recoveryCache.Remember(this.saveKey, CloneState(this.state));
+                try
+                {
+                    this.recoveryCache.Normalize();
+                    this.persistence.WriteUnsavedCache(
+                        WorldKnowledgeSaveKeys.UnsavedCache,
+                        this.recoveryCache);
+                }
+                catch (Exception ex)
+                {
+                    this.persistence.LogError(
+                        $"Could not update the World Knowledge recovery cache: {ex.Message}");
+                }
+            }
+
             return true;
         }
         catch (Exception ex)
         {
-            this.monitor.Log($"Could not save World Knowledge: {ex.Message}", LogLevel.Error);
+            this.persistence.LogError($"Could not save World Knowledge: {ex.Message}");
             return false;
         }
     }

@@ -17,6 +17,7 @@ public sealed class WorldKnowledgePresetPack
 public sealed class WorldKnowledgePresetImportResult
 {
     public int Added { get; init; }
+    public int Updated { get; init; }
     public int Skipped { get; init; }
 }
 
@@ -45,6 +46,7 @@ public sealed class WorldKnowledgeExportOutcome
 public sealed class WorldKnowledgePresetImportOutcome
 {
     public int Added { get; init; }
+    public int Updated { get; init; }
     public int Skipped { get; init; }
     public int PresetCount { get; init; }
     public bool SaveSucceeded { get; init; }

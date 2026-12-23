@@ -9,6 +9,18 @@ namespace ConnectingWorlds.AliveNpcs.Tests.Modules.WorldKnowledge;
 
 public sealed class WorldKnowledgeCommerceBridgeTests
 {
+    [Theory]
+    [InlineData(300)]
+    [InlineData(475)]
+    public void BridgeEntryMigratesEveryLegacyDefaultLimitToTheExpandedLimit(int legacyLimit)
+    {
+        var entry = new WorldKnowledgeBridgeEntry { MaxChars = legacyLimit };
+
+        entry.Normalize();
+
+        Assert.Equal(2_000, WorldKnowledgeBridgeEntry.DefaultMaxChars);
+        Assert.Equal(WorldKnowledgeBridgeEntry.DefaultMaxChars, entry.MaxChars);
+    }
     [Fact]
     public void SaveEntry_AddsThenUpdatesSameId()
     {
@@ -40,6 +52,42 @@ public sealed class WorldKnowledgeCommerceBridgeTests
         Assert.Equal(WorldKnowledgeBridgeSaveStatus.Saved, result.Status);
         WorldKnowledgeEntry saved = Assert.Single(entries);
         Assert.Equal("world-commerce", saved.SourcePresetId);
+    }
+    [Fact]
+    public void SaveEntry_PreservesRequiredKnowledgeLinksThroughTheSharedBridge()
+    {
+        var entries = new List<WorldKnowledgeEntry>
+        {
+            new()
+            {
+                Id = "farmhouse",
+                Content = "Farmhouse fact",
+                Keywords = new List<string> { "farmhouse" }
+            }
+        };
+        var bridge = CreateBridge(entries);
+        WorldKnowledgeBridgeEntry kitchen = Entry("kitchen", "Kitchen fact");
+        kitchen.RequiredKnowledgeIds = new List<string> { "farmhouse" };
+
+        bridge.SaveEntry(kitchen);
+
+        WorldKnowledgeBridgeEntry loaded = bridge.GetEntry("kitchen")!;
+        Assert.Equal(new[] { "farmhouse" }, loaded.RequiredKnowledgeIds);
+        Assert.Equal(new[] { "farmhouse" }, entries.Single(entry => entry.Id == "kitchen").RequiredKnowledgeIds);
+    }
+
+    [Fact]
+    public void SaveEntry_UsesTheConfiguredOwnerSourcePreset()
+    {
+        var entries = new List<WorldKnowledgeEntry>();
+        var bridge = CreateBridge(entries, sourcePresetId: "world-map");
+        WorldKnowledgeBridgeEntry payload = Entry("world-map.location.place-a", "Map place fact");
+        payload.SourcePresetId = "";
+
+        WorldKnowledgeBridgeSaveResult result = bridge.SaveEntry(payload);
+
+        Assert.Equal(WorldKnowledgeBridgeSaveStatus.Saved, result.Status);
+        Assert.Equal("world-map", Assert.Single(entries).SourcePresetId);
     }
     [Fact]
     public void SaveEntry_RejectsInvalidPayload()
@@ -183,9 +231,56 @@ public sealed class WorldKnowledgeCommerceBridgeTests
         Assert.Equal(WorldKnowledgeBridgeSaveStatus.Saved, result.Status);
         Assert.Equal("custom-people", Assert.Single(entries).CategoryId);
     }
+    [Fact]
+    public void ReadOnlyCatalogUsesWorldKnowledgeCategoryResolutionAndDefinitions()
+    {
+        var entries = new List<WorldKnowledgeEntry>
+        {
+            new()
+            {
+                Id = "world-map.location.park",
+                Title = "Park",
+                Content = "A quiet park",
+                Keywords = new List<string> { "park" },
+                Enabled = true,
+                SourcePresetId = WorldKnowledgeBridgeSources.WorldMap
+            },
+            new()
+            {
+                Id = "custom-person",
+                CategoryId = "custom-people",
+                Title = "Person",
+                Content = "A person fact",
+                Keywords = new List<string> { "person" },
+                Enabled = true
+            }
+        };
+        var categories = new[]
+        {
+            new WorldKnowledgeCategoryDefinition { Id = "custom-people", Name = "Characters" }
+        };
+        var bridge = new WorldKnowledgeCommerceBridge(
+            () => true,
+            () => entries.Select(entry => entry.Clone()).ToList(),
+            _ => true,
+            (_, _) => new WorldKnowledgeSelection(),
+            WorldKnowledgeBridgeSources.Commerce,
+            () => categories,
+            resolveCategoryIds: true);
+
+        IReadOnlyList<WorldKnowledgeBridgeEntry> catalog = bridge.GetEntries();
+
+        Assert.Equal(
+            WorldKnowledgeBridgeCategoryIds.Location,
+            catalog.Single(entry => entry.Id == "world-map.location.park").CategoryId);
+        Assert.Equal("custom-people", catalog.Single(entry => entry.Id == "custom-person").CategoryId);
+        Assert.Equal("Characters", Assert.Single(bridge.GetCategories()).Name);
+    }
+
     private static WorldKnowledgeCommerceBridge CreateBridge(
         List<WorldKnowledgeEntry> entries,
-        Func<bool>? isAvailable = null)
+        Func<bool>? isAvailable = null,
+        string? sourcePresetId = null)
     {
         return new WorldKnowledgeCommerceBridge(
             isAvailable ?? (() => true),
@@ -203,7 +298,8 @@ public sealed class WorldKnowledgeCommerceBridgeTests
                 {
                     new WorldKnowledgeEntry { Id = "id", Title = "Camera", Content = "Content" }
                 }
-            });
+            },
+            sourcePresetId ?? WorldKnowledgeBridgeSources.Commerce);
     }
 
     private static WorldKnowledgeBridgeEntry Entry(string id, string content)

@@ -12,7 +12,7 @@ public static class WorldMapInitialPresetBuilder
     {
         if (data is null) throw new InvalidOperationException("Initial World Map preset is missing.");
         if (resolveDisplayName is null) throw new ArgumentNullException(nameof(resolveDisplayName));
-        if (data.SchemaVersion != WorldMapSerializer.CurrentSchemaVersion)
+        if (data.SchemaVersion != 1 && data.SchemaVersion != WorldMapSerializer.CurrentSchemaVersion)
             throw new InvalidOperationException($"Unsupported initial map schema {data.SchemaVersion}.");
         if (data.Width != WorldMapDocument.DefaultWidth || data.Height != WorldMapDocument.DefaultHeight)
             throw new InvalidOperationException($"Unsupported initial map size {data.Width}x{data.Height}.");
@@ -68,10 +68,7 @@ public static class WorldMapInitialPresetBuilder
         {
             if (cell is null) continue;
             var coordinate = new WorldMapCell(cell.X, cell.Y);
-            if (coordinate.X < 0 || coordinate.Y < 0
-                || coordinate.X >= WorldMapDocument.DefaultWidth
-                || coordinate.Y >= WorldMapDocument.DefaultHeight)
-                throw new InvalidOperationException($"Initial map cell {cell.X},{cell.Y} is out of bounds.");
+            EnsureInside(coordinate, "place");
             if (!placeIds.Contains(cell.PlaceId ?? ""))
                 throw new InvalidOperationException($"Initial map cell {cell.X},{cell.Y} has an unknown place.");
             if (!occupied.Add(coordinate))
@@ -82,14 +79,65 @@ public static class WorldMapInitialPresetBuilder
         if (placeIds.Any(placeId => cells.All(cell => !string.Equals(cell.PlaceId, placeId, StringComparison.Ordinal))))
             throw new InvalidOperationException("Every built-in place must own at least one initial map cell.");
 
+        var backgroundCells = new List<WorldMapBackgroundCellSaveData>();
+        var backgroundCoordinates = new HashSet<WorldMapCell>();
+        foreach (WorldMapBackgroundCellSaveData? cell in data.BackgroundCells ?? new())
+        {
+            if (cell is null) continue;
+            var coordinate = new WorldMapCell(cell.X, cell.Y);
+            EnsureInside(coordinate, "background");
+            string color = (cell.ColorId ?? "").Trim();
+            if (!WorldMapPalette.IsValid(color))
+                throw new InvalidOperationException($"Initial background cell {cell.X},{cell.Y} has an invalid color.");
+            if (!backgroundCoordinates.Add(coordinate))
+                throw new InvalidOperationException($"Initial background cell {cell.X},{cell.Y} is duplicated.");
+            backgroundCells.Add(new WorldMapBackgroundCellSaveData { X = cell.X, Y = cell.Y, ColorId = color });
+        }
+
+        var decorationCells = new List<WorldMapDecorationCellSaveData>();
+        var decorationCoordinates = new HashSet<WorldMapCell>();
+        foreach (WorldMapDecorationCellSaveData? cell in data.DecorationCells ?? new())
+        {
+            if (cell is null) continue;
+            var coordinate = new WorldMapCell(cell.X, cell.Y);
+            EnsureInside(coordinate, "decoration");
+            string color = (cell.ColorId ?? "").Trim();
+            if (!WorldMapPalette.IsValid(color))
+                throw new InvalidOperationException($"Initial decoration cell {cell.X},{cell.Y} has an invalid color.");
+            if (!WorldMapDecorationIds.TryParse(cell.Kind, out WorldMapDecorationKind kind))
+                throw new InvalidOperationException($"Initial decoration cell {cell.X},{cell.Y} has an invalid kind.");
+            if (!decorationCoordinates.Add(coordinate))
+                throw new InvalidOperationException($"Initial decoration cell {cell.X},{cell.Y} is duplicated.");
+            decorationCells.Add(new WorldMapDecorationCellSaveData
+            {
+                X = cell.X,
+                Y = cell.Y,
+                Kind = WorldMapDecorationIds.ToId(kind),
+                ColorId = color
+            });
+        }
+
         return new WorldMapSaveData
         {
             SchemaVersion = WorldMapSerializer.CurrentSchemaVersion,
             Width = WorldMapDocument.DefaultWidth,
             Height = WorldMapDocument.DefaultHeight,
             Places = places,
-            Cells = cells
+            Cells = cells,
+            BackgroundCells = backgroundCells,
+            DecorationCells = decorationCells
         };
+    }
+
+    private static void EnsureInside(WorldMapCell coordinate, string layer)
+    {
+        if (coordinate.X < 0 || coordinate.Y < 0
+            || coordinate.X >= WorldMapDocument.DefaultWidth
+            || coordinate.Y >= WorldMapDocument.DefaultHeight)
+        {
+            throw new InvalidOperationException(
+                $"Initial {layer} cell {coordinate.X},{coordinate.Y} is out of bounds.");
+        }
     }
 
     private static int StringInfoLength(string value) =>

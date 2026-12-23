@@ -72,6 +72,21 @@ public sealed class WorldKnowledgeEditorDraftTests
         Assert.Equal(new[] { "one", "two", "three", "four", "five" }, values);
     }
     [Fact]
+    public void ContentLongerThanTheSingleEntryLimitIsRejectedWithoutChangingTheDraft()
+    {
+        string longContent = new string('x', WorldKnowledgeEntry.DefaultMaxChars + 1);
+        var draft = new WorldKnowledgeEditorDraft
+        {
+            Content = longContent,
+            KeywordsText = "house"
+        };
+
+        Assert.Equal(WorldKnowledgeDraftError.ContentTooLong, draft.Validate());
+        Assert.False(draft.TryCreateEntry(out _));
+        Assert.Equal(longContent, draft.Content);
+    }
+
+    [Fact]
     public void EditingPreservesTheSelectedCategory()
     {
         WorldKnowledgeEditorDraft draft = WorldKnowledgeEditorDraft.FromEntry(new WorldKnowledgeEntry
@@ -79,11 +94,14 @@ public sealed class WorldKnowledgeEditorDraftTests
             Id = "entry",
             CategoryId = "custom-people",
             Content = "Fact",
-            Keywords = new List<string> { "fact" }
+            Keywords = new List<string> { "fact" },
+            RequiredKnowledgeIds = new List<string> { "farmhouse" }
         });
 
         Assert.Equal("custom-people", draft.CategoryId);
+        Assert.Equal(new[] { "farmhouse" }, draft.RequiredKnowledgeIds);
         Assert.True(draft.TryCreateEntry(out WorldKnowledgeEntry? entry));
         Assert.Equal("custom-people", entry!.CategoryId);
+        Assert.Equal(new[] { "farmhouse" }, entry.RequiredKnowledgeIds);
     }
 }

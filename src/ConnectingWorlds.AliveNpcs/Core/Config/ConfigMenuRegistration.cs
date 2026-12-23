@@ -8,6 +8,7 @@ internal static class ConfigMenuRegistration
     internal const string EnableDebugCommandsFieldId = "enable-debug-commands";
     internal const string RecordTravelDestinationKeyFieldId = "record-travel-destination-key";
     internal const string ReturnTravelDestinationKeyFieldId = "return-travel-destination-key";
+    internal const string SelectPlaceAreaKeyFieldId = "select-place-area-key";
 
     public static void Register(
         IConfigMenuBackend backend,
@@ -62,5 +63,12 @@ internal static class ConfigMenuRegistration
             value => config.ReturnTravelDestinationKey = value,
             () => translate("config.return-travel-key.name"),
             () => translate("config.return-travel-key.tooltip"));
+        backend.AddKeybindOption(
+            SelectPlaceAreaKeyFieldId,
+            ModConfig.DefaultSelectPlaceAreaKey,
+            () => config.SelectPlaceAreaKey,
+            value => config.SelectPlaceAreaKey = value,
+            () => translate("config.select-place-area-key.name"),
+            () => translate("config.select-place-area-key.tooltip"));
     }
 }

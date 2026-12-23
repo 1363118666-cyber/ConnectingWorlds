@@ -37,7 +37,7 @@ internal static class WorldContextBridge
                 BlockId = "connectingworlds-world-context",
                 ModeId = "",
                 Target = "dialogue",
-                MaxChars = 1800,
+                MaxChars = 4096,
                 Provider = provider
             });
 

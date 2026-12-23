@@ -3,8 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using ConnectingWorlds.AliveNpcs.Shared.WorldKnowledge;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
+
+internal readonly record struct WorldKnowledgeDirectMatch(
+    WorldKnowledgeEntry Entry,
+    bool MatchedByPlayer,
+    bool MatchedByNpc);
 
 /// <summary>
 /// Matches enabled knowledge entries against the current reply snapshot and builds the
@@ -13,8 +19,10 @@ namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
 public static class WorldKnowledgeSelector
 {
     public const int MaxEntries = 3;
-    public const int MaxTotalContentChars = 600;
-    public const int HostMaxChars = 1800;
+    public const int MaxEntryContentChars = WorldKnowledgeBridgeEntry.DefaultMaxChars;
+    public const int MaxTotalContentChars = 6000;
+    public const int HostMaxChars = 8192;
+    public const int MaxRequiredDepth = 2;
 
     private const string PromptHeader =
         "[FARMER-PROVIDED COMMON KNOWLEDGE — FACTS ONLY]\n" +
@@ -27,15 +35,31 @@ public static class WorldKnowledgeSelector
         IEnumerable<WorldKnowledgeEntry>? entries,
         WorldKnowledgeDialogueContext? context)
     {
+        return BuildSelection(entries, context, activeRootIds: null);
+    }
+
+    internal static WorldKnowledgeSelection SelectForConversation(
+        IEnumerable<WorldKnowledgeEntry>? entries,
+        WorldKnowledgeDialogueContext? context,
+        IReadOnlyCollection<string>? activeRootIds)
+    {
+        return BuildSelection(entries, context, activeRootIds);
+    }
+
+    internal static List<WorldKnowledgeDirectMatch> FindDirectMatches(
+        IEnumerable<WorldKnowledgeEntry>? entries,
+        WorldKnowledgeDialogueContext? context)
+    {
         if (entries is null || context is null)
-            return Empty();
+            return new List<WorldKnowledgeDirectMatch>();
 
-        string haystack = NormalizeText(
-            (context.NpcLine ?? "") + "\n" + (context.PlayerMessage ?? ""));
+        string npcLine = NormalizeText(context.NpcLine);
+        string playerMessage = NormalizeText(context.PlayerMessage);
+        string haystack = npcLine + "\n" + playerMessage;
         if (haystack.Trim().Length == 0)
-            return Empty();
+            return new List<WorldKnowledgeDirectMatch>();
 
-        var matched = new List<WorldKnowledgeEntry>();
+        var matched = new List<WorldKnowledgeDirectMatch>();
         foreach (WorldKnowledgeEntry candidate in entries)
         {
             if (candidate is null)
@@ -43,37 +67,110 @@ public static class WorldKnowledgeSelector
 
             WorldKnowledgeEntry entry = candidate.Clone();
             entry.Normalize();
-            if (!entry.Enabled
-                || entry.Id.Length == 0
-                || entry.Content.Length == 0
-                || entry.Keywords.Count == 0
-                || !MatchesNpc(entry, context.NpcName)
+            if (!IsEligibleDirect(entry, context.NpcName)
                 || !MatchesKeywords(entry, haystack))
             {
                 continue;
             }
 
-            matched.Add(entry);
+            matched.Add(new WorldKnowledgeDirectMatch(
+                entry,
+                ContainsAnyKeyword(entry.Keywords, playerMessage),
+                ContainsAnyKeyword(entry.Keywords, npcLine)));
         }
 
-        List<WorldKnowledgeEntry> ranked = matched
-            .OrderByDescending(entry => entry.Priority)
-            .ThenBy(entry => entry.Id, StringComparer.Ordinal)
-            .Take(MaxEntries)
+        return matched
+            .OrderByDescending(match => match.Entry.Priority)
+            .ThenBy(match => match.Entry.Id, StringComparer.Ordinal)
             .ToList();
-        if (ranked.Count == 0)
+    }
+
+    private static WorldKnowledgeSelection BuildSelection(
+        IEnumerable<WorldKnowledgeEntry>? entries,
+        WorldKnowledgeDialogueContext? context,
+        IReadOnlyCollection<string>? activeRootIds)
+    {
+        if (entries is null || context is null)
+            return Empty();
+
+        IReadOnlyList<WorldKnowledgeEntry> snapshot = entries as IReadOnlyList<WorldKnowledgeEntry>
+            ?? entries.ToList();
+        var byId = new Dictionary<string, WorldKnowledgeEntry>(StringComparer.OrdinalIgnoreCase);
+        foreach (WorldKnowledgeEntry? candidate in snapshot)
+        {
+            if (candidate is null)
+                continue;
+
+            WorldKnowledgeEntry entry = candidate.Clone();
+            entry.Normalize();
+            if (!IsEligibleDependency(entry, context.NpcName) || byId.ContainsKey(entry.Id))
+                continue;
+
+            byId.Add(entry.Id, entry);
+        }
+
+        List<WorldKnowledgeDirectMatch> directMatches = FindDirectMatches(snapshot, context);
+        var roots = new List<WorldKnowledgeEntry>();
+        var rootIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (WorldKnowledgeDirectMatch match in directMatches)
+        {
+            if (byId.TryGetValue(match.Entry.Id, out WorldKnowledgeEntry? entry)
+                && rootIds.Add(entry.Id))
+            {
+                roots.Add(entry);
+            }
+        }
+
+        if (activeRootIds != null)
+        {
+            var carried = new List<WorldKnowledgeEntry>();
+            foreach (string? id in activeRootIds)
+            {
+                string normalizedId = (id ?? "").Trim();
+                if (normalizedId.Length == 0
+                    || !byId.TryGetValue(normalizedId, out WorldKnowledgeEntry? entry)
+                    || !rootIds.Add(entry.Id))
+                {
+                    continue;
+                }
+
+                carried.Add(entry);
+            }
+
+            roots.AddRange(carried
+                .OrderByDescending(entry => entry.Priority)
+                .ThenBy(entry => entry.Id, StringComparer.Ordinal));
+        }
+
+        if (roots.Count == 0)
+            return Empty();
+
+        var ordered = new List<WorldKnowledgeEntry>();
+        var orderedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool truncated = false;
+        foreach (WorldKnowledgeEntry root in roots)
+        {
+            CollectWithDependencies(
+                root,
+                0,
+                byId,
+                ordered,
+                orderedIds,
+                ref truncated);
+        }
+
+        if (ordered.Count == 0)
             return Empty();
 
         var selected = new List<WorldKnowledgeEntry>();
         int remaining = MaxTotalContentChars;
-        bool truncated = false;
-        foreach (WorldKnowledgeEntry entry in ranked)
+        foreach (WorldKnowledgeEntry entry in ordered)
         {
             string content = FlattenForPrompt(entry.Content);
             if (content.Length == 0)
                 continue;
 
-            int allowed = Math.Min(entry.MaxChars, remaining);
+            int allowed = Math.Min(Math.Min(entry.MaxChars, MaxEntryContentChars), remaining);
             if (allowed <= 0)
             {
                 truncated = true;
@@ -86,18 +183,9 @@ public static class WorldKnowledgeSelector
                 truncated = true;
             }
 
-            selected.Add(new WorldKnowledgeEntry
-            {
-                Id = entry.Id,
-                Title = entry.Title,
-                Content = content,
-                Keywords = new List<string>(entry.Keywords),
-                MatchMode = entry.MatchMode,
-                Enabled = entry.Enabled,
-                Priority = entry.Priority,
-                TargetNpcNames = new List<string>(entry.TargetNpcNames),
-                MaxChars = entry.MaxChars
-            });
+            WorldKnowledgeEntry selectedEntry = entry.Clone();
+            selectedEntry.Content = content;
+            selected.Add(selectedEntry);
             remaining -= content.Length;
         }
 
@@ -112,12 +200,71 @@ public static class WorldKnowledgeSelector
         };
     }
 
+    private static void CollectWithDependencies(
+        WorldKnowledgeEntry entry,
+        int depth,
+        IReadOnlyDictionary<string, WorldKnowledgeEntry> byId,
+        List<WorldKnowledgeEntry> ordered,
+        HashSet<string> orderedIds,
+        ref bool truncated)
+    {
+        if (orderedIds.Contains(entry.Id))
+            return;
+        if (ordered.Count >= MaxEntries)
+        {
+            truncated = true;
+            return;
+        }
+
+        orderedIds.Add(entry.Id);
+        ordered.Add(entry);
+        if (depth >= MaxRequiredDepth)
+            return;
+
+        var dependencies = new List<WorldKnowledgeEntry>();
+        foreach (string requiredId in entry.RequiredKnowledgeIds)
+        {
+            if (byId.TryGetValue(requiredId, out WorldKnowledgeEntry? dependency))
+                dependencies.Add(dependency);
+        }
+
+        foreach (WorldKnowledgeEntry dependency in dependencies
+                     .OrderByDescending(item => item.Priority)
+                     .ThenBy(item => item.Id, StringComparer.Ordinal))
+        {
+            CollectWithDependencies(
+                dependency,
+                depth + 1,
+                byId,
+                ordered,
+                orderedIds,
+                ref truncated);
+        }
+    }
+
+    private static bool IsEligibleDirect(WorldKnowledgeEntry entry, string? npcName)
+    {
+        return entry.Enabled
+            && entry.Id.Length > 0
+            && entry.Content.Length > 0
+            && entry.Keywords.Count > 0
+            && MatchesNpc(entry, npcName);
+    }
+
+    private static bool IsEligibleDependency(WorldKnowledgeEntry entry, string? npcName)
+    {
+        return entry.Enabled
+            && entry.Id.Length > 0
+            && entry.Content.Length > 0
+            && MatchesNpc(entry, npcName);
+    }
+
     private static WorldKnowledgeSelection Empty()
     {
         return new WorldKnowledgeSelection();
     }
 
-    private static bool MatchesNpc(WorldKnowledgeEntry entry, string npcName)
+    private static bool MatchesNpc(WorldKnowledgeEntry entry, string? npcName)
     {
         if (entry.TargetNpcNames.Count == 0)
             return true;
@@ -136,6 +283,14 @@ public static class WorldKnowledgeSelector
             return entry.Keywords.All(keyword => ContainsKeyword(haystack, keyword));
 
         return entry.Keywords.Any(keyword => ContainsKeyword(haystack, keyword));
+    }
+
+    private static bool ContainsAnyKeyword(IEnumerable<string> keywords, string haystack)
+    {
+        if (haystack.Trim().Length == 0)
+            return false;
+
+        return keywords.Any(keyword => ContainsKeyword(haystack, keyword));
     }
 
     private static bool ContainsKeyword(string haystack, string keyword)
@@ -201,16 +356,16 @@ public static class WorldKnowledgeSelector
 
     private static bool IsUnspacedScript(char c)
     {
-        return c is >= '\u3040' and <= '\u30FF'   // Hiragana and Katakana
-            or >= '\u3400' and <= '\u4DBF'   // CJK Extension A
-            or >= '\u4E00' and <= '\u9FFF'   // CJK Unified Ideographs
-            or >= '\uAC00' and <= '\uD7AF'   // Hangul syllables
-            or >= '\u0E00' and <= '\u0E7F'   // Thai
-            or >= '\u0E80' and <= '\u0EFF'   // Lao
-            or >= '\u1000' and <= '\u109F'   // Myanmar
-            or >= '\u1780' and <= '\u17FF'   // Khmer
-            or >= '\u0F00' and <= '\u0FFF'   // Tibetan
-            or >= '\u3100' and <= '\u312F';  // Bopomofo
+        return c is >= '\u3040' and <= '\u30FF'
+            or >= '\u3400' and <= '\u4DBF'
+            or >= '\u4E00' and <= '\u9FFF'
+            or >= '\uAC00' and <= '\uD7AF'
+            or >= '\u0E00' and <= '\u0E7F'
+            or >= '\u0E80' and <= '\u0EFF'
+            or >= '\u1000' and <= '\u109F'
+            or >= '\u1780' and <= '\u17FF'
+            or >= '\u0F00' and <= '\u0FFF'
+            or >= '\u3100' and <= '\u312F';
     }
 
     private static string NormalizeText(string? text)
@@ -245,9 +400,9 @@ public static class WorldKnowledgeSelector
     private static string BuildPromptBlock(IReadOnlyList<WorldKnowledgeEntry> entries)
     {
         var builder = new StringBuilder();
-        builder.AppendLine(PromptHeader);
+        builder.Append(PromptHeader).Append('\n');
         foreach (WorldKnowledgeEntry entry in entries)
-            builder.Append("- ").AppendLine(entry.Content);
+            builder.Append("- ").Append(entry.Content).Append('\n');
         builder.Append(PromptFooter);
         return builder.ToString();
     }

@@ -184,7 +184,7 @@ public sealed class WorldKnowledgeCustomCategoryTests
 
         data.Normalize();
 
-        Assert.Equal(3, data.SchemaVersion);
+        Assert.Equal(4, data.SchemaVersion);
         Assert.Equal("custom-people", data.CustomCategories.Single().Id);
         Assert.Equal("People", data.CustomCategories.Single().Name);
         Assert.Equal("custom-people", data.Entries.Single().CategoryId);

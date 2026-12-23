@@ -105,6 +105,85 @@ public sealed class WorldMapEditorTests
     }
 
     [Fact]
+    public void BackgroundDecorationAndPlaceLayers_CanOverlapAndEraseIndependently()
+    {
+        WorldMapDocument map = WorldMapDocument.CreateEmpty();
+        map.TryCreatePlace("Harbor", "bead-08", () => "place-harbor", out _, out _);
+        var editor = new WorldMapEditor(map);
+        var cell = new WorldMapCell(12, 8);
+
+        Assert.True(editor.PaintBackground(cell, "bead-20"));
+        Assert.True(editor.PaintDecoration(cell, WorldMapDecorationKind.Route, "bead-16"));
+        Assert.True(editor.Paint(cell, "place-harbor"));
+
+        Assert.Equal("bead-20", map.GetBackgroundColor(cell));
+        Assert.Equal(new WorldMapDecoration(WorldMapDecorationKind.Route, "bead-16"), map.GetDecoration(cell));
+        Assert.Equal("place-harbor", map.GetPlaceId(cell));
+
+        Assert.True(editor.Erase(cell));
+        Assert.Equal("bead-20", map.GetBackgroundColor(cell));
+        Assert.Equal(new WorldMapDecoration(WorldMapDecorationKind.Route, "bead-16"), map.GetDecoration(cell));
+        Assert.Null(map.GetPlaceId(cell));
+
+        Assert.True(editor.EraseDecoration(cell));
+        Assert.Equal("bead-20", map.GetBackgroundColor(cell));
+        Assert.Null(map.GetDecoration(cell));
+
+        Assert.True(editor.EraseBackground(cell));
+        Assert.Null(map.GetBackgroundColor(cell));
+    }
+
+    [Fact]
+    public void Fill_ChangesOnlyTheSelectedVisualLayer()
+    {
+        WorldMapDocument map = WorldMapDocument.CreateEmpty();
+        map.TryCreatePlace("Forest", "bead-06", () => "place-forest", out _, out _);
+        var editor = new WorldMapEditor(map);
+        var origin = new WorldMapCell(0, 0);
+        editor.PaintBackground(origin, "bead-06");
+        editor.PaintDecoration(origin, WorldMapDecorationKind.District, "bead-03");
+        editor.Paint(origin, "place-forest");
+
+        Assert.True(editor.FillBackground(origin, "bead-20"));
+
+        Assert.Equal("bead-20", map.GetBackgroundColor(origin));
+        Assert.Null(map.GetBackgroundColor(new WorldMapCell(1, 1)));
+        Assert.Equal(new WorldMapDecoration(WorldMapDecorationKind.District, "bead-03"), map.GetDecoration(origin));
+        Assert.Equal("place-forest", map.GetPlaceId(origin));
+
+        Assert.True(editor.FillDecoration(
+            origin,
+            WorldMapDecorationKind.District,
+            "bead-12"));
+        Assert.Equal(new WorldMapDecoration(WorldMapDecorationKind.District, "bead-12"), map.GetDecoration(origin));
+        Assert.Equal("place-forest", map.GetPlaceId(origin));
+    }
+
+    [Fact]
+    public void UndoAndRedo_RestoreBackgroundDecorationAndPlaceLayersTogether()
+    {
+        WorldMapDocument map = WorldMapDocument.CreateEmpty();
+        map.TryCreatePlace("Town", "bead-08", () => "place-town", out _, out _);
+        var editor = new WorldMapEditor(map);
+        var cell = new WorldMapCell(5, 6);
+
+        editor.BeginStroke();
+        Assert.True(editor.PaintBackground(cell, "bead-05"));
+        Assert.True(editor.PaintDecoration(cell, WorldMapDecorationKind.Route, "bead-16"));
+        Assert.True(editor.Paint(cell, "place-town"));
+        Assert.True(editor.EndStroke());
+
+        Assert.True(editor.Undo());
+        Assert.Null(map.GetBackgroundColor(cell));
+        Assert.Null(map.GetDecoration(cell));
+        Assert.Null(map.GetPlaceId(cell));
+
+        Assert.True(editor.Redo());
+        Assert.Equal("bead-05", map.GetBackgroundColor(cell));
+        Assert.Equal(new WorldMapDecoration(WorldMapDecorationKind.Route, "bead-16"), map.GetDecoration(cell));
+        Assert.Equal("place-town", map.GetPlaceId(cell));
+    }
+    [Fact]
     public void Stroke_IsOneUndoStepAndRedoRestoresEveryCell()
     {
         WorldMapDocument map = WorldMapDocument.CreateEmpty();

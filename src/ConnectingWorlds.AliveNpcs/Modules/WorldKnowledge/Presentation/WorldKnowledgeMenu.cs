@@ -17,6 +17,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     {
         List,
         Edit,
+        Requires,
         Import,
         RenameFile,
         CategoryManager,
@@ -55,6 +56,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private string editingCategoryId = "";
     private string categoryName = "";
     private int categoryManagerScrollOffset;
+    private int requiresScrollOffset;
     private WorldKnowledgeTextInput? categoryNameInput;
     private WorldKnowledgePresetChoice? renameChoice;
     private string renameName = "";
@@ -71,6 +73,8 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private Rectangle closeButton;
     private Rectangle filterCategoryButton;
     private Rectangle editorCategoryButton;
+    private Rectangle requiresButton;
+    private Rectangle requiresBackButton;
     private Rectangle categoryManagerCreateButton;
     private Rectangle categoryManagerBackButton;
     private Rectangle categoryNameField;
@@ -117,6 +121,8 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
 
         if (this.mode == Mode.Edit)
             this.DrawEditor(b);
+        else if (this.mode == Mode.Requires)
+            this.DrawRequiresPage(b);
         else if (this.mode == Mode.Import)
             this.DrawImportPage(b);
         else if (this.mode == Mode.RenameFile)
@@ -206,6 +212,8 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.CommitInputs();
         if (this.mode == Mode.Edit)
             this.HandleEditorClick(x, y);
+        else if (this.mode == Mode.Requires)
+            this.HandleRequiresClick(x, y);
         else if (this.mode == Mode.Import)
             this.HandleImportClick(x, y);
         else if (this.mode == Mode.RenameFile)
@@ -238,6 +246,8 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
 
             if (this.mode == Mode.Edit)
                 this.CancelEdit();
+            else if (this.mode == Mode.Requires)
+                this.CloseRequiresPicker();
             else if (this.mode == Mode.Import)
                 this.CancelImport();
             else if (this.mode == Mode.RenameFile)
@@ -284,6 +294,12 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             int visible = this.VisibleRowCount();
             int max = Math.Max(0, this.filteredEntries.Count - visible);
             this.scrollOffset = Math.Clamp(this.scrollOffset + delta * 3, 0, max);
+        }
+        else if (this.mode == Mode.Requires)
+        {
+            int visible = this.VisibleRequiresRowCount();
+            int max = Math.Max(0, this.RequiresCandidates().Count - visible);
+            this.requiresScrollOffset = Math.Clamp(this.requiresScrollOffset + delta * 2, 0, max);
         }
         else if (this.mode == Mode.Import)
         {
@@ -422,7 +438,25 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.priorityField = new Rectangle(fieldX, this.targetNpcField.Bottom + 8, 150, 56);
         this.matchToggle = new Rectangle(fieldX + 170, this.priorityField.Y + 8, 150, 40);
         this.enabledToggle = new Rectangle(fieldX + 334, this.priorityField.Y + 8, 130, 40);
-        this.editorCategoryButton = new Rectangle(this.detailSurface.Right - 210, this.detailSurface.Y + 4, 194, 30);
+        int headerButtonSpace = Math.Max(180, this.detailSurface.Width - 32 - 154);
+        int constantGap = 8;
+        int categoryWidth = Math.Max(72, Math.Min(194, (headerButtonSpace - constantGap) / 2 + 18));
+        int requiresWidth = Math.Max(72, Math.Min(204, headerButtonSpace - constantGap - categoryWidth));
+        this.editorCategoryButton = new Rectangle(
+            this.detailSurface.Right - 16 - categoryWidth,
+            this.detailSurface.Y + 4,
+            categoryWidth,
+            30);
+        this.requiresButton = new Rectangle(
+            this.editorCategoryButton.X - constantGap - requiresWidth,
+            this.detailSurface.Y + 4,
+            requiresWidth,
+            30);
+        this.requiresBackButton = new Rectangle(
+            this.presetSurface.Right - 122,
+            this.presetSurface.Bottom - 46,
+            112,
+            36);
 
         this.previewNpcField = new Rectangle(fieldX, this.detailSurface.Bottom - 140, Math.Min(280, fieldWidth / 3), 62);
         this.previewTextField = new Rectangle(this.previewNpcField.Right + 12, this.previewNpcField.Y, this.detailSurface.Right - 16 - (this.previewNpcField.Right + 12), 62);
@@ -443,12 +477,15 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
                 this.draft.Title,
                 value => this.draft!.Title = value,
                 80));
+            int contentInputMax = Math.Max(
+                WorldKnowledgeEntry.DefaultMaxChars,
+                (this.draft.Content ?? "").Length);
             this.inputs.Add(new WorldKnowledgeTextInput(
                 this.T("world-knowledge.field.content"),
                 this.contentField,
-                this.draft.Content,
+                this.draft.Content ?? "",
                 value => this.draft!.Content = value,
-                WorldKnowledgeEntry.DefaultMaxChars,
+                contentInputMax,
                 multiline: true));
             this.inputs.Add(new WorldKnowledgeTextInput(
                 this.T("world-knowledge.field.keywords"),
@@ -513,7 +550,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void DrawPanel(SpriteBatch b)
     {
         IClickableMenu.drawTextureBox(b, this.panel.X, this.panel.Y, this.panel.Width, this.panel.Height, Color.White);
-        if (this.mode == Mode.Import || this.mode == Mode.RenameFile || this.mode == Mode.CategoryManager || this.mode == Mode.CategoryName)
+        if (this.mode == Mode.Requires || this.mode == Mode.Import || this.mode == Mode.RenameFile || this.mode == Mode.CategoryManager || this.mode == Mode.CategoryName)
         {
             this.DrawSurface(b, this.presetSurface, new Color(255, 249, 226));
             return;
@@ -605,6 +642,18 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             string targetLine = this.T("world-knowledge.field.target-npcs") + ": " +
                 (selected.TargetNpcNames.Count == 0 ? this.T("world-knowledge.targets.all") : string.Join(", ", selected.TargetNpcNames));
             y = this.DrawWrapped(b, targetLine, this.detailSurface.X + 16, y, this.detailSurface.Width - 32, new Color(73, 96, 92), 2) + 8;
+            string requiredLine = this.RequiredKnowledgeSummary(selected);
+            if (requiredLine.Length > 0 && y + 28 <= this.previewNpcField.Y - 30)
+            {
+                y = this.DrawWrapped(
+                    b,
+                    requiredLine,
+                    this.detailSurface.X + 16,
+                    y,
+                    this.detailSurface.Width - 32,
+                    new Color(92, 82, 54),
+                    1) + 8;
+            }
             this.DrawText(b, this.T("world-knowledge.preview.heading"), new Vector2(this.detailSurface.X + 16, y), new Color(46, 83, 92), 0.95f);
             WorldKnowledgeSelection preview = this.module.Preview(this.previewNpcInput?.Value ?? this.previewNpc, this.previewDialogueInput?.Value ?? this.previewText);
             string previewBody = preview.Entries.Count == 0
@@ -630,6 +679,12 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         this.DrawButton(b, this.enabledToggle, this.draft?.Enabled == true
             ? this.T("world-knowledge.on")
             : this.T("world-knowledge.off"));
+        this.DrawButton(
+            b,
+            this.requiresButton,
+            this.translation.Get(
+                "world-knowledge.requires.button",
+                new { count = this.draft?.RequiredKnowledgeIds?.Count ?? 0 }).ToString());
     }
 
     private void HandleListClick(int x, int y)
@@ -667,14 +722,24 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
             string id = this.SelectedEntry.Id;
             if (!this.deleteConfirmation.Request(id))
             {
-                this.status = this.T("world-knowledge.delete.confirm");
+                int referencingCount = this.entries.Count(entry =>
+                    !string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase)
+                    && (entry.RequiredKnowledgeIds ?? new List<string>()).Any(requiredId =>
+                        string.Equals(requiredId, id, StringComparison.OrdinalIgnoreCase)));
+                this.status = referencingCount > 0
+                    ? this.translation
+                        .Get("world-knowledge.delete.confirm-referenced", new { count = referencingCount })
+                        .ToString()
+                    : this.T("world-knowledge.delete.confirm");
                 this.statusIsError = false;
                 return;
             }
 
             List<WorldKnowledgeEntry> updated = this.entries
                 .Where(entry => !string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase))
+                .Select(entry => entry.Clone())
                 .ToList();
+            WorldKnowledgeRelationshipRules.RemoveReferences(updated, id);
             if (this.module.ReplaceAndSaveEntries(updated))
             {
                 this.status = this.T("world-knowledge.saved");
@@ -736,18 +801,252 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         {
             this.draft.Enabled = !this.draft.Enabled;
             this.Sound();
+            return;
         }
+
+        if (this.requiresButton.Contains(x, y) && this.draft != null)
+        {
+            this.BeginRequiresPicker();
+        }
+    }
+
+    private void BeginRequiresPicker()
+    {
+        if (this.draft == null)
+            return;
+
+        this.mode = Mode.Requires;
+        this.requiresScrollOffset = 0;
+        this.status = "";
+        this.statusIsError = false;
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private void CloseRequiresPicker()
+    {
+        this.mode = Mode.Edit;
+        this.requiresScrollOffset = 0;
+        this.status = "";
+        this.statusIsError = false;
+        this.RebuildLayout();
+        this.RebuildInputs();
+        this.Sound();
+    }
+
+    private List<WorldKnowledgeEntry> RequiresCandidates()
+    {
+        string currentId = this.draft?.Id?.Trim() ?? "";
+        return this.entries
+            .Where(entry => !string.Equals(entry.Id, currentId, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(entry => this.DisplayNameFor(entry), StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(entry => entry.Id, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    private int VisibleRequiresRowCount()
+    {
+        return Math.Max(1, (this.presetSurface.Height - 86 - 92) / 42);
+    }
+
+    private Rectangle RequiresRowBounds(int visibleRow)
+    {
+        return new Rectangle(
+            this.presetSurface.X + 10,
+            this.presetSurface.Y + 86 + visibleRow * 42,
+            this.presetSurface.Width - 20,
+            38);
+    }
+
+    private void DrawRequiresPage(SpriteBatch b)
+    {
+        this.DrawText(
+            b,
+            this.T("world-knowledge.requires.heading"),
+            new Vector2(this.presetSurface.X + 14, this.presetSurface.Y + 12),
+            new Color(46, 83, 92),
+            1.05f);
+        this.DrawWrapped(
+            b,
+            this.T("world-knowledge.requires.hint"),
+            this.presetSurface.X + 14,
+            this.presetSurface.Y + 40,
+            this.presetSurface.Width - 28,
+            new Color(111, 100, 76),
+            2);
+
+        List<WorldKnowledgeEntry> candidates = this.RequiresCandidates();
+        if (candidates.Count == 0)
+        {
+            this.DrawWrapped(
+                b,
+                this.T("world-knowledge.requires.none"),
+                this.presetSurface.X + 16,
+                this.presetSurface.Y + 92,
+                this.presetSurface.Width - 32,
+                new Color(91, 99, 89),
+                3);
+        }
+        else
+        {
+            int visible = this.VisibleRequiresRowCount();
+            this.requiresScrollOffset = Math.Clamp(
+                this.requiresScrollOffset,
+                0,
+                Math.Max(0, candidates.Count - visible));
+            for (int row = 0; row < visible && this.requiresScrollOffset + row < candidates.Count; row++)
+            {
+                int index = this.requiresScrollOffset + row;
+                WorldKnowledgeEntry candidate = candidates[index];
+                Rectangle bounds = this.RequiresRowBounds(row);
+                bool selected = (this.draft?.RequiredKnowledgeIds ?? new List<string>()).Any(id =>
+                    string.Equals(id, candidate.Id, StringComparison.OrdinalIgnoreCase));
+                if (bounds.Contains(Game1.getMouseX(), Game1.getMouseY()))
+                    b.Draw(Game1.staminaRect, bounds, new Color(226, 169, 77) * 0.18f);
+                else if (selected)
+                    b.Draw(Game1.staminaRect, bounds, new Color(112, 193, 208) * 0.25f);
+
+                this.DrawText(
+                    b,
+                    selected ? "[x]" : "[ ]",
+                    new Vector2(bounds.X + 10, bounds.Y + 8),
+                    selected ? new Color(43, 103, 86) : new Color(120, 112, 96),
+                    0.85f);
+                this.DrawText(
+                    b,
+                    Fit(this.DisplayNameFor(candidate), bounds.Width - 58),
+                    new Vector2(bounds.X + 44, bounds.Y + 5),
+                    candidate.Enabled ? new Color(43, 73, 72) : new Color(126, 119, 104),
+                    0.9f);
+                string detail = this.CategoryDisplayName(this.ResolveCategoryId(candidate))
+                    + (candidate.Enabled ? "" : " · " + this.T("world-knowledge.disabled"));
+                this.DrawText(
+                    b,
+                    Fit(detail, bounds.Width - 58),
+                    new Vector2(bounds.X + 44, bounds.Y + 24),
+                    new Color(106, 107, 91),
+                    0.70f);
+            }
+        }
+
+        var knownIds = new HashSet<string>(
+            this.entries.Select(entry => entry.Id),
+            StringComparer.OrdinalIgnoreCase);
+        List<string> missing = (this.draft?.RequiredKnowledgeIds ?? new List<string>())
+            .Where(id => !knownIds.Contains(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (missing.Count > 0)
+        {
+            this.DrawWrapped(
+                b,
+                this.translation.Get(
+                    "world-knowledge.requires.missing-note",
+                    new { count = missing.Count, ids = string.Join(", ", missing.Take(3)) }).ToString(),
+                this.presetSurface.X + 14,
+                this.presetSurface.Bottom - 80,
+                this.presetSurface.Width - 154,
+                new Color(168, 74, 48),
+                2);
+        }
+
+        this.DrawButton(b, this.requiresBackButton, this.T("world-knowledge.back"));
+    }
+
+    private void HandleRequiresClick(int x, int y)
+    {
+        if (this.requiresBackButton.Contains(x, y))
+        {
+            this.CloseRequiresPicker();
+            return;
+        }
+
+        if (this.draft == null)
+            return;
+
+        List<WorldKnowledgeEntry> candidates = this.RequiresCandidates();
+        int row = (y - (this.presetSurface.Y + 86)) / 42;
+        if (row < 0 || row >= this.VisibleRequiresRowCount())
+            return;
+
+        int index = this.requiresScrollOffset + row;
+        if (index < 0 || index >= candidates.Count)
+            return;
+
+        Rectangle bounds = this.RequiresRowBounds(row);
+        if (!bounds.Contains(x, y))
+            return;
+
+        WorldKnowledgeEntry candidate = candidates[index];
+        this.draft.RequiredKnowledgeIds ??= new List<string>();
+        int existingIndex = this.draft.RequiredKnowledgeIds.FindIndex(id =>
+            string.Equals(id, candidate.Id, StringComparison.OrdinalIgnoreCase));
+        if (existingIndex >= 0)
+        {
+            this.draft.RequiredKnowledgeIds.RemoveAt(existingIndex);
+            this.status = "";
+            this.statusIsError = false;
+            this.Sound();
+            return;
+        }
+
+        if (WorldKnowledgeRelationshipRules.WouldCreateCycle(this.entries, this.draft.Id, candidate.Id))
+        {
+            this.status = this.T("world-knowledge.requires.cycle");
+            this.statusIsError = true;
+            return;
+        }
+
+        this.draft.RequiredKnowledgeIds.Add(candidate.Id);
+        this.status = "";
+        this.statusIsError = false;
+        this.Sound();
+    }
+
+    private string RequiredKnowledgeSummary(WorldKnowledgeEntry entry)
+    {
+        List<string> ids = entry.RequiredKnowledgeIds ?? new List<string>();
+        if (ids.Count == 0)
+            return "";
+
+        var names = new List<string>();
+        foreach (string id in ids)
+        {
+            WorldKnowledgeEntry? target = this.entries.FirstOrDefault(candidate =>
+                string.Equals(candidate.Id, id, StringComparison.OrdinalIgnoreCase));
+            names.Add(target is null
+                ? this.translation
+                    .Get("world-knowledge.requires.missing-entry", new { id }).ToString()
+                : this.DisplayNameFor(target));
+        }
+
+        return this.translation
+            .Get("world-knowledge.requires.detail", new { names = string.Join(", ", names) })
+            .ToString();
+    }
+
+    private string DisplayNameFor(WorldKnowledgeEntry entry)
+    {
+        if (!string.IsNullOrWhiteSpace(entry.Title))
+            return entry.Title;
+
+        string content = (entry.Content ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
+        if (content.Length == 0)
+            return entry.Id;
+
+        return content.Length <= 80 ? content : content[..80] + "…";
     }
 
     private List<(string Id, string Name, bool IsAction)> CategoryOptions(bool forEditor)
     {
-        var options = new List<(string Id, string Name, bool IsAction)>
-        {
-            (WorldKnowledgeCategoryIds.All, this.T("world-knowledge.filter.all"), false),
-            (WorldKnowledgeCategoryIds.Location, this.T("world-knowledge.filter.location"), false),
-            (WorldKnowledgeCategoryIds.Commerce, this.T("world-knowledge.filter.commerce"), false),
-            (WorldKnowledgeCategoryIds.Other, this.T("world-knowledge.filter.other"), false)
-        };
+        var options = new List<(string Id, string Name, bool IsAction)>();
+        if (!forEditor)
+            options.Add((WorldKnowledgeCategoryIds.All, this.T("world-knowledge.filter.all"), false));
+
+        options.Add((WorldKnowledgeCategoryIds.Location, this.T("world-knowledge.filter.location"), false));
+        options.Add((WorldKnowledgeCategoryIds.Commerce, this.T("world-knowledge.filter.commerce"), false));
+        options.Add((WorldKnowledgeCategoryIds.Other, this.T("world-knowledge.filter.other"), false));
         options.AddRange(this.customCategories.Select(category => (category.Id, category.Name, false)));
         options.Add((CreateCategoryAction, this.T("world-knowledge.category.new"), true));
         if (!forEditor)
@@ -1219,7 +1518,7 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
         }
 
         this.status = this.translation
-            .Get("world-knowledge.presets.imported", new { added = outcome.Added, skipped = outcome.Skipped })
+            .Get("world-knowledge.presets.imported", new { added = outcome.Added, updated = outcome.Updated, skipped = outcome.Skipped })
             .ToString();
         this.statusIsError = false;
         this.mode = Mode.List;
@@ -1576,11 +1875,20 @@ internal sealed class WorldKnowledgeMenu : IClickableMenu
     private void SaveEdit()
     {
         this.CommitInputs();
+        WorldKnowledgeDraftError draftError =
+            this.draft?.Validate() ?? WorldKnowledgeDraftError.MissingContent;
         if (this.draft == null || !this.draft.TryCreateEntry(out WorldKnowledgeEntry? entry))
         {
-            this.status = this.draft?.Validate() == WorldKnowledgeDraftError.MissingKeywords
-                ? this.T("world-knowledge.validation.keywords")
-                : this.T("world-knowledge.validation.content");
+            this.status = draftError switch
+            {
+                WorldKnowledgeDraftError.MissingKeywords => this.T("world-knowledge.validation.keywords"),
+                WorldKnowledgeDraftError.ContentTooLong => this.translation
+                    .Get(
+                        "world-knowledge.validation.content-too-long",
+                        new { max = WorldKnowledgeEntry.DefaultMaxChars })
+                    .ToString(),
+                _ => this.T("world-knowledge.validation.content")
+            };
             this.statusIsError = true;
             return;
         }

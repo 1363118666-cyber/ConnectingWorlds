@@ -17,6 +17,8 @@ public sealed class WorldMapPersistenceTests
         var editor = new WorldMapEditor(map);
         editor.Paint(new WorldMapCell(3, 4), place.PlaceId);
         editor.Paint(new WorldMapCell(4, 4), place.PlaceId);
+        editor.PaintBackground(new WorldMapCell(3, 4), "bead-20");
+        editor.PaintDecoration(new WorldMapCell(3, 4), WorldMapDecorationKind.District, "bead-03");
 
         WorldMapSaveData data = WorldMapSerializer.ToSaveData(map);
         string json = JsonSerializer.Serialize(data);
@@ -30,8 +32,90 @@ public sealed class WorldMapPersistenceTests
         Assert.Equal("world-map.location.place-a", saved.KnowledgeId);
         Assert.Equal("place-a", restored.GetPlaceId(new WorldMapCell(3, 4)));
         Assert.Equal("place-a", restored.GetPlaceId(new WorldMapCell(4, 4)));
+        Assert.Equal(WorldMapSerializer.CurrentSchemaVersion, restoredData.SchemaVersion);
+        Assert.Equal("bead-20", restored.GetBackgroundColor(new WorldMapCell(3, 4)));
+        Assert.Equal(
+            new WorldMapDecoration(WorldMapDecorationKind.District, "bead-03"),
+            restored.GetDecoration(new WorldMapCell(3, 4)));
+        Assert.Null(restored.GetBackgroundColor(new WorldMapCell(4, 4)));
     }
 
+    [Fact]
+    public void SchemaOneMap_LoadsWithoutOverwritingAndGetsEmptyVisualLayers()
+    {
+        var legacy = new WorldMapSaveData
+        {
+            SchemaVersion = 1,
+            Width = 64,
+            Height = 48,
+            Places =
+            {
+                new WorldMapPlaceSaveData
+                {
+                    PlaceId = "zuzu_city",
+                    DisplayName = "Zuzu City",
+                    ColorId = "bead-08",
+                    KnowledgeId = "world-location-zuzu-city"
+                }
+            },
+            Cells =
+            {
+                new WorldMapCellSaveData { X = 7, Y = 9, PlaceId = "zuzu_city" }
+            }
+        };
+
+        Assert.True(WorldMapSerializer.TryFromSaveData(
+            legacy, out WorldMapDocument map, out var errors, out bool fatal));
+
+        Assert.False(fatal);
+        Assert.Empty(errors);
+        Assert.Equal(2, WorldMapSerializer.CurrentSchemaVersion);
+        Assert.Equal("zuzu_city", map.GetPlaceId(new WorldMapCell(7, 9)));
+        Assert.Null(map.GetBackgroundColor(new WorldMapCell(7, 9)));
+        Assert.Null(map.GetDecoration(new WorldMapCell(7, 9)));
+    }
+
+    [Fact]
+    public void InvalidVisualCells_AreDroppedWithoutAffectingOtherLayers()
+    {
+        var data = new WorldMapSaveData
+        {
+            SchemaVersion = 2,
+            Width = 64,
+            Height = 48,
+            BackgroundCells =
+            {
+                new WorldMapBackgroundCellSaveData { X = 1, Y = 1, ColorId = "bead-20" },
+                new WorldMapBackgroundCellSaveData { X = 1, Y = 1, ColorId = "bead-05" },
+                new WorldMapBackgroundCellSaveData { X = 2, Y = 2, ColorId = "missing" }
+            },
+            DecorationCells =
+            {
+                new WorldMapDecorationCellSaveData
+                {
+                    X = 1, Y = 1, Kind = "route", ColorId = "bead-16"
+                },
+                new WorldMapDecorationCellSaveData
+                {
+                    X = 3, Y = 3, Kind = "not-a-kind", ColorId = "bead-16"
+                },
+                new WorldMapDecorationCellSaveData
+                {
+                    X = 64, Y = 1, Kind = "district", ColorId = "bead-03"
+                }
+            }
+        };
+
+        Assert.True(WorldMapSerializer.TryFromSaveData(data, out WorldMapDocument map, out var errors));
+
+        Assert.Equal("bead-20", map.GetBackgroundColor(new WorldMapCell(1, 1)));
+        Assert.Null(map.GetBackgroundColor(new WorldMapCell(2, 2)));
+        Assert.Equal(
+            new WorldMapDecoration(WorldMapDecorationKind.Route, "bead-16"),
+            map.GetDecoration(new WorldMapCell(1, 1)));
+        Assert.Null(map.GetDecoration(new WorldMapCell(3, 3)));
+        Assert.NotEmpty(errors);
+    }
     [Fact]
     public void MissingOrWrongSchema_FallsBackToEmptyMap()
     {

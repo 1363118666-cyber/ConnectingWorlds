@@ -40,7 +40,7 @@ public sealed class ModEntry : Mod
             helper,
             this.ModManifest,
             this.Monitor,
-            this.WorldKnowledge.CreateCommerceBridge());
+            this.WorldKnowledge.CreateMapBridge());
         this.WorldMap.Initialize();
         this.WorldTravel = new WorldTravelModule(
             helper,

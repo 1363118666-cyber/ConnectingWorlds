@@ -8,7 +8,7 @@
 
 > **Not compatible with stock AliveNpcs 1.8.6 as an installable release.**
 >
-> The targeted NPC memory and conditional dialogue context interfaces are still under review in [AliveNpcsRevamp PR #46](https://github.com/LucasGatica/AliveNpcsRevamp/pull/46). The PR has been updated with the targeted-memory v1.1 hardening but has not been merged.
+> The targeted NPC memory, conditional dialogue-context, and player place-context interfaces are still under review in [AliveNpcsRevamp PR #46](https://github.com/LucasGatica/AliveNpcsRevamp/pull/46). The PR has been updated with guarded place-context reuse, but it has not been merged.
 >
 > This repository is a source preview. Compatibility requires the upstream APIs to be merged and released, this project to be rebuilt against that host version, and the integrated build to pass in-game validation.
 
@@ -65,7 +65,7 @@ Key capabilities:
 
 ### 5. World Travel
 
-World Travel is an experimental source module for turning recorded locations into scheduled trips. It records the player's current location and facing direction, offers tickets through the AliveNpcs computer app, and supports up to two NPC companions. The current source includes live travel dialogue context and post-trip memories, but the workflow has not yet completed integrated in-game validation.
+World Travel is an experimental source module for turning recorded locations into scheduled trips. It records the player's current location and facing direction, offers tickets through the AliveNpcs computer app, and supports up to two NPC companions. The current source includes live travel dialogue context, post-trip memories, and location-based World Knowledge for NPC conversations. The opening place record is captured once and reused only as guarded background on later turns. The place-context flow has been tested in the author's modded environment; full release validation remains incomplete.
 
 Key source capabilities:
 
@@ -96,7 +96,7 @@ A localized product falls back to English if its localized long content is incom
 
 - Stardew Valley 1.6.15
 - SMAPI 4.5.2
-- An AliveNpcs host build containing the two APIs proposed in PR #46. Stock AliveNpcs 1.8.6 does not provide these interfaces.
+- An AliveNpcs host build containing the integration APIs proposed in PR #46: targeted memory, conditional dialogue context, and player place context. Stock AliveNpcs 1.8.6 does not provide these interfaces.
 
 ## Build and Test
 
@@ -124,12 +124,12 @@ tests/              Automated tests for logic, contracts, layouts, and localizat
 
 Connecting Worlds is a source preview under active development.
 
-- Automated tests: **732/732 passed**.
+- Automated tests: **875/875 passed**.
 - Local Release-configuration build: **0 errors** (one existing CS9057 analyzer warning).
 - AliveNpcs 1.8.6: **incompatible** because the required upstream interfaces are absent.
 - Upstream API PR #46: **open and awaiting review; not merged**.
 - Installable release or supported runtime package: **none**.
-- Integrated in-game validation: **not complete**.
+- Integrated in-game validation: **partial**; the place-context flow was reported working in the author's modded environment, while full release validation is not complete.
 - Brazilian Portuguese localization: included in source and build output, but not yet fully validated in game.
 
 ## Acknowledgements

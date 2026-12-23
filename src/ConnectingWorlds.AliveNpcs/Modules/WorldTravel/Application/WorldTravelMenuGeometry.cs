@@ -18,6 +18,7 @@ public sealed record WorldTravelMenuLayout(
     WorldTravelRect Header,
     WorldTravelRect DestinationsTab,
     WorldTravelRect TicketsTab,
+    WorldTravelRect PlacesTab,
     WorldTravelRect LeftList,
     WorldTravelRect Details,
     WorldTravelRect BottomBar,
@@ -58,6 +59,7 @@ public static class WorldTravelMenuGeometry
         int tabWidth = compact ? 150 : 170;
         var destinationsTab = new WorldTravelRect(frame.X + side, tabY, tabWidth, tabHeight);
         var ticketsTab = new WorldTravelRect(destinationsTab.Right + 8, tabY, tabWidth, tabHeight);
+        var placesTab = new WorldTravelRect(ticketsTab.Right + 8, tabY, tabWidth, tabHeight);
 
         int contentTop = frame.Y + (compact ? 84 : 126);
         int bottomHeight = 38;
@@ -125,6 +127,7 @@ public static class WorldTravelMenuGeometry
             header,
             destinationsTab,
             ticketsTab,
+            placesTab,
             leftList,
             details,
             bottomBar,

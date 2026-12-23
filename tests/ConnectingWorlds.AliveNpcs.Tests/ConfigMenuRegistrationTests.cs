@@ -28,7 +28,8 @@ public sealed class ConfigMenuRegistrationTests
             {
                 "enable-debug-commands",
                 "record-travel-destination-key",
-                "return-travel-destination-key"
+                "return-travel-destination-key",
+                "select-place-area-key"
             },
             backend.Options.Select(option => option.FieldId));
         Assert.Equal(
@@ -36,7 +37,8 @@ public sealed class ConfigMenuRegistrationTests
             {
                 "config.enable-debug-commands.name",
                 "config.record-travel-key.name",
-                "config.return-travel-key.name"
+                "config.return-travel-key.name",
+                "config.select-place-area-key.name"
             },
             backend.Options.Select(option => option.Name));
         Assert.All(backend.Options, option => Assert.StartsWith("config.", option.Tooltip));
@@ -82,11 +84,13 @@ public sealed class ConfigMenuRegistrationTests
         backend.SetBool("enable-debug-commands", false);
         backend.SetKeybind("record-travel-destination-key", "F6");
         backend.SetKeybind("return-travel-destination-key", "F7");
+        backend.SetKeybind("select-place-area-key", "F8");
         backend.Save();
 
         Assert.False(config.EnableDebugCommands);
         Assert.Equal("F6", config.RecordTravelDestinationKey);
         Assert.Equal("F7", config.ReturnTravelDestinationKey);
+        Assert.Equal("F8", config.SelectPlaceAreaKey);
         Assert.Equal(1, saves);
         Assert.Equal(1, applies);
     }
@@ -99,7 +103,8 @@ public sealed class ConfigMenuRegistrationTests
         {
             EnableDebugCommands = false,
             RecordTravelDestinationKey = "F6",
-            ReturnTravelDestinationKey = "F7"
+            ReturnTravelDestinationKey = "F7",
+            SelectPlaceAreaKey = "F8"
         };
         int saves = 0;
         int applies = 0;
@@ -115,6 +120,7 @@ public sealed class ConfigMenuRegistrationTests
         Assert.True(config.EnableDebugCommands);
         Assert.Equal(ModConfig.DefaultRecordTravelDestinationKey, config.RecordTravelDestinationKey);
         Assert.Equal(ModConfig.DefaultReturnTravelDestinationKey, config.ReturnTravelDestinationKey);
+        Assert.Equal(ModConfig.DefaultSelectPlaceAreaKey, config.SelectPlaceAreaKey);
         Assert.Equal(1, saves);
         Assert.Equal(1, applies);
     }
@@ -126,7 +132,8 @@ public sealed class ConfigMenuRegistrationTests
         var config = new ModConfig
         {
             RecordTravelDestinationKey = " ",
-            ReturnTravelDestinationKey = ""
+            ReturnTravelDestinationKey = "",
+            SelectPlaceAreaKey = ""
         };
         ConfigMenuRegistration.Register(
             backend,
@@ -139,6 +146,7 @@ public sealed class ConfigMenuRegistrationTests
 
         Assert.Equal(ModConfig.DefaultRecordTravelDestinationKey, config.RecordTravelDestinationKey);
         Assert.Equal(ModConfig.DefaultReturnTravelDestinationKey, config.ReturnTravelDestinationKey);
+        Assert.Equal(ModConfig.DefaultSelectPlaceAreaKey, config.SelectPlaceAreaKey);
     }
 
     private static string FindSourceRoot()

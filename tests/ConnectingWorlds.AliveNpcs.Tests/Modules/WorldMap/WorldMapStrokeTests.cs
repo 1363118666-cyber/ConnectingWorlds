@@ -25,4 +25,15 @@ public sealed class WorldMapStrokeTests
         WorldMapCell[] reverse = WorldMapStroke.Interpolate(new WorldMapCell(3, 3), new WorldMapCell(0, 0)).ToArray();
         Assert.Equal(new WorldMapCell(0, 0), reverse[^1]);
     }
-}
+    [Fact]
+    public void Rectangle_IncludesBoundsAndNormalizesReverseDrags()
+    {
+        WorldMapCell[] cells = WorldMapStroke.Rectangle(
+            new WorldMapCell(4, 3),
+            new WorldMapCell(2, 5)).ToArray();
+
+        Assert.Equal(9, cells.Length);
+        Assert.Equal(9, cells.Distinct().Count());
+        Assert.Contains(new WorldMapCell(2, 3), cells);
+        Assert.Contains(new WorldMapCell(4, 5), cells);
+    }}

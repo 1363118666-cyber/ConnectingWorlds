@@ -183,6 +183,71 @@ public sealed class WorldKnowledgeMatcherTests
     }
 
     [Fact]
+    public void ExpandedKnowledgeLimitsMatchTheHostHardCeilings()
+    {
+        Assert.Equal(2_000, WorldKnowledgeEntry.DefaultMaxChars);
+        Assert.Equal(6_000, WorldKnowledgeSelector.MaxTotalContentChars);
+        Assert.Equal(8_192, WorldKnowledgeSelector.HostMaxChars);
+    }
+
+    [Fact]
+    public void LegacyDefaultCapUpgradesWithoutDestroyingStoredContentAndInjectionUsesNewCap()
+    {
+        WorldKnowledgeEntry entry = Entry("long", new string('x', WorldKnowledgeEntry.DefaultMaxChars + 100), "house");
+        entry.MaxChars = 300;
+
+        var data = new WorldKnowledgeSaveData { Entries = new List<WorldKnowledgeEntry> { entry } };
+        data.Normalize();
+        WorldKnowledgeSelection result = WorldKnowledgeSelector.Select(
+            data.Entries,
+            new WorldKnowledgeDialogueContext { PlayerMessage = "Tell me about the house." });
+
+        WorldKnowledgeEntry selected = Assert.Single(result.Entries);
+        Assert.Equal(WorldKnowledgeEntry.DefaultMaxChars + 100, entry.Content.Length);
+        Assert.Equal(WorldKnowledgeEntry.DefaultMaxChars, entry.MaxChars);
+        Assert.Equal(WorldKnowledgeEntry.DefaultMaxChars, selected.Content.Length);
+        Assert.True(result.WasTruncated);
+        Assert.True(result.PromptBlock.Length <= WorldKnowledgeSelector.HostMaxChars);
+    }
+
+    [Fact]
+    public void TwoFullEntriesAtTheSingleLimitFitWithoutTruncation()
+    {
+        WorldKnowledgeEntry first = Entry("first", new string('a', WorldKnowledgeEntry.DefaultMaxChars), "house");
+        first.Priority = 20;
+        WorldKnowledgeEntry second = Entry("second", new string('b', WorldKnowledgeEntry.DefaultMaxChars), "house");
+        second.Priority = 10;
+
+        WorldKnowledgeSelection result = WorldKnowledgeSelector.Select(
+            new[] { first, second },
+            new WorldKnowledgeDialogueContext { PlayerMessage = "Tell me about the house." });
+
+        Assert.Equal(2, result.Entries.Count);
+        Assert.Equal(new[] { WorldKnowledgeEntry.DefaultMaxChars, WorldKnowledgeEntry.DefaultMaxChars }, result.Entries.Select(entry => entry.Content.Length));
+        Assert.Equal(WorldKnowledgeEntry.DefaultMaxChars * 2, result.Entries.Sum(entry => entry.Content.Length));
+        Assert.False(result.WasTruncated);
+        Assert.True(result.PromptBlock.Length <= WorldKnowledgeSelector.HostMaxChars);
+    }
+
+    [Fact]
+    public void ThreeFullEntriesUseTheExpandedTotalBudgetWithinTheHostCap()
+    {
+        WorldKnowledgeEntry first = Entry("first", new string('a', WorldKnowledgeEntry.DefaultMaxChars), "house");
+        first.Priority = 30;
+        WorldKnowledgeEntry second = Entry("second", new string('b', WorldKnowledgeEntry.DefaultMaxChars), "house");
+        second.Priority = 20;
+        WorldKnowledgeEntry third = Entry("third", new string('c', WorldKnowledgeEntry.DefaultMaxChars), "house");
+        third.Priority = 10;
+
+        WorldKnowledgeSelection result = WorldKnowledgeSelector.Select(
+            new[] { first, second, third },
+            new WorldKnowledgeDialogueContext { PlayerMessage = "Tell me about the house." });
+
+        Assert.Equal(WorldKnowledgeEntry.DefaultMaxChars * 3, result.Entries.Sum(entry => entry.Content.Length));
+        Assert.False(result.WasTruncated);
+        Assert.True(result.PromptBlock.Length <= WorldKnowledgeSelector.HostMaxChars);
+    }
+    [Fact]
     public void OutputCapsEntryCountPerEntryCharsAndTotalChars()
     {
         var entries = new List<WorldKnowledgeEntry>();
@@ -190,7 +255,7 @@ public sealed class WorldKnowledgeMatcherTests
         {
             WorldKnowledgeEntry entry = Entry(
                 $"entry-{i}",
-                new string((char)('a' + i), 500),
+                new string((char)('a' + i), WorldKnowledgeEntry.DefaultMaxChars + 25),
                 "house");
             entry.Priority = 5 - i;
             entries.Add(entry);

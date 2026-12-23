@@ -58,6 +58,9 @@ public sealed class WorldMapInitialPresetTests
     {
         WorldMapSaveData save = BuildShippedPreset();
 
+        Assert.Equal(2, save.SchemaVersion);
+        Assert.Empty(save.BackgroundCells);
+        Assert.Empty(save.DecorationCells);
         Assert.Equal(67, save.Cells.Count);
         Assert.Equal(67, save.Cells.Select(cell => (cell.X, cell.Y)).Distinct().Count());
         Assert.All(save.Cells, cell =>

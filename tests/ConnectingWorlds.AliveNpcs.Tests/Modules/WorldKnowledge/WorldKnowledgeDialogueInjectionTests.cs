@@ -120,6 +120,62 @@ public sealed class WorldKnowledgeDialogueInjectionTests
         Assert.Contains("blue roof", after!);
     }
 
+    [Fact]
+    public void ResetConversationClearsStickyKnowledgeWithoutUnregistering()
+    {
+        var registrar = new FakeRegistrar();
+        WorldKnowledgeEntry entry = Entry("farmhouse", "The farmhouse has a blue roof.", "farmhouse");
+        var injection = new WorldKnowledgeDialogueInjection(
+            registrar,
+            () => new[] { entry },
+            "world-knowledge");
+
+        injection.Activate();
+        Provider(registrar)(new WorldKnowledgeDialogueContext
+        {
+            NpcName = "Abigail",
+            PlayerMessage = "My farmhouse is old."
+        });
+        injection.ResetConversation();
+
+        string? afterReset = Provider(registrar)(new WorldKnowledgeDialogueContext
+        {
+            NpcName = "Abigail",
+            PlayerMessage = "What else?"
+        });
+
+        Assert.Equal(1, registrar.RegisterCalls);
+        Assert.Equal("", afterReset);
+    }
+
+    [Fact]
+    public void ReactivateClearsStickyKnowledgeFromThePreviousSave()
+    {
+        var registrar = new FakeRegistrar();
+        WorldKnowledgeEntry entry = Entry("farmhouse", "The farmhouse has a blue roof.", "farmhouse");
+        var injection = new WorldKnowledgeDialogueInjection(
+            registrar,
+            () => new[] { entry },
+            "world-knowledge");
+
+        injection.Activate();
+        Provider(registrar)(new WorldKnowledgeDialogueContext
+        {
+            NpcName = "Abigail",
+            PlayerMessage = "My farmhouse is old."
+        });
+        injection.Deactivate();
+        injection.Activate();
+
+        string? afterReload = Provider(registrar)(new WorldKnowledgeDialogueContext
+        {
+            NpcName = "Abigail",
+            PlayerMessage = "What else?"
+        });
+
+        Assert.Equal("", afterReload);
+    }
+
     private static Func<WorldKnowledgeDialogueContext, string?> Provider(FakeRegistrar registrar)
     {
         return Assert.IsType<Func<WorldKnowledgeDialogueContext, string?>>(registrar.Provider);

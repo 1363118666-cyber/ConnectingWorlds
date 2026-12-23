@@ -27,6 +27,9 @@ public sealed class WorldTravelMenuGeometryTests
         Assert.True(layout.Details.Bottom <= layout.BottomBar.Y);
         Assert.True(layout.Header.Right <= layout.Frame.Right);
         Assert.True(layout.TicketsTab.Right <= layout.Frame.Right);
+        Assert.True(layout.PlacesTab.Right <= layout.Frame.Right);
+        Assert.False(layout.DestinationsTab.IntersectsWith(layout.TicketsTab));
+        Assert.False(layout.TicketsTab.IntersectsWith(layout.PlacesTab));
         Assert.True(layout.Header.Bottom <= layout.DestinationsTab.Y);
         Assert.True(layout.DestinationsTab.Bottom <= layout.LeftList.Y);
     }

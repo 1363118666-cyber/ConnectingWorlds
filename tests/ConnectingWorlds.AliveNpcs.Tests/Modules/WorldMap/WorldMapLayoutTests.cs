@@ -11,11 +11,14 @@ public sealed class WorldMapLayoutTests
         WorldMapLayout layout = WorldMapLayout.Calculate(1280, 720);
 
         Assert.True(layout.Frame.Contains(layout.Toolbar));
+        Assert.True(layout.Frame.Contains(layout.LayerBar));
         Assert.True(layout.Frame.Contains(layout.Canvas));
         Assert.True(layout.Frame.Contains(layout.PlaceList));
         Assert.True(layout.Frame.Contains(layout.Details));
         Assert.True(layout.Frame.Contains(layout.StatusBar));
         Assert.False(layout.Toolbar.Intersects(layout.Canvas));
+        Assert.False(layout.Toolbar.Intersects(layout.LayerBar));
+        Assert.False(layout.LayerBar.Intersects(layout.Canvas));
         Assert.False(layout.Canvas.Intersects(layout.PlaceList));
         Assert.False(layout.PlaceList.Intersects(layout.Details));
         Assert.True(layout.Canvas.Width >= 500);
@@ -34,12 +37,15 @@ public sealed class WorldMapLayoutTests
         WorldMapLayout layout = WorldMapLayout.Calculate(width, height);
 
         Assert.True(layout.Frame.Contains(layout.RenameButton));
+        Assert.True(layout.Frame.Contains(layout.LayerBar));
         Assert.True(layout.Frame.Contains(layout.RecolorButton));
         Assert.True(layout.Frame.Contains(layout.DeleteButton));
         Assert.True(layout.Frame.Contains(layout.KnowledgeButton));
         Assert.True(layout.Frame.Contains(layout.Palette));
         Assert.True(layout.PlaceList.Contains(layout.NewPlaceButton));
         Assert.False(layout.Toolbar.Intersects(layout.Canvas));
+        Assert.False(layout.Toolbar.Intersects(layout.LayerBar));
+        Assert.False(layout.LayerBar.Intersects(layout.Canvas));
         Assert.False(layout.Canvas.Intersects(layout.PlaceList));
         Assert.False(layout.PlaceList.Intersects(layout.Details));
     }
@@ -48,6 +54,9 @@ public sealed class WorldMapLayoutTests
     {
         WorldMapLayout layout = WorldMapLayout.Calculate(640, 360);
 
+        Assert.True(layout.Frame.Contains(layout.LayerBar));
+        Assert.False(layout.Toolbar.Intersects(layout.LayerBar));
+        Assert.False(layout.LayerBar.Intersects(layout.Canvas));
         Assert.True(layout.Details.Contains(layout.RenameButton));
         Assert.True(layout.Details.Contains(layout.RecolorButton));
         Assert.True(layout.Details.Contains(layout.DeleteButton));
@@ -94,6 +103,8 @@ public sealed class WorldMapLayoutTests
         }
 
         Assert.False(layout.Toolbar.Intersects(layout.Canvas));
+        Assert.False(layout.Toolbar.Intersects(layout.LayerBar));
+        Assert.False(layout.LayerBar.Intersects(layout.Canvas));
         Assert.False(layout.Canvas.Intersects(layout.PlaceList));
     }
 }

@@ -6,7 +6,7 @@ namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
 /// <summary>The per-save common-knowledge library.</summary>
 public sealed class WorldKnowledgeSaveData
 {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     public int SchemaVersion { get; set; }
     public List<WorldKnowledgeEntry> Entries { get; set; } = new();

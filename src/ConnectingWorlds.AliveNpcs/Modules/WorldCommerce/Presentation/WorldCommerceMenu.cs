@@ -438,7 +438,7 @@ internal sealed partial class WorldCommerceMenu : IClickableMenu
                 content,
                 this.knowledgeContent,
                 value => this.knowledgeContent = value,
-                maxLength: WorldKnowledgeBridgeEntry.DefaultMaxChars);
+                maxLength: Math.Max(WorldKnowledgeBridgeEntry.DefaultMaxChars, this.knowledgeContent.Length));
             this.knowledgeKeywordsInput = new WorldCommerceMultilineTextInput(
                 this.translation.Get("world-commerce.knowledge.keywords").ToString(),
                 keywords,

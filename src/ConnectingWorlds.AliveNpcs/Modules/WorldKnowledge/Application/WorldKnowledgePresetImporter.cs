@@ -28,7 +28,9 @@ public static class WorldKnowledgePresetImporter
         string presetId = (pack.Id ?? "").Trim();
         string sourceLocale = (locale ?? "").Trim();
         int added = 0;
+        int updated = 0;
         int skipped = 0;
+        bool categoryAssignmentsChanged = false;
         foreach (WorldKnowledgeEntry? candidate in pack.Entries ?? new List<WorldKnowledgeEntry>())
         {
             if (candidate == null)
@@ -44,16 +46,36 @@ public static class WorldKnowledgePresetImporter
             else if (importedCategoryId.Length > 0 && !WorldKnowledgeCategoryService.IsKnownCategoryId(data, importedCategoryId))
                 entry.CategoryId = WorldKnowledgeCategoryIds.Other;
 
+            if ((entry.CategoryId ?? "").Length == 0)
+                entry.CategoryId = WorldKnowledgeCategoryService.ResolveCategoryId(data, entry);
+
             entry.SourcePresetId = presetId;
             entry.SourcePresetVersion = Math.Max(0, pack.Version);
             entry.SourceLocale = sourceLocale;
             entry.Normalize();
+            string mappedCategoryIdValue = (entry.CategoryId ?? "").Trim();
 
             bool valid = presetId.Length > 0 && entry.Id.Length > 0 && entry.Content.Length > 0;
+            WorldKnowledgeEntry? existingById = data.Entries.FirstOrDefault(existing =>
+                existing != null
+                && string.Equals(existing.Id, entry.Id, StringComparison.OrdinalIgnoreCase));
             bool duplicateTitle = entry.Title.Length > 0 && existingTitles.Contains(entry.Title);
-            if (!valid || existingIds.Contains(entry.Id) || duplicateTitle)
+            if (!valid || existingById != null || duplicateTitle)
             {
-                skipped++;
+                if (existingById != null
+                    && mappedCategoryIdValue.Length > 0
+                    && !WorldKnowledgeCategoryService.IsKnownCategoryId(data, existingById.CategoryId)
+                    && WorldKnowledgeCategoryService.IsKnownCategoryId(data, mappedCategoryIdValue))
+                {
+                    existingById.CategoryId = mappedCategoryIdValue;
+                    categoryAssignmentsChanged = true;
+                    updated++;
+                }
+                else
+                {
+                    skipped++;
+                }
+
                 continue;
             }
 
@@ -64,12 +86,13 @@ public static class WorldKnowledgePresetImporter
             added++;
         }
 
-        if (added > 0)
+        if (added > 0 || categoryAssignmentsChanged)
             data.Normalize();
 
         return new WorldKnowledgePresetImportResult
         {
             Added = added,
+            Updated = updated,
             Skipped = skipped
         };
     }

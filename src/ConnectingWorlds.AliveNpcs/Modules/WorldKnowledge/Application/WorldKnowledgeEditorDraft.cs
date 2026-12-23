@@ -8,7 +8,8 @@ internal enum WorldKnowledgeDraftError
 {
     None,
     MissingContent,
-    MissingKeywords
+    MissingKeywords,
+    ContentTooLong
 }
 
 /// <summary>Plain-text editor values converted into one normalized knowledge entry.</summary>
@@ -24,6 +25,7 @@ internal sealed class WorldKnowledgeEditorDraft
     public bool Enabled { get; set; } = true;
     public int Priority { get; set; }
     public int MaxChars { get; set; } = WorldKnowledgeEntry.DefaultMaxChars;
+    public List<string> RequiredKnowledgeIds { get; set; } = new();
     public string SourcePresetId { get; set; } = "";
     public int SourcePresetVersion { get; set; }
     public string SourceLocale { get; set; } = "";
@@ -42,6 +44,7 @@ internal sealed class WorldKnowledgeEditorDraft
             Enabled = entry.Enabled,
             Priority = entry.Priority,
             MaxChars = entry.MaxChars,
+            RequiredKnowledgeIds = new List<string>(entry.RequiredKnowledgeIds ?? new List<string>()),
             SourcePresetId = entry.SourcePresetId,
             SourcePresetVersion = entry.SourcePresetVersion,
             SourceLocale = entry.SourceLocale
@@ -52,6 +55,8 @@ internal sealed class WorldKnowledgeEditorDraft
     {
         if (string.IsNullOrWhiteSpace(this.Content))
             return WorldKnowledgeDraftError.MissingContent;
+        if ((this.Content ?? "").Trim().Length > WorldKnowledgeEntry.DefaultMaxChars)
+            return WorldKnowledgeDraftError.ContentTooLong;
         if (ParseList(this.KeywordsText).Count == 0)
             return WorldKnowledgeDraftError.MissingKeywords;
         return WorldKnowledgeDraftError.None;
@@ -79,6 +84,7 @@ internal sealed class WorldKnowledgeEditorDraft
             Priority = this.Priority,
             TargetNpcNames = ParseList(this.TargetNpcNamesText).ToList(),
             MaxChars = this.MaxChars,
+            RequiredKnowledgeIds = new List<string>(this.RequiredKnowledgeIds ?? new List<string>()),
             SourcePresetId = this.SourcePresetId,
             SourcePresetVersion = this.SourcePresetVersion,
             SourceLocale = this.SourceLocale

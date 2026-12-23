@@ -13,6 +13,13 @@ public sealed class CoreConfigTests
     }
 
     [Fact]
+    public void PlaceSelectionHotkeyDefaultsToD6()
+    {
+        var config = new ModConfig();
+        Assert.Equal("D6", config.SelectPlaceAreaKey);
+    }
+
+    [Fact]
     public void TravelHotkeysDefaultToD4AndD5()
     {
         var config = new ModConfig();

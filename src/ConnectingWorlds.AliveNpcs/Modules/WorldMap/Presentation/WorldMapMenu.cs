@@ -11,7 +11,7 @@ using StardewValley.Menus;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldMap;
 
-internal enum WorldMapTool { Brush = 0, Eraser = 1, Fill = 2 }
+internal enum WorldMapTool { Brush = 0, Eraser = 1, Fill = 2, Line = 3, Rectangle = 4 }
 internal enum WorldMapMode { Map = 0, NameDialog = 1, RecolorDialog = 2, ConfirmDelete = 3, KnowledgeDialog = 4 }
 
 /// <summary>Independent travel-journal style map editor app.</summary>
@@ -32,6 +32,12 @@ internal sealed partial class WorldMapMenu : IClickableMenu
     private WorldMapLayout layout;
     private WorldMapMode mode;
     private WorldMapTool tool = WorldMapTool.Brush;
+    private WorldMapLayer layer = WorldMapLayer.Places;
+    private WorldMapDecorationKind decorationKind = WorldMapDecorationKind.Route;
+    private string backgroundColor = "bead-20";
+    private string decorationColor = "bead-16";
+    private WorldMapCell? shapeStart;
+    private WorldMapCell? shapeEnd;
     private int selectedPlaceIndex = -1;
     private int placeScroll;
     private int hoverCellX = -1;
@@ -97,6 +103,7 @@ internal sealed partial class WorldMapMenu : IClickableMenu
         this.DrawBackground(b);
         this.DrawFrame(b);
         this.DrawHeader(b);
+        this.DrawLayerBar(b);
         this.DrawToolbar(b);
         this.DrawCanvas(b);
         this.DrawPlaceList(b);
@@ -205,8 +212,9 @@ internal sealed partial class WorldMapMenu : IClickableMenu
         if (index < 0 || index >= this.module.Map.Places.Count) return;
         this.knowledgeCacheDirty = true;
         this.selectedPlaceIndex = index;
+        this.layer = WorldMapLayer.Places;
         this.EnsureSelectedVisible();
-        this.SetStatus("");
+        if (this.statusIsError) this.SetStatus("");
         Game1.playSound("smallSelect");
     }
 
@@ -368,7 +376,7 @@ internal sealed partial class WorldMapMenu : IClickableMenu
                 new Rectangle(panel.X + 20, panel.Y + 122, panel.Width - 40, 210),
                 this.knowledgeDraft?.Content ?? "",
                 value => { if (this.knowledgeDraft != null) this.knowledgeDraft.Content = value; },
-                WorldKnowledgeBridgeEntry.DefaultMaxChars);
+                Math.Max(WorldKnowledgeBridgeEntry.DefaultMaxChars, (this.knowledgeDraft?.Content ?? "").Length));
             this.knowledgeKeywordsInput = new WorldMapTextInput(
                 this.T("world-map.knowledge.field-keywords"),
                 new Rectangle(panel.X + 20, panel.Y + 360, panel.Width - 40, 56),

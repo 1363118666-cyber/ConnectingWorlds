@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ConnectingWorlds.AliveNpcs.Shared.WorldKnowledge;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldKnowledge;
 
 public static class WorldKnowledgeCategoryIds
 {
-    public const string All = "";
-    public const string Location = "builtin.location";
-    public const string Commerce = "builtin.commerce";
-    public const string Other = "builtin.other";
+    public const string All = WorldKnowledgeBridgeCategoryIds.All;
+    public const string Location = WorldKnowledgeBridgeCategoryIds.Location;
+    public const string Commerce = WorldKnowledgeBridgeCategoryIds.Commerce;
+    public const string Other = WorldKnowledgeBridgeCategoryIds.Other;
 }
 
 public sealed class WorldKnowledgeCategoryDefinition

@@ -12,13 +12,18 @@ public sealed class WorldMapDocument
     public const int MaxPlaces = 24;
 
     private readonly List<WorldMapPlace> places = new();
-    private readonly string?[] cells;
+    private readonly string?[] cellOwners;
+    private readonly string?[] backgroundColors;
+    private readonly WorldMapDecoration?[] decorations;
 
     private WorldMapDocument(int width, int height)
     {
         this.Width = width;
         this.Height = height;
-        this.cells = new string?[checked(width * height)];
+        int count = checked(width * height);
+        this.cellOwners = new string?[count];
+        this.backgroundColors = new string?[count];
+        this.decorations = new WorldMapDecoration?[count];
     }
 
     public int Width { get; }
@@ -38,7 +43,13 @@ public sealed class WorldMapDocument
     }
 
     public string? GetPlaceId(WorldMapCell cell) =>
-        this.IsInside(cell) ? this.cells[this.Index(cell)] : null;
+        this.IsInside(cell) ? this.cellOwners[this.Index(cell)] : null;
+
+    public string? GetBackgroundColor(WorldMapCell cell) =>
+        this.IsInside(cell) ? this.backgroundColors[this.Index(cell)] : null;
+
+    public WorldMapDecoration? GetDecoration(WorldMapCell cell) =>
+        this.IsInside(cell) ? this.decorations[this.Index(cell)] : null;
 
     public bool TryCreatePlace(string displayName, string colorId, Func<string> newPlaceId,
         out WorldMapPlace? place, out WorldMapPlaceError error)
@@ -98,10 +109,10 @@ public sealed class WorldMapDocument
         WorldMapPlace? place = this.FindPlace(placeId);
         if (place is null) return false;
         this.places.Remove(place);
-        for (int index = 0; index < this.cells.Length; index++)
+        for (int index = 0; index < this.cellOwners.Length; index++)
         {
-            if (string.Equals(this.cells[index], place.PlaceId, StringComparison.Ordinal))
-                this.cells[index] = null;
+            if (string.Equals(this.cellOwners[index], place.PlaceId, StringComparison.Ordinal))
+                this.cellOwners[index] = null;
         }
         return true;
     }
@@ -111,17 +122,52 @@ public sealed class WorldMapDocument
         if (!this.IsInside(cell)) return false;
         string? owner = string.IsNullOrWhiteSpace(placeId) ? null : placeId.Trim();
         if (owner is not null && this.FindPlace(owner) is null) return false;
-        this.cells[this.Index(cell)] = owner;
+        this.cellOwners[this.Index(cell)] = owner;
         return true;
     }
 
-    internal string?[] SnapshotCells() => (string?[])this.cells.Clone();
-
-    internal void RestoreCells(IReadOnlyList<string?> snapshot)
+    internal bool TrySetBackgroundColor(WorldMapCell cell, string? colorId)
     {
-        if (snapshot.Count != this.cells.Length) return;
-        for (int index = 0; index < this.cells.Length; index++)
-            this.cells[index] = snapshot[index];
+        if (!this.IsInside(cell)) return false;
+        string? color = string.IsNullOrWhiteSpace(colorId) ? null : colorId.Trim();
+        if (color is not null && !WorldMapPalette.IsValid(color)) return false;
+        this.backgroundColors[this.Index(cell)] = color;
+        return true;
+    }
+
+    internal bool TrySetDecoration(WorldMapCell cell, WorldMapDecoration? decoration)
+    {
+        if (!this.IsInside(cell)) return false;
+        if (decoration is WorldMapDecoration value)
+        {
+            if (!WorldMapPalette.IsValid(value.ColorId)
+                || !Enum.IsDefined(typeof(WorldMapDecorationKind), value.Kind))
+            {
+                return false;
+            }
+        }
+        this.decorations[this.Index(cell)] = decoration;
+        return true;
+    }
+
+    internal WorldMapDocumentState SnapshotState() => new(
+        (string?[])this.backgroundColors.Clone(),
+        (WorldMapDecoration?[])this.decorations.Clone(),
+        (string?[])this.cellOwners.Clone());
+
+    internal void RestoreState(WorldMapDocumentState snapshot)
+    {
+        if (snapshot.BackgroundColors.Length != this.backgroundColors.Length
+            || snapshot.Decorations.Length != this.decorations.Length
+            || snapshot.PlaceIds.Length != this.cellOwners.Length)
+            return;
+
+        for (int index = 0; index < this.cellOwners.Length; index++)
+        {
+            this.backgroundColors[index] = snapshot.BackgroundColors[index];
+            this.decorations[index] = snapshot.Decorations[index];
+            this.cellOwners[index] = snapshot.PlaceIds[index];
+        }
     }
 
     internal bool TryRestorePlace(WorldMapPlace? source, out WorldMapPlaceError error)

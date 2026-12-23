@@ -25,15 +25,24 @@ public sealed class WorldKnowledgeModuleSkeletonTests
         string module = Path.Combine(root, "Modules", "WorldKnowledge");
         string modulePath = Path.Combine(module, "WorldKnowledgeModule.cs");
         string storePath = Path.Combine(module, "Persistence", "WorldKnowledgeStore.cs");
+        string persistencePath = Path.Combine(
+            module,
+            "Persistence",
+            "SmapiWorldKnowledgePersistence.cs");
 
         Assert.True(File.Exists(modulePath));
         Assert.True(File.Exists(storePath));
+        Assert.True(File.Exists(persistencePath));
 
         string moduleSource = File.ReadAllText(modulePath);
         string storeSource = File.ReadAllText(storePath);
+        string persistenceSource = File.ReadAllText(persistencePath);
         Assert.Contains("WorldKnowledgeStore", moduleSource);
-        Assert.Contains("ReadSaveData<WorldKnowledgeSaveData>", storeSource);
-        Assert.Contains("WriteSaveData", storeSource);
+        Assert.Contains("SmapiWorldKnowledgePersistence", moduleSource);
+        Assert.Contains("ClearRecoveryCacheAfterSuccessfulSave", moduleSource);
+        Assert.Contains("ReadSaveData<WorldKnowledgeSaveData>", persistenceSource);
+        Assert.Contains("WriteSaveData", persistenceSource);
+        Assert.Contains("WriteGlobalData", persistenceSource);
         Assert.DoesNotContain("using AliveNpcs.", moduleSource);
         Assert.DoesNotContain("using AliveNpcs.", storeSource);
     }

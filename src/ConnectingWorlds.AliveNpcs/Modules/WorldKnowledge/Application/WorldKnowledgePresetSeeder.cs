@@ -10,6 +10,7 @@ public sealed class WorldKnowledgePresetSeedResult
     public bool Changed { get; init; }
     public bool AlreadySeeded { get; init; }
     public int Added { get; init; }
+    public int Updated { get; init; }
     public int Skipped { get; init; }
 }
 
@@ -44,6 +45,7 @@ public static class WorldKnowledgePresetSeeder
         {
             Changed = true,
             Added = imported.Added,
+            Updated = imported.Updated,
             Skipped = imported.Skipped
         };
     }

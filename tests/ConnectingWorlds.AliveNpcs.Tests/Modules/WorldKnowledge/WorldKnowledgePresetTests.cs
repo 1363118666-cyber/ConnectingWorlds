@@ -75,7 +75,8 @@ public sealed class WorldKnowledgePresetTests
             WorldKnowledgePresetImporter.Import(data, pack, "zh");
 
         Assert.Equal(1, result.Added);
-        Assert.Equal(2, result.Skipped);
+        Assert.Equal(1, result.Updated);
+        Assert.Equal(1, result.Skipped);
         Assert.Equal("Original text.", data.Entries.Single(entry => entry.Id == "place").Content);
         Assert.Equal("Player version.", data.Entries.Single(entry => entry.Title == "祖祖城").Content);
     }

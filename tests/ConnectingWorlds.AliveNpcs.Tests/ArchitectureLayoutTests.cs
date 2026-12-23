@@ -288,8 +288,8 @@ public sealed class ArchitectureLayoutTests
             "AliveNpcs",
             "WorldContextBridge.cs"));
 
-        Assert.Contains("MaxChars = 1800", provider);
-        Assert.Contains("MaxChars = 1800", bridge);
+        Assert.Contains("MaxChars = 4096", provider);
+        Assert.Contains("MaxChars = 4096", bridge);
     }
     [Fact]
     public void WorldContextPrompt_PrioritizesRelevantPrivateMemory()

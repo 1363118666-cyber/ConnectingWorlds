@@ -5,6 +5,20 @@ using System.Linq;
 namespace ConnectingWorlds.AliveNpcs.Shared.WorldKnowledge;
 
 /// <summary>Stable ownership markers shared by commerce and common knowledge.</summary>
+public static class WorldKnowledgeBridgeCategoryIds
+{
+    public const string All = "";
+    public const string Location = "builtin.location";
+    public const string Commerce = "builtin.commerce";
+    public const string Other = "builtin.other";
+}
+
+public sealed class WorldKnowledgeBridgeCategory
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
 public static class WorldKnowledgeBridgeSources
 {
     public const string Commerce = "world-commerce";
@@ -16,7 +30,9 @@ public static class WorldKnowledgeBridgeSources
 /// <summary>Stable cross-module entry shape for a common-knowledge item.</summary>
 public sealed class WorldKnowledgeBridgeEntry
 {
-    public const int DefaultMaxChars = 300;
+    public const int LegacyDefaultMaxChars = 300;
+    public const int LegacyExpandedDefaultMaxChars = 475;
+    public const int DefaultMaxChars = 2000;
 
     public string Id { get; set; } = "";
     public string CategoryId { get; set; } = "";
@@ -28,6 +44,7 @@ public sealed class WorldKnowledgeBridgeEntry
     public int Priority { get; set; }
     public List<string> TargetNpcNames { get; set; } = new();
     public int MaxChars { get; set; } = DefaultMaxChars;
+    public List<string> RequiredKnowledgeIds { get; set; } = new();
     public string SourcePresetId { get; set; } = "";
     public int SourcePresetVersion { get; set; }
     public string SourceLocale { get; set; } = "";
@@ -46,6 +63,7 @@ public sealed class WorldKnowledgeBridgeEntry
             Priority = this.Priority,
             TargetNpcNames = new List<string>(this.TargetNpcNames ?? new List<string>()),
             MaxChars = this.MaxChars,
+            RequiredKnowledgeIds = new List<string>(this.RequiredKnowledgeIds ?? new List<string>()),
             SourcePresetId = this.SourcePresetId,
             SourcePresetVersion = this.SourcePresetVersion,
             SourceLocale = this.SourceLocale
@@ -60,6 +78,9 @@ public sealed class WorldKnowledgeBridgeEntry
         this.Content = (this.Content ?? "").Trim();
         this.Keywords = NormalizeList(this.Keywords);
         this.TargetNpcNames = NormalizeList(this.TargetNpcNames);
+        this.RequiredKnowledgeIds = NormalizeList(this.RequiredKnowledgeIds);
+        this.RequiredKnowledgeIds.RemoveAll(id =>
+            string.Equals(id, this.Id, StringComparison.OrdinalIgnoreCase));
         this.SourcePresetId = (this.SourcePresetId ?? "").Trim();
         if (this.Id.StartsWith(WorldKnowledgeBridgeSources.CommerceProductIdPrefix, StringComparison.OrdinalIgnoreCase))
             this.SourcePresetId = WorldKnowledgeBridgeSources.Commerce;
@@ -68,7 +89,7 @@ public sealed class WorldKnowledgeBridgeEntry
         if (!Enum.IsDefined(typeof(WorldKnowledgeBridgeMatchMode), this.MatchMode))
             this.MatchMode = WorldKnowledgeBridgeMatchMode.Any;
         this.Priority = Math.Max(0, this.Priority);
-        this.MaxChars = this.MaxChars <= 0
+        this.MaxChars = this.MaxChars <= LegacyExpandedDefaultMaxChars
             ? DefaultMaxChars
             : Math.Min(this.MaxChars, DefaultMaxChars);
     }
@@ -130,4 +151,5 @@ public interface IWorldKnowledgeEntryCatalog
     bool IsAvailable { get; }
     WorldKnowledgeBridgeEntry? GetEntry(string knowledgeId);
     IReadOnlyList<WorldKnowledgeBridgeEntry> GetEntries();
+    IReadOnlyList<WorldKnowledgeBridgeCategory> GetCategories();
 }

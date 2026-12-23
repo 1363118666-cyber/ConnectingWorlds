@@ -86,6 +86,8 @@ public sealed class TicketServiceTests
         Assert.Equal(4000, wallet.Money);
         TravelOrder order = Assert.Single(state.Orders);
         Assert.Equal(TravelOrderStatus.Scheduled, order.Status);
+        Assert.Equal(100, order.DepartureDay);
+        Assert.Equal(1000, order.DepartureTime);
         Assert.Equal(1000, order.PricePaid);
         Assert.Equal("Calico Desert", order.DestinationNameSnapshot);
         Assert.Equal("Desert", order.LocationUniqueNameSnapshot);

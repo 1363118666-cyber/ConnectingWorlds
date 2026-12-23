@@ -70,7 +70,8 @@ public sealed class WorldKnowledgePresetSeederTests
         WorldKnowledgePresetSeedResult result = WorldKnowledgePresetSeeder.Seed(data, pack, "zh");
 
         Assert.True(result.Changed);
-        Assert.Equal(2, result.Skipped);
+        Assert.Equal(1, result.Updated);
+        Assert.Equal(1, result.Skipped);
         Assert.Equal("玩家修改过的内容。",
             data.Entries.Single(entry => entry.Id == "world-location-zuzu-city").Content);
         Assert.Equal("玩家自己的姜岛笔记。",

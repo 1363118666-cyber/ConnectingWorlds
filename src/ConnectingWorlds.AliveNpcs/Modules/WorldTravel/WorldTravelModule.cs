@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using ConnectingWorlds.AliveNpcs.Core.Config;
@@ -15,6 +16,13 @@ using StardewValley.Locations;
 
 namespace ConnectingWorlds.AliveNpcs.Modules.WorldTravel;
 
+public enum PlaceSelectionMode
+{
+    None = 0,
+    DrawNew = 1,
+    ResizeExisting = 2
+}
+
 internal sealed class WorldTravelModule
 {
     private const string AliveNpcsId = "Lucas.AliveNpcs";
@@ -28,6 +36,7 @@ internal sealed class WorldTravelModule
 
     private GlobalDestinationStore? destinationStore;
     private WorldTravelSaveData saveData = new();
+    private WorldPlaceSaveData placeData = new();
     private IAliveNpcsApi? hostApi;
     private IDisposable? computerApp;
     private GameTravelWorldService worldService = null!;
@@ -36,6 +45,8 @@ internal sealed class WorldTravelModule
     private AliveNpcsDialogueContextHost? dialogueHost;
     private ITargetedMemorySink? memorySink;
     private TravelDialogueInjection? dialogueInjection;
+    private PlaceDialogueInjection? placeDialogueInjection;
+    private readonly PlaceTileSelectionSession placeSelection = new();
     private volatile TravelDialogueStateSnapshot dialogueSnapshot = TravelDialogueStateSnapshot.Empty;
     private bool initialized;
     private bool saveLoaded;
@@ -45,6 +56,7 @@ internal sealed class WorldTravelModule
     private ButtonState lastMouseLeft;
     private SButton recordTravelDestinationKey = SButton.D4;
     private SButton returnTravelDestinationKey = SButton.D5;
+    private SButton selectPlaceAreaKey = SButton.D6;
     private int loadedDay = -1;
     private bool skipDayStartedForLoadedDay;
     private string loadError = "";
@@ -67,12 +79,33 @@ internal sealed class WorldTravelModule
         this.destinationStore?.Catalog ?? new WorldTravelDestinationCatalog();
 
     public WorldTravelSaveData SaveData => this.saveData;
+    public IReadOnlyList<WorldPlaceBinding> PlaceBindings =>
+        new ReadOnlyCollection<WorldPlaceBinding>(this.placeData.Bindings);
     public IReadOnlyList<TravelCompanionOption> AvailableNpcs => this.availableNpcs;
     public string LoadError => this.loadError;
     public bool IsSaveLoaded => this.saveLoaded;
     public bool CanModifyTravel => Game1.IsMasterGame;
     public string RecordDestinationKeyName => this.recordTravelDestinationKey.ToString();
     public string ReturnDestinationKeyName => this.returnTravelDestinationKey.ToString();
+    public string SelectPlaceAreaKeyName => this.selectPlaceAreaKey.ToString();
+    public bool IsPlaceSelectionActive => this.placeSelection.IsActive;
+    public string PlaceSelectionLocation => this.placeSelection.LocationUniqueName;
+    public IReadOnlyCollection<PlaceTileCoordinate> PlaceSelectionTiles => this.placeSelection.Tiles;
+    public PlaceTileArea? PlaceSelectionRectanglePreview => this.placeSelection.RectanglePreview;
+    public bool PlaceSelectionRectangleErases => this.placeSelection.RectangleErases;
+    public string PlaceSelectionEditingPlaceId => this.placeSelection.EditingPlaceId;
+    public bool IsPlaceSelectionEditingExisting => this.placeSelection.IsEditingExisting;
+    public PlaceSelectionMode PlaceSelectionMode =>
+        !this.placeSelection.IsActive
+            ? PlaceSelectionMode.None
+            : this.placeSelection.IsEditingExisting
+                ? PlaceSelectionMode.ResizeExisting
+                : PlaceSelectionMode.DrawNew;
+    public string PlaceSelectionHint => this.T(
+            this.placeSelection.IsEditingExisting
+                ? "world-travel.place.hud.edit-shape"
+                : "world-travel.place.hud.draw-shape")
+        .Replace("{count}", this.placeSelection.TileCount.ToString(), StringComparison.Ordinal);
     public bool IsDestinationAvailable(TravelDestination? destination) =>
         destination is not null && this.worldService.CanWarpTo(destination, out _);
     public bool IsTravelMemoryAvailable => TravelHostCapabilities.CanStartTravel(
@@ -118,6 +151,9 @@ internal sealed class WorldTravelModule
         this.returnTravelDestinationKey = ParseConfiguredKey(
             this.config.ReturnTravelDestinationKey,
             ModConfig.DefaultReturnTravelDestinationKey);
+        this.selectPlaceAreaKey = ParseConfiguredKey(
+            this.config.SelectPlaceAreaKey,
+            ModConfig.DefaultSelectPlaceAreaKey);
     }
 
     private static SButton ParseConfiguredKey(string? value, string fallback)
@@ -259,7 +295,11 @@ internal sealed class WorldTravelModule
         return option?.DisplayName ?? NpcDisplayNameResolver.Resolve(internalName);
     }
 
-    public TravelPurchaseResult TryPurchase(string destinationId, IReadOnlyList<string> companionNpcNames)
+    public TravelPurchaseResult TryPurchase(
+        string destinationId,
+        IReadOnlyList<string> companionNpcNames,
+        int departureDay,
+        int departureTime)
     {
         if (!this.saveLoaded || Game1.player is null)
             return new TravelPurchaseResult { Status = TravelPurchaseStatus.InvalidRequest };
@@ -277,12 +317,15 @@ internal sealed class WorldTravelModule
         if (!this.companionService.AreAvailable(normalizedCompanions, out _))
             return new TravelPurchaseResult { Status = TravelPurchaseStatus.InvalidRequest };
 
+        if (!TravelDepartureOptions.IsAllowed(departureDay, departureTime, Game1.Date.TotalDays))
+            return new TravelPurchaseResult { Status = TravelPurchaseStatus.InvalidRequest };
+
         var request = new TravelPurchaseRequest
         {
             OrderId = "travel-" + Guid.NewGuid().ToString("N"),
             DestinationId = destination.DestinationId,
-            DepartureDay = Game1.Date.TotalDays + 1,
-            DepartureTime = 1000,
+            DepartureDay = departureDay,
+            DepartureTime = departureTime,
             CompanionNpcNames = normalizedCompanions.ToList()
         };
         return TicketService.TryPurchase(
@@ -454,6 +497,317 @@ internal sealed class WorldTravelModule
 
     public bool SaveTravelData() => this.WriteSaveData();
 
+    public string GetPlaceLocationDisplayName(WorldPlaceBinding? binding)
+    {
+        if (binding is null)
+            return "";
+        string saved = (binding.LocationDisplayName ?? "").Trim();
+        if (saved.Length > 0)
+            return saved;
+        try
+        {
+            GameLocation? location = Game1.getLocationFromName(binding.LocationUniqueName);
+            string display = (location?.DisplayName ?? "").Trim();
+            if (display.Length > 0)
+                return display;
+        }
+        catch
+        {
+        }
+        return binding.LocationUniqueName;
+    }
+
+    public IReadOnlyList<PlaceKnowledgeCategory> GetPlaceKnowledgeCategories()
+    {
+        if (!this.knowledge.IsAvailable)
+            return Array.Empty<PlaceKnowledgeCategory>();
+        return PlaceKnowledgeCatalog.BuildCategories(this.knowledge.GetCategories());
+    }
+
+    public IReadOnlyList<WorldKnowledgeBridgeEntry> GetKnowledgeOptionsForPlaces(
+        string? categoryId = null)
+    {
+        if (!this.knowledge.IsAvailable)
+            return Array.Empty<WorldKnowledgeBridgeEntry>();
+        WorldKnowledgeBridgeEntry[] entries = this.knowledge.GetEntries()
+            .Where(entry => entry is not null && !string.IsNullOrWhiteSpace(entry.Id))
+            .OrderBy(entry => entry.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(entry => entry.Id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return PlaceKnowledgeCatalog.Filter(entries, categoryId);
+    }
+
+    public PlaceSaveResult TryCreatePlace(
+        string? locationUniqueName,
+        string? locationDisplayName,
+        string? displayName,
+        IReadOnlyCollection<PlaceTileCoordinate>? tiles,
+        IReadOnlyList<string>? knowledgeIds,
+        string? colorId = null)
+    {
+        if (!this.saveLoaded || !Game1.IsMasterGame)
+            return new PlaceSaveResult { Status = PlaceSaveStatus.Invalid };
+
+        WorldPlaceSaveData before = this.placeData.Snapshot();
+        PlaceSaveResult result = this.placeData.TryCreateShape(
+            locationUniqueName,
+            locationDisplayName,
+            displayName,
+            tiles,
+            knowledgeIds,
+            colorId);
+        if (result.Status != PlaceSaveStatus.Saved)
+            return result;
+        if (!this.WritePlaceData())
+        {
+            this.placeData.ReplaceWith(before);
+            return new PlaceSaveResult { Status = PlaceSaveStatus.SaveFailed };
+        }
+        return result;
+    }
+
+    public PlaceSaveResult TryCreatePlace(
+        string? locationUniqueName,
+        string? displayName,
+        PlaceTileArea area,
+        IReadOnlyList<string>? knowledgeIds,
+        string? colorId = null)
+    {
+        if (!this.saveLoaded)
+            return new PlaceSaveResult { Status = PlaceSaveStatus.Invalid };
+        if (!Game1.IsMasterGame)
+            return new PlaceSaveResult { Status = PlaceSaveStatus.Invalid };
+
+        WorldPlaceSaveData before = this.placeData.Snapshot();
+        PlaceSaveResult result = this.placeData.TryCreate(
+            locationUniqueName,
+            displayName,
+            area,
+            knowledgeIds,
+            colorId);
+        if (result.Status != PlaceSaveStatus.Saved)
+            return result;
+
+        if (!this.WritePlaceData())
+        {
+            this.placeData.ReplaceWith(before);
+            return new PlaceSaveResult { Status = PlaceSaveStatus.SaveFailed };
+        }
+        return result;
+    }
+
+    public PlaceSaveResult TryUpdatePlace(
+        string? placeId,
+        string? displayName,
+        IReadOnlyList<string>? knowledgeIds,
+        string? locationDisplayName = null,
+        string? colorId = null)
+    {
+        if (!this.saveLoaded || !Game1.IsMasterGame)
+            return new PlaceSaveResult { Status = PlaceSaveStatus.Invalid };
+
+        WorldPlaceSaveData before = this.placeData.Snapshot();
+        PlaceSaveResult result = this.placeData.TryUpdate(
+            placeId,
+            displayName,
+            knowledgeIds,
+            locationDisplayName,
+            colorId);
+        if (result.Status != PlaceSaveStatus.Saved)
+            return result;
+        if (!this.WritePlaceData())
+        {
+            this.placeData.ReplaceWith(before);
+            return new PlaceSaveResult { Status = PlaceSaveStatus.SaveFailed };
+        }
+        return result;
+    }
+
+    public PlaceSaveResult TryUpdatePlaceShape(
+        string? placeId,
+        IReadOnlyCollection<PlaceTileCoordinate>? tiles)
+    {
+        if (!this.saveLoaded || !Game1.IsMasterGame)
+            return new PlaceSaveResult { Status = PlaceSaveStatus.Invalid };
+
+        WorldPlaceSaveData before = this.placeData.Snapshot();
+        PlaceSaveResult result = this.placeData.TryUpdateShape(placeId, tiles);
+        if (result.Status != PlaceSaveStatus.Saved)
+            return result;
+        if (!this.WritePlaceData())
+        {
+            this.placeData.ReplaceWith(before);
+            return new PlaceSaveResult { Status = PlaceSaveStatus.SaveFailed };
+        }
+        return result;
+    }
+
+    public bool TryRemovePlace(string? placeId)
+    {
+        if (!this.saveLoaded || !Game1.IsMasterGame)
+            return false;
+
+        WorldPlaceSaveData before = this.placeData.Snapshot();
+        if (!this.placeData.Remove(placeId))
+            return false;
+        if (this.WritePlaceData())
+            return true;
+        this.placeData.ReplaceWith(before);
+        return false;
+    }
+    public void CancelPlaceSelection()
+    {
+        this.placeSelection.Finish();
+    }
+
+    public bool BeginPlaceShapeEdit(string? placeId)
+    {
+        if (!this.saveLoaded || !Game1.IsMasterGame || Game1.currentLocation is null)
+            return false;
+        string id = (placeId ?? "").Trim();
+        string location = Game1.currentLocation.NameOrUniqueName;
+        WorldPlaceBinding? binding = this.placeData.Bindings.FirstOrDefault(candidate =>
+            string.Equals(candidate.PlaceId, id, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(candidate.LocationUniqueName, location, StringComparison.OrdinalIgnoreCase));
+        if (binding is null)
+            return false;
+
+        this.CancelPlaceSelection();
+        this.placeSelection.Begin(location, binding.EnumerateTiles(), binding.PlaceId);
+        Game1.showGlobalMessage(this.PlaceSelectionHint);
+        return true;
+    }
+
+    private void BeginPlaceSelection()
+    {
+        if (!this.saveLoaded || Game1.currentLocation is null || Game1.player is null)
+            return;
+        if (!Game1.IsMasterGame || Game1.activeClickableMenu is not null || Game1.eventUp)
+            return;
+        if (!Context.IsPlayerFree || !Game1.currentLocation.isTileOnMap(Game1.currentCursorTile))
+            return;
+        this.CancelPlaceSelection();
+        this.placeSelection.Begin(Game1.currentLocation.NameOrUniqueName);
+        var start = new PlaceTileCoordinate((int)Game1.currentCursorTile.X, (int)Game1.currentCursorTile.Y);
+        if (start.IsValid)
+            this.placeSelection.Hover(start);
+        Game1.showGlobalMessage(this.PlaceSelectionHint);
+    }
+
+    private void HandlePlaceSelectionClick(ButtonPressedEventArgs e)
+    {
+        if (!this.placeSelection.IsActive)
+            return;
+        if (!string.Equals(
+                this.placeSelection.LocationUniqueName,
+                Game1.currentLocation?.NameOrUniqueName ?? "",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            this.CancelPlaceSelection();
+            return;
+        }
+        if (!Game1.currentLocation!.isTileOnMap(e.Cursor.Tile))
+        {
+            Game1.showRedMessage(this.T("world-travel.place.invalid"));
+            return;
+        }
+
+        var tile = new PlaceTileCoordinate((int)e.Cursor.Tile.X, (int)e.Cursor.Tile.Y);
+        if (!tile.IsValid)
+            return;
+        string currentLocation = Game1.currentLocation.NameOrUniqueName;
+        WorldPlaceBinding? existing = this.placeData.FindAt(currentLocation, tile.X, tile.Y);
+        if (e.Button == SButton.MouseLeft
+            && !this.placeSelection.IsEditingExisting
+            && this.placeSelection.Tiles.Count == 0
+            && existing is not null)
+        {
+            this.placeSelection.Finish();
+            this.helper.Input.Suppress(e.Button);
+            Game1.activeClickableMenu = new WorldPlaceBindingMenu(
+                this.helper.Translation,
+                this,
+                currentLocation,
+                this.GetPlaceLocationDisplayName(existing),
+                existing.EnumerateTiles().ToArray(),
+                existing.DisplayName,
+                existing);
+            return;
+        }
+
+        bool erase = e.Button == SButton.MouseRight;
+        if (!erase
+            && existing is not null
+            && !string.Equals(existing.PlaceId, this.placeSelection.EditingPlaceId, StringComparison.OrdinalIgnoreCase))
+        {
+            Game1.showRedMessage(this.T("world-travel.place.overlap"));
+            return;
+        }
+        bool rectangle = this.helper.Input.IsDown(SButton.LeftShift) || this.helper.Input.IsDown(SButton.RightShift);
+        if (rectangle)
+            this.placeSelection.BeginRectangle(tile, erase);
+        else
+            this.placeSelection.BeginStroke(tile, erase);
+        this.helper.Input.Suppress(e.Button);
+    }
+
+    private void CompletePlaceSelection()
+    {
+        if (!this.placeSelection.IsActive)
+            return;
+        this.placeSelection.EndStroke();
+        PlaceTileCoordinate[] tiles = this.placeSelection.Tiles.ToArray();
+        if (tiles.Length == 0)
+        {
+            Game1.showRedMessage(this.T("world-travel.place.shape-required"));
+            Game1.playSound("cancel");
+            return;
+        }
+
+        if (this.placeSelection.IsEditingExisting)
+        {
+            PlaceSaveResult result = this.TryUpdatePlaceShape(
+                this.placeSelection.EditingPlaceId,
+                tiles);
+            if (result.Status == PlaceSaveStatus.Saved)
+            {
+                this.placeSelection.Finish();
+                Game1.playSound("purchase");
+                Game1.showGlobalMessage(this.T("world-travel.place.shape-saved"));
+                return;
+            }
+
+            Game1.showRedMessage(this.T(
+                result.Status == PlaceSaveStatus.Overlap
+                    ? "world-travel.place.overlap"
+                    : "world-travel.place.save-failed"));
+            Game1.playSound("cancel");
+            return;
+        }
+
+        string location = this.placeSelection.LocationUniqueName;
+        if (!this.placeData.CanAddShape(location, tiles))
+        {
+            Game1.showRedMessage(this.T("world-travel.place.overlap"));
+            Game1.playSound("cancel");
+            return;
+        }
+
+        GameLocation current = Game1.currentLocation;
+        string locationDisplay = (current.DisplayName ?? "").Trim();
+        if (locationDisplay.Length == 0)
+            locationDisplay = location;
+        string defaultName = locationDisplay;
+        this.placeSelection.Finish();
+        Game1.activeClickableMenu = new WorldPlaceBindingMenu(
+            this.helper.Translation,
+            this,
+            location,
+            locationDisplay,
+            tiles,
+            defaultName);
+    }
+
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
     {
         this.hostApi = this.helper.ModRegistry.GetApi<IAliveNpcsApi>(AliveNpcsId);
@@ -462,6 +816,15 @@ internal sealed class WorldTravelModule
             this.monitor,
             AliveNpcsId,
             this.manifest.UniqueID);
+        this.placeDialogueInjection = new PlaceDialogueInjection(
+            AliveNpcsPlaceDialogueContextHost.Create(
+                this.helper,
+                this.monitor,
+                AliveNpcsId,
+                this.manifest.UniqueID),
+            this.BuildPlaceSnapshot,
+            "world-travel-places",
+            this.LogPlaceDialogueDiagnostic);
         this.memorySink = AliveNpcsTargetedMemoryBridge.Create(
             this.helper,
             this.monitor,
@@ -494,6 +857,7 @@ internal sealed class WorldTravelModule
     {
         this.EnsureMenuReady();
         this.LoadSaveData();
+        this.LoadPlaceData();
         this.RefreshAvailableNpcs();
         this.saveLoaded = true;
         this.loadedDay = Game1.Date.TotalDays;
@@ -524,6 +888,7 @@ internal sealed class WorldTravelModule
         this.RestoreWaitingTicket();
         this.TryActivateScheduledTicket();
         this.ActivateDialogueInjection();
+        this.ActivatePlaceDialogueInjection();
         this.RefreshDialogueSnapshot();
         this.EnsureLoadedNoShowMemories();
         this.EnsureLoadedReturnedTripMemories();
@@ -536,6 +901,9 @@ internal sealed class WorldTravelModule
     {
         this.dialogueInjection?.Deactivate();
         this.dialogueSnapshot = TravelDialogueStateSnapshot.Empty;
+        this.placeDialogueInjection?.Deactivate();
+        this.CancelPlaceSelection();
+        this.placeData = new WorldPlaceSaveData();
         this.companionService.Clear();
         this.saveLoaded = false;
         this.saveData = new WorldTravelSaveData();
@@ -643,6 +1011,64 @@ internal sealed class WorldTravelModule
         {
             this.lastMouseLeft = ButtonState.Released;
         }
+
+        this.TickPlacePainting();
+    }
+
+    private void TickPlacePainting()
+    {
+        if (!this.placeSelection.IsActive)
+            return;
+        if (!Context.IsPlayerFree
+            || Game1.currentLocation is null
+            || Game1.activeClickableMenu is not null
+            || Game1.eventUp)
+        {
+            this.placeSelection.EndStroke();
+            return;
+        }
+        if (!string.Equals(
+                this.placeSelection.LocationUniqueName,
+                Game1.currentLocation.NameOrUniqueName,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            this.CancelPlaceSelection();
+            return;
+        }
+
+        bool left = this.helper.Input.IsDown(SButton.MouseLeft);
+        bool right = this.helper.Input.IsDown(SButton.MouseRight);
+        if (left == right
+            || !Game1.currentLocation.isTileOnMap(Game1.currentCursorTile))
+        {
+            this.placeSelection.EndStroke();
+            return;
+        }
+
+        var tile = new PlaceTileCoordinate(
+            (int)Game1.currentCursorTile.X,
+            (int)Game1.currentCursorTile.Y);
+        if (!tile.IsValid)
+            return;
+        if (!right)
+        {
+            WorldPlaceBinding? existing = this.placeSelection.IsRectangleStroke
+                ? null
+                : this.placeData.FindAt(
+                this.placeSelection.LocationUniqueName,
+                tile.X,
+                tile.Y);
+            if (existing is not null
+                && !string.Equals(
+                    existing.PlaceId,
+                    this.placeSelection.EditingPlaceId,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                this.placeSelection.EndStroke();
+                return;
+            }
+        }
+        this.placeSelection.ContinueStroke(tile);
     }
 
     private void OnPlayerWarped(object? sender, WarpedEventArgs e)
@@ -659,6 +1085,35 @@ internal sealed class WorldTravelModule
         }
         if (Game1.activeClickableMenu is not null || Game1.eventUp)
             return;
+
+        if (this.placeSelection.IsActive)
+        {
+            if (e.Button == SButton.Escape)
+            {
+                this.CancelPlaceSelection();
+                this.helper.Input.Suppress(e.Button);
+                return;
+            }
+            if (e.Button == SButton.Enter)
+            {
+                this.CompletePlaceSelection();
+                this.helper.Input.Suppress(e.Button);
+                return;
+            }
+            if (e.Button is SButton.MouseLeft or SButton.MouseRight)
+            {
+                this.HandlePlaceSelectionClick(e);
+                this.helper.Input.Suppress(e.Button);
+                return;
+            }
+        }
+
+        if (e.Button == this.selectPlaceAreaKey)
+        {
+            this.BeginPlaceSelection();
+            this.helper.Input.Suppress(e.Button);
+            return;
+        }
 
         if (e.Button == this.recordTravelDestinationKey)
         {
@@ -683,6 +1138,7 @@ internal sealed class WorldTravelModule
     private void OnRenderedHud(object? sender, RenderedHudEventArgs e)
     {
         this.hud.Draw(e.SpriteBatch);
+        WorldPlaceSelectionOverlay.Draw(e.SpriteBatch, this, drawStoredAreas: this.IsPlaceSelectionActive);
     }
 
     private void TryActivateScheduledTicket()
@@ -691,6 +1147,18 @@ internal sealed class WorldTravelModule
             return;
         if (Game1.timeOfDay >= 2400 || !this.IsTravelMemoryAvailable)
             return;
+
+        int blockedCount = TravelActivationRules.RescheduleBlockedDueOrders(
+            this.saveData,
+            Game1.Date.TotalDays,
+            Game1.timeOfDay);
+        if (blockedCount > 0)
+        {
+            this.WriteSaveData();
+            Game1.showGlobalMessage(this.T("world-travel.status.rescheduled-busy"));
+            return;
+        }
+
         TravelOrder? order = TravelActivationRules.FindDueScheduledOrder(
             this.saveData,
             Game1.Date.TotalDays,
@@ -708,7 +1176,7 @@ internal sealed class WorldTravelModule
 
         if (!this.companionService.AreAvailable(order.CompanionNpcNames, out string error))
         {
-            TravelActivationRules.RescheduleToNextDay(order, Game1.Date.TotalDays);
+            TravelActivationRules.RescheduleToNextAvailableDay(order, this.saveData.Orders, Game1.Date.TotalDays);
             this.WriteSaveData();
             Game1.showRedMessage(this.T("world-travel.status.rescheduled"));
             this.monitor.Log($"World Travel ticket rescheduled: {error}", LogLevel.Warn);
@@ -719,7 +1187,7 @@ internal sealed class WorldTravelModule
         if (!this.companionService.Attach(order.CompanionNpcNames, out error))
         {
             order.Status = TravelOrderStatus.Scheduled;
-            TravelActivationRules.RescheduleToNextDay(order, Game1.Date.TotalDays);
+            TravelActivationRules.RescheduleToNextAvailableDay(order, this.saveData.Orders, Game1.Date.TotalDays);
             this.WriteSaveData();
             Game1.showRedMessage(this.T("world-travel.status.rescheduled"));
             this.monitor.Log($"World Travel waiting state failed: {error}", LogLevel.Warn);
@@ -775,7 +1243,10 @@ internal sealed class WorldTravelModule
         if (this.companionService.Attach(order.CompanionNpcNames, out string error))
             return;
         order.Status = TravelOrderStatus.Scheduled;
-        TravelActivationRules.RescheduleToNextDay(order, Game1.Date.TotalDays);
+        TravelActivationRules.RescheduleToNextAvailableDay(
+            order,
+            this.saveData.Orders,
+            Game1.Date.TotalDays);
         this.WriteSaveData();
         this.monitor.Log($"Could not restore waiting companions: {error}", LogLevel.Warn);
     }
@@ -845,6 +1316,67 @@ internal sealed class WorldTravelModule
         return saved;
     }
 
+    private void LoadPlaceData()
+    {
+        try
+        {
+            this.placeData = this.helper.Data.ReadSaveData<WorldPlaceSaveData>(WorldTravelSaveKeys.PlaceData)
+                ?? new WorldPlaceSaveData();
+        }
+        catch (Exception ex)
+        {
+            this.monitor.Log($"Could not load World Travel place data: {ex.Message}", LogLevel.Warn);
+            this.placeData = new WorldPlaceSaveData();
+        }
+        this.placeData.Normalize();
+    }
+
+    private bool WritePlaceData()
+    {
+        if (!this.saveLoaded)
+            return false;
+        try
+        {
+            this.placeData.Normalize();
+            this.helper.Data.WriteSaveData(WorldTravelSaveKeys.PlaceData, this.placeData);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            this.monitor.Log($"Could not save World Travel place data: {ex.Message}", LogLevel.Error);
+            return false;
+        }
+    }
+
+    private void LogPlaceDialogueDiagnostic(PlaceDialogueDiagnostic diagnostic)
+    {
+        string npcs = diagnostic.ParticipantNpcNames.Length == 0
+            ? "none"
+            : string.Join(",", diagnostic.ParticipantNpcNames);
+        string place = string.IsNullOrWhiteSpace(diagnostic.MatchedPlaceId)
+            ? "none"
+            : diagnostic.MatchedPlaceId + ":" + diagnostic.MatchedPlaceName;
+        this.monitor.Log(
+            $"Place dialogue check: trigger={diagnostic.Trigger} location={diagnostic.LocationUniqueName} tile={diagnostic.PlayerTileX},{diagnostic.PlayerTileY} npcs={npcs} locationBindings={diagnostic.LocationBindingCount} matched={place} catalog={diagnostic.KnowledgeCatalogCount} bound={diagnostic.BoundKnowledgeCount} included={diagnostic.IncludedKnowledgeCount} promptChars={diagnostic.Prompt.Length}",
+            LogLevel.Info);
+    }
+
+    private PlaceSnapshot BuildPlaceSnapshot()
+    {
+        if (!this.saveLoaded)
+            return PlaceSnapshot.Empty;
+        var knowledge = this.knowledge.IsAvailable
+            ? this.knowledge.GetEntries().Where(entry => entry is not null).ToArray()
+            : Array.Empty<WorldKnowledgeBridgeEntry>();
+        return new PlaceSnapshot(this.placeData, knowledge);
+    }
+
+    private void ActivatePlaceDialogueInjection()
+    {
+        if (this.placeDialogueInjection is null)
+            return;
+        this.placeDialogueInjection.Activate();
+    }
     private void LoadSaveData()
     {
         try

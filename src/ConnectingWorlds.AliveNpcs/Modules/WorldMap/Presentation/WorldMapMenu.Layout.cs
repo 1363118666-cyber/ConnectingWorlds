@@ -12,8 +12,51 @@ internal sealed partial class WorldMapMenu
         int top = toolbar.Y + 7;
         int gap = 5;
         int usable = Math.Max(1, toolbar.Height - 14);
-        int height = Math.Max(18, Math.Min(42, (usable - gap * 7) / 8));
+        int height = Math.Max(18, Math.Min(42, (usable - gap * 9) / 10));
         return new Rectangle(toolbar.X + 6, top + index * (height + gap), Math.Max(20, toolbar.Width - 12), height);
+    }
+
+    private Rectangle LayerButton(int index)
+    {
+        Rectangle bar = ToXna(this.layout.LayerBar);
+        int gap = 4;
+        int width = Math.Max(1, (bar.Width - gap * 4) / 3);
+        return new Rectangle(
+            bar.X + gap + index * (width + gap),
+            bar.Y + 4,
+            width,
+            Math.Max(1, bar.Height - 8));
+    }
+
+    private Rectangle DecorationKindButton(bool district)
+    {
+        Rectangle details = ToXna(this.layout.Details);
+        Rectangle palette = ToXna(this.layout.Palette);
+        int gap = 6;
+        int width = Math.Max(1, (details.Width - 22 - gap) / 2);
+        int height = Math.Max(20, Math.Min(30, palette.Y - details.Y - 46));
+        int y = Math.Max(details.Y + 44, palette.Y - height - 6);
+        return new Rectangle(details.X + 8 + (district ? width + gap : 0), y, width, height);
+    }
+
+    private IReadOnlyList<Rectangle> DetailsPaletteSwatches()
+    {
+        Rectangle bounds = ToXna(this.layout.Palette);
+        int size = WorldMapPaletteGrid.CellSize(
+            new WorldMapRect(bounds.X, bounds.Y, bounds.Width, bounds.Height));
+        int totalWidth = WorldMapPaletteGrid.TotalWidth(size);
+        int startX = bounds.X + (bounds.Width - totalWidth) / 2;
+        int startY = bounds.Y;
+        var swatches = new List<Rectangle>(WorldMapPalette.All.Count);
+        for (int index = 0; index < WorldMapPalette.All.Count; index++)
+        {
+            swatches.Add(new Rectangle(
+                startX + (index % WorldMapPaletteGrid.Columns) * (size + WorldMapPaletteGrid.Gap),
+                startY + (index / WorldMapPaletteGrid.Columns) * (size + WorldMapPaletteGrid.Gap),
+                size,
+                size));
+        }
+        return swatches;
     }
 
     private int VisiblePlaceRows()

@@ -126,6 +126,8 @@
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeDialogueContext.cs" Link="Production\WorldKnowledgeDialogueContext.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeSelection.cs" Link="Production\WorldKnowledgeSelection.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeSelector.cs" Link="Production\WorldKnowledgeSelector.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeConversationSession.cs" Link="Production\WorldKnowledgeConversationSession.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeRelationshipRules.cs" Link="Production\WorldKnowledgeRelationshipRules.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\IDialogueContextRegistrar.cs" Link="Production\IDialogueContextRegistrar.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeDialogueInjection.cs" Link="Production\WorldKnowledgeDialogueInjection.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeEditorDraft.cs" Link="Production\WorldKnowledgeEditorDraft.cs" />
@@ -140,7 +142,9 @@
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeCategory.cs" Link="Production\WorldKnowledgeCategory.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Domain\WorldKnowledgeCategoryService.cs" Link="Production\WorldKnowledgeCategoryService.cs" />    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgePresetLocale.cs" Link="Production\WorldKnowledgePresetLocale.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Application\WorldKnowledgeTextWrap.cs" Link="Production\WorldKnowledgeTextWrap.cs" />
-    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveData.cs" Link="Production\WorldKnowledgeSaveData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\IWorldKnowledgePersistence.cs" Link="Production\IWorldKnowledgePersistence.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeUnsavedCacheData.cs" Link="Production\WorldKnowledgeUnsavedCacheData.cs" />
+    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeStore.cs" Link="Production\WorldKnowledgeStore.cs" />    <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveData.cs" Link="Production\WorldKnowledgeSaveData.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldKnowledge\Persistence\WorldKnowledgeSaveKeys.cs" Link="Production\WorldKnowledgeSaveKeys.cs" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Domain\*.cs" Link="Production\WorldMap\Domain\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\ConnectingWorlds.AliveNpcs\Modules\WorldMap\Application\*.cs" Link="Production\WorldMap\Application\%(Filename)%(Extension)" />

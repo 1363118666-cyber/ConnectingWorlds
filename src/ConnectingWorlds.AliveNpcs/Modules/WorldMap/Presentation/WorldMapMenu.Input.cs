@@ -22,17 +22,21 @@ internal sealed partial class WorldMapMenu
 
         if (ToXna(this.layout.CloseButton).Contains(x, y)) { this.CloseMenu(); return; }
         this.closeWithoutSavingConfirmed = false;
+        if (this.HandleLayerClick(x, y)) return;
         if (this.HandleToolbarClick(x, y)) return;
+        if (this.HandleLayerDetailsClick(x, y)) return;
         if (ToXna(this.layout.NewPlaceButton).Contains(x, y)) { this.BeginNameDialogForCreate(); return; }
-        if (ToXna(this.layout.RenameButton).Contains(x, y)) { this.BeginRenameDialog(); return; }
-        if (ToXna(this.layout.RecolorButton).Contains(x, y)) { this.BeginRecolorDialog(); return; }
-        if (ToXna(this.layout.DeleteButton).Contains(x, y)) { this.BeginDeleteDialog(); return; }
-        if (ToXna(this.layout.KnowledgeButton).Contains(x, y)) { this.BeginKnowledgeDialog(); return; }
+        if (this.layer == WorldMapLayer.Places)
+        {
+            if (ToXna(this.layout.RenameButton).Contains(x, y)) { this.BeginRenameDialog(); return; }
+            if (ToXna(this.layout.RecolorButton).Contains(x, y)) { this.BeginRecolorDialog(); return; }
+            if (ToXna(this.layout.DeleteButton).Contains(x, y)) { this.BeginDeleteDialog(); return; }
+            if (ToXna(this.layout.KnowledgeButton).Contains(x, y)) { this.BeginKnowledgeDialog(); return; }
+        }
 
         if (this.TrySelectPlaceRow(x, y)) return;
         if (ToXna(this.layout.Canvas).Contains(x, y)) this.BeginCanvasClick(x, y);
     }
-
     public override void receiveScrollWheelAction(int direction)
     {
         if (this.mode == WorldMapMode.KnowledgeDialog && this.knowledgeContentInput?.IsFocused == true)
@@ -101,6 +105,16 @@ internal sealed partial class WorldMapMenu
             this.tool = WorldMapTool.Eraser;
         else if (key == Keys.G)
             this.tool = WorldMapTool.Fill;
+        else if (key == Keys.L)
+            this.tool = WorldMapTool.Line;
+        else if (key == Keys.R)
+            this.tool = WorldMapTool.Rectangle;
+        else if (key == Keys.D1)
+            this.SetLayer(WorldMapLayer.Background);
+        else if (key == Keys.D2)
+            this.SetLayer(WorldMapLayer.Decoration);
+        else if (key == Keys.D3)
+            this.SetLayer(WorldMapLayer.Places);
     }
 
     private void UpdatePointerState()
@@ -193,14 +207,9 @@ internal sealed partial class WorldMapMenu
         }
         if (!this.camera.TryScreenToCell(new WorldMapScreenPoint(x, y), out WorldMapCell cell))
             return;
-
-        WorldMapPlace? place = this.SelectedPlace;
-        if (this.tool == WorldMapTool.Brush && place is null)
-        {
-            this.SetStatus(this.T("world-map.place.select"), true);
-            return;
-        }
-        if (this.tool == WorldMapTool.Fill && place is null)
+        if (this.layer == WorldMapLayer.Places
+            && this.tool != WorldMapTool.Eraser
+            && this.SelectedPlace is null)
         {
             this.SetStatus(this.T("world-map.place.select"), true);
             return;
@@ -209,51 +218,106 @@ internal sealed partial class WorldMapMenu
         this.module.Editor.BeginStroke();
         if (this.tool == WorldMapTool.Brush)
         {
-            this.module.Editor.Paint(cell, place!.PlaceId);
+            this.ApplyPaint(cell);
             this.painting = true;
             this.lastPaintCell = cell;
         }
         else if (this.tool == WorldMapTool.Eraser)
         {
-            this.module.Editor.Erase(cell);
+            this.ApplyErase(cell);
             this.painting = true;
             this.lastPaintCell = cell;
         }
+        else if (this.tool == WorldMapTool.Fill)
+        {
+            this.ApplyFill(cell);
+            if (this.module.Editor.EndStroke())
+                this.SetStatus(this.T("world-map.status.unsaved"));
+        }
         else
         {
-            this.module.Editor.Fill(cell, place!.PlaceId);
-            this.module.Editor.EndStroke();
-            this.SetStatus(this.T("world-map.status.unsaved"));
+            this.shapeStart = cell;
+            this.shapeEnd = cell;
+            this.painting = true;
+            this.lastPaintCell = cell;
         }
     }
-
     private void ContinueStroke(WorldMapCell cell)
     {
         if (this.lastPaintCell is not WorldMapCell from || from == cell)
             return;
 
+        if (this.tool == WorldMapTool.Line || this.tool == WorldMapTool.Rectangle)
+        {
+            this.shapeEnd = cell;
+            this.lastPaintCell = cell;
+            return;
+        }
+
         foreach (WorldMapCell lineCell in WorldMapStroke.Interpolate(from, cell))
         {
             if (this.tool == WorldMapTool.Brush)
-                this.module.Editor.Paint(lineCell, this.SelectedPlace?.PlaceId);
+                this.ApplyPaint(lineCell);
             else if (this.tool == WorldMapTool.Eraser)
-                this.module.Editor.Erase(lineCell);
+                this.ApplyErase(lineCell);
         }
         this.lastPaintCell = cell;
     }
-
     private void FinishStroke()
     {
-        if (!this.painting && this.lastPaintCell is null) return;
+        if (!this.painting && this.lastPaintCell is null && this.shapeStart is null) return;
+        if (this.painting
+            && this.shapeStart is WorldMapCell start
+            && this.shapeEnd is WorldMapCell end
+            && (this.tool == WorldMapTool.Line || this.tool == WorldMapTool.Rectangle))
+        {
+            IReadOnlyList<WorldMapCell> cells = this.tool == WorldMapTool.Rectangle
+                ? WorldMapStroke.Rectangle(start, end)
+                : WorldMapStroke.Interpolate(start, end);
+            foreach (WorldMapCell cell in cells)
+                this.ApplyPaint(cell);
+        }
         if (this.module.Editor.EndStroke())
             this.SetStatus(this.T("world-map.status.unsaved"));
         this.painting = false;
         this.lastPaintCell = null;
+        this.shapeStart = null;
+        this.shapeEnd = null;
     }
 
+    private bool ApplyPaint(WorldMapCell cell)
+    {
+        return this.layer switch
+        {
+            WorldMapLayer.Background => this.module.Editor.PaintBackground(cell, this.backgroundColor),
+            WorldMapLayer.Decoration => this.module.Editor.PaintDecoration(
+                cell, this.decorationKind, this.decorationColor),
+            _ => this.SelectedPlace is WorldMapPlace place && this.module.Editor.Paint(cell, place.PlaceId)
+        };
+    }
+
+    private bool ApplyErase(WorldMapCell cell)
+    {
+        return this.layer switch
+        {
+            WorldMapLayer.Background => this.module.Editor.EraseBackground(cell),
+            WorldMapLayer.Decoration => this.module.Editor.EraseDecoration(cell),
+            _ => this.module.Editor.Erase(cell)
+        };
+    }
+
+    private bool ApplyFill(WorldMapCell cell)
+    {
+        return this.layer switch
+        {
+            WorldMapLayer.Background => this.module.Editor.FillBackground(cell, this.backgroundColor),
+            WorldMapLayer.Decoration => this.module.Editor.FillDecoration(cell, this.decorationKind, this.decorationColor),
+            _ => this.SelectedPlace is WorldMapPlace place && this.module.Editor.Fill(cell, place.PlaceId)
+        };
+    }
     private bool HandleToolbarClick(int x, int y)
     {
-        for (int index = 0; index < 8; index++)
+        for (int index = 0; index < 10; index++)
         {
             if (!this.ToolbarButton(index).Contains(x, y)) continue;
             switch (index)
@@ -261,15 +325,17 @@ internal sealed partial class WorldMapMenu
                 case 0: this.tool = WorldMapTool.Brush; break;
                 case 1: this.tool = WorldMapTool.Eraser; break;
                 case 2: this.tool = WorldMapTool.Fill; break;
-                case 3:
+                case 3: this.tool = WorldMapTool.Line; break;
+                case 4: this.tool = WorldMapTool.Rectangle; break;
+                case 5:
                     if (this.module.Editor.Undo()) this.SetStatus(this.T("world-map.status.unsaved"));
                     break;
-                case 4:
+                case 6:
                     if (this.module.Editor.Redo()) this.SetStatus(this.T("world-map.status.unsaved"));
                     break;
-                case 5: this.camera.ZoomAt(new WorldMapScreenPoint(Game1.getMouseX(), Game1.getMouseY()), 2); break;
-                case 6: this.camera.ZoomAt(new WorldMapScreenPoint(Game1.getMouseX(), Game1.getMouseY()), -2); break;
-                case 7: this.camera.Fit(ToScreenRect(this.layout.Canvas)); break;
+                case 7: this.camera.ZoomAt(new WorldMapScreenPoint(Game1.getMouseX(), Game1.getMouseY()), 2); break;
+                case 8: this.camera.ZoomAt(new WorldMapScreenPoint(Game1.getMouseX(), Game1.getMouseY()), -2); break;
+                case 9: this.camera.Fit(ToScreenRect(this.layout.Canvas)); break;
             }
             Game1.playSound("smallSelect");
             return true;
@@ -277,6 +343,59 @@ internal sealed partial class WorldMapMenu
         return false;
     }
 
+    private bool HandleLayerClick(int x, int y)
+    {
+        for (int index = 0; index < 3; index++)
+        {
+            if (!this.LayerButton(index).Contains(x, y)) continue;
+            this.SetLayer((WorldMapLayer)index);
+            return true;
+        }
+        return false;
+    }
+
+    private void SetLayer(WorldMapLayer value)
+    {
+        this.FinishStroke();
+        this.layer = value;
+        if (this.statusIsError) this.SetStatus("");
+        Game1.playSound("smallSelect");
+    }
+
+    private bool HandleLayerDetailsClick(int x, int y)
+    {
+        if (this.layer == WorldMapLayer.Places)
+            return false;
+        if (this.layer == WorldMapLayer.Decoration)
+        {
+            if (this.DecorationKindButton(false).Contains(x, y))
+            {
+                this.decorationKind = WorldMapDecorationKind.Route;
+                Game1.playSound("smallSelect");
+                return true;
+            }
+            if (this.DecorationKindButton(true).Contains(x, y))
+            {
+                this.decorationKind = WorldMapDecorationKind.District;
+                Game1.playSound("smallSelect");
+                return true;
+            }
+        }
+
+        IReadOnlyList<Rectangle> swatches = this.DetailsPaletteSwatches();
+        for (int index = 0; index < swatches.Count; index++)
+        {
+            if (!swatches[index].Contains(x, y)) continue;
+            string color = WorldMapPalette.All[index].Id;
+            if (this.layer == WorldMapLayer.Background)
+                this.backgroundColor = color;
+            else
+                this.decorationColor = color;
+            Game1.playSound("smallSelect");
+            return true;
+        }
+        return false;
+    }
     private bool TrySelectPlaceRow(int x, int y)
     {
         for (int row = 0; row < this.VisiblePlaceRows(); row++)

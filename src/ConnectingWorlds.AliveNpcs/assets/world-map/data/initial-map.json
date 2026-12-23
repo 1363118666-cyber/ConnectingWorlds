@@ -1,5 +1,5 @@
 {
-  "SchemaVersion": 1,
+  "SchemaVersion": 2,
   "Width": 64,
   "Height": 48,
   "Places": [
@@ -106,5 +106,7 @@
     { "X": 12, "Y": 18, "PlaceId": "grampleton" },
     { "X": 12, "Y": 19, "PlaceId": "grampleton" },
     { "X": 12, "Y": 20, "PlaceId": "grampleton" }
-  ]
+  ],
+  "BackgroundCells": [],
+  "DecorationCells": []
 }

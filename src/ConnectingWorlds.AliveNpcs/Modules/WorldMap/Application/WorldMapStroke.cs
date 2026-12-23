@@ -26,4 +26,19 @@ public static class WorldMapStroke
         }
         return cells;
     }
+
+    public static IReadOnlyList<WorldMapCell> Rectangle(WorldMapCell from, WorldMapCell to)
+    {
+        int minX = Math.Min(from.X, to.X);
+        int maxX = Math.Max(from.X, to.X);
+        int minY = Math.Min(from.Y, to.Y);
+        int maxY = Math.Max(from.Y, to.Y);
+        var cells = new List<WorldMapCell>((maxX - minX + 1) * (maxY - minY + 1));
+        for (int y = minY; y <= maxY; y++)
+        {
+            for (int x = minX; x <= maxX; x++)
+                cells.Add(new WorldMapCell(x, y));
+        }
+        return cells;
+    }
 }

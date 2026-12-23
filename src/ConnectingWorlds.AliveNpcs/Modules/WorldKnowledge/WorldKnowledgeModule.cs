@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using ConnectingWorlds.AliveNpcs.Integrations.AliveNpcs;
@@ -50,13 +51,25 @@ internal sealed class WorldKnowledgeModule
             this.Preview);
     }
 
+    public IWorldKnowledgeEntryBridge CreateMapBridge()
+    {
+        return new WorldKnowledgeCommerceBridge(
+            () => this.saveLoaded,
+            this.GetEntries,
+            this.ReplaceAndSaveEntries,
+            this.Preview,
+            WorldKnowledgeBridgeSources.WorldMap);
+    }
     public IWorldKnowledgeEntryCatalog CreateTravelBridge()
     {
         return new WorldKnowledgeCommerceBridge(
             () => this.saveLoaded,
             this.GetEntries,
             this.ReplaceAndSaveEntries,
-            this.Preview);
+            this.Preview,
+            WorldKnowledgeBridgeSources.Commerce,
+            this.GetCategories,
+            resolveCategoryIds: true);
     }
 
     public void Initialize()
@@ -64,10 +77,12 @@ internal sealed class WorldKnowledgeModule
         if (this.initialized)
             return;
 
-        this.library = new WorldKnowledgeStore(this.helper, this.monitor);
+        this.library = new WorldKnowledgeStore(new SmapiWorldKnowledgePersistence(this.helper, this.monitor));
         this.EnsureSharedFolders();
         this.helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
         this.helper.Events.GameLoop.SaveLoaded += this.OnSaveLoaded;
+        this.helper.Events.GameLoop.DayStarted += this.OnDayStarted;
+        this.helper.Events.GameLoop.Saved += this.OnSaved;
         this.helper.Events.GameLoop.ReturnedToTitle += this.OnReturnedToTitle;
 
         this.monitor.Log("World Knowledge module initialized.", LogLevel.Trace);
@@ -81,8 +96,7 @@ internal sealed class WorldKnowledgeModule
 
     public bool ReplaceAndSaveEntries(IEnumerable<WorldKnowledgeEntry>? entries)
     {
-        this.library.ReplaceEntries(entries);
-        return this.library.Save();
+        return this.library.ReplaceEntriesAndSave(entries);
     }
 
     public IReadOnlyList<WorldKnowledgeCategoryDefinition> GetCategories()
@@ -135,6 +149,7 @@ internal sealed class WorldKnowledgeModule
         return new WorldKnowledgePresetImportOutcome
         {
             Added = imported.Added,
+            Updated = imported.Updated,
             Skipped = imported.Skipped,
             PresetCount = 1,
             SaveSucceeded = saved,
@@ -283,7 +298,7 @@ internal sealed class WorldKnowledgeModule
 
     private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)
     {
-        this.library.Load();
+        this.library.Load(Game1.uniqueIDForThisGame.ToString(CultureInfo.InvariantCulture));
         this.SeedStarterPreset();
         this.saveLoaded = true;
         this.dialogueHost ??= AliveNpcsDialogueContextHost.Create(
@@ -317,6 +332,15 @@ internal sealed class WorldKnowledgeModule
             this.library.SeedPreset(starter.Pack, loaded.Locale);
         if (seeded.Changed && !this.library.Save())
             this.monitor.Log("World Knowledge starter preset was added but could not be saved.", LogLevel.Error);
+    }
+    private void OnDayStarted(object? sender, DayStartedEventArgs e)
+    {
+        this.dialogueInjection?.ResetConversation();
+    }
+
+    private void OnSaved(object? sender, SavedEventArgs e)
+    {
+        this.library.ClearRecoveryCacheAfterSuccessfulSave();
     }
     private void OnReturnedToTitle(object? sender, ReturnedToTitleEventArgs e)
     {

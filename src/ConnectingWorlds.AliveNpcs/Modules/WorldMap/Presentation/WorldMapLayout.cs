@@ -22,6 +22,7 @@ public sealed class WorldMapLayout
     public WorldMapRect Header { get; init; } = new();
     public WorldMapRect CloseButton { get; init; } = new();
     public WorldMapRect Toolbar { get; init; } = new();
+    public WorldMapRect LayerBar { get; init; } = new();
     public WorldMapRect Canvas { get; init; } = new();
     public WorldMapRect PlaceList { get; init; } = new();
     public WorldMapRect Details { get; init; } = new();
@@ -58,7 +59,15 @@ public sealed class WorldMapLayout
         int gap = frame.Width >= 900 ? 8 : 4;
         int canvasWidth = Math.Max(1, frame.Width - toolbarWidth - placeWidth - gap * 2);
         var toolbar = new WorldMapRect(frame.X, bodyTop, toolbarWidth, bodyHeight);
-        var canvas = new WorldMapRect(toolbar.Right + gap, bodyTop, canvasWidth, bodyHeight);
+        int layerBarHeight = Math.Clamp(bodyHeight / 14, 26, 36);
+        int layerGap = frame.Width >= 900 ? 6 : 4;
+        int canvasX = toolbar.Right + gap;
+        var layerBar = new WorldMapRect(canvasX, bodyTop, canvasWidth, layerBarHeight);
+        var canvas = new WorldMapRect(
+            canvasX,
+            layerBar.Bottom + layerGap,
+            canvasWidth,
+            Math.Max(1, bodyHeight - layerBarHeight - layerGap));
         int rightX = canvas.Right + gap;
         int rightWidth = Math.Max(1, frame.Right - rightX);
         int detailsHeight = Math.Clamp((int)(bodyHeight * 0.35), 172, 240);
@@ -86,7 +95,7 @@ public sealed class WorldMapLayout
 
         return new WorldMapLayout
         {
-            Frame = frame, Header = header, CloseButton = close, Toolbar = toolbar,
+            Frame = frame, Header = header, CloseButton = close, Toolbar = toolbar, LayerBar = layerBar,
             Canvas = canvas, PlaceList = list, Details = details, StatusBar = status,
             NewPlaceButton = newButton, RenameButton = rename, RecolorButton = recolor,
             DeleteButton = delete, KnowledgeButton = knowledge, Palette = palette,

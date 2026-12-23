@@ -102,7 +102,19 @@ public sealed class WorldTravelAppContractTests
                      "world-travel.dialogue.depart",
                      "world-travel.dialogue.depart-yes",
                      "world-travel.dialogue.depart-no",
-                     "world-travel.status.return-pending"
+                     "world-travel.status.return-pending",
+                     "world-travel.button.confirm-purchase",
+                     "world-travel.purchase.heading",
+                     "world-travel.purchase.destination",
+                     "world-travel.purchase.date-label",
+                     "world-travel.purchase.time-label",
+                     "world-travel.purchase.warning",
+                     "world-travel.status.departure-conflict",
+                     "world-travel.status.departure-expired",
+                     "world-travel.status.insufficient-funds",
+                     "world-travel.status.too-many-tickets",
+                     "world-travel.purchase.current-gold",
+                     "world-travel.status.rescheduled-busy"
                  })
         {
             Assert.True(root.TryGetProperty(key, out _), $"{fileName} is missing {key}");
@@ -150,6 +162,47 @@ public sealed class WorldTravelAppContractTests
         Assert.DoesNotContain("Game1.showRedMessage(error.Length > 0 ? error", source);
     }
 
+    [Fact]
+    public void Module_UsesCursorTileForPlaceSelectionAndDoesNotChangeMapTiles()
+    {
+        string source = File.ReadAllText(SourcePath(
+            "src", "ConnectingWorlds.AliveNpcs", "Modules", "WorldTravel", "WorldTravelModule.cs"));
+        Assert.Contains("e.Cursor.Tile", source);
+        Assert.Contains("selectPlaceAreaKey", source);
+        Assert.Contains("WorldPlaceBindingMenu", source);
+        Assert.Contains("WorldPlaceSelectionOverlay", source);
+        Assert.DoesNotContain("setTile", source);
+        Assert.DoesNotContain("tileIndex", source);
+    }
+
+    [Fact]
+    public void PlaceSelection_IsIndependentOfTravelSaveAndOpeningApi()
+    {
+        string module = File.ReadAllText(SourcePath(
+            "src", "ConnectingWorlds.AliveNpcs", "Modules", "WorldTravel", "WorldTravelModule.cs"));
+        string host = File.ReadAllText(SourcePath(
+            "src", "ConnectingWorlds.AliveNpcs", "Integrations", "AliveNpcs", "AliveNpcsPlaceDialogueContextHost.cs"));
+        Assert.Contains("WorldTravelSaveKeys.PlaceData", module);
+        Assert.Contains("world-travel-places", module);
+        Assert.Contains("LoadPlaceData()", module);
+        Assert.Contains("ActivatePlaceDialogueInjection()", module);
+        Assert.Contains("GetApi(aliveNpcsId)", host);
+        Assert.Contains("RegisterDialoguePlaceContextProvider", host);
+    }
+
+    [Fact]
+    public void PlaceDialogueProvider_ReturnsEmptyForUnmatchedLocations()
+    {
+        var places = new WorldPlaceSaveData();
+        var context = new PlaceDialogueContext
+        {
+            LocationUniqueName = "Town",
+            PlayerTileX = 1,
+            PlayerTileY = 1,
+            ParticipantNpcNames = new[] { "Abigail" }
+        };
+        Assert.Equal("", PlaceKnowledgePromptSelector.Build(places, Array.Empty<Shared.WorldKnowledge.WorldKnowledgeBridgeEntry>(), context));
+    }
     [Fact]
     public void Hud_DoesNotDrawOverOpenMenusOrEvents()
     {

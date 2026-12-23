@@ -24,6 +24,16 @@ public static class WorldKnowledgePresetExporter
 
             WorldKnowledgeEntry entry = source.Clone();
             entry.Normalize();
+            if (entry.CategoryId.Length == 0)
+            {
+                entry.CategoryId = WorldKnowledgeSourceClassifier.Classify(entry) switch
+                {
+                    WorldKnowledgeCategory.Location => WorldKnowledgeCategoryIds.Location,
+                    WorldKnowledgeCategory.Commerce => WorldKnowledgeCategoryIds.Commerce,
+                    _ => WorldKnowledgeCategoryIds.Other
+                };
+            }
+
             if (entry.Id.Length > 0 && entry.Content.Length > 0)
                 exported.Add(entry);
         }
